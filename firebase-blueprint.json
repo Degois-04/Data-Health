@@ -1,0 +1,106 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile storing role, subscription plan, and compliance preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["user", "analyst", "admin"] },
+        "plan": { "type": "string", "enum": ["free", "starter", "medium", "master"] },
+        "billingCycle": { "type": "string", "enum": ["monthly", "annual"] },
+        "planStatus": { "type": "string", "enum": ["active", "canceled"] },
+        "ageConfirmed": { "type": "boolean" },
+        "marketingOptIn": { "type": "boolean" },
+        "lastIdempotencyKey": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "plan", "billingCycle", "planStatus", "ageConfirmed", "marketingOptIn", "createdAt", "updatedAt"]
+    },
+    "SpreadsheetSession": {
+      "title": "SpreadsheetSession",
+      "description": "Saved spreadsheet metadata, checksum, row reconciliation counts, and expiration timestamp.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "maxLength": 240 },
+        "sha256": { "type": "string", "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "sheetName": { "type": "string", "maxLength": 120 },
+        "inputRows": { "type": "number" },
+        "cleanRows": { "type": "number" },
+        "excludedRows": { "type": "number" },
+        "approvedStepsCount": { "type": "number" },
+        "healthScore": { "type": "number" },
+        "stepIndex": { "type": "number" },
+        "expiresAtIso": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "fileName", "sha256", "sheetName", "inputRows", "cleanRows", "excludedRows", "approvedStepsCount", "healthScore", "stepIndex", "expiresAtIso", "createdAt", "updatedAt"]
+    },
+    "CleaningRecipe": {
+      "title": "CleaningRecipe",
+      "description": "Reusable approved cleaning step recipe saved by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 400 },
+        "ruleIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "description", "ruleIds", "createdAt"]
+    },
+    "AuditEvent": {
+      "title": "AuditEvent",
+      "description": "Security and activity log without cell values or secrets.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorEmail": { "type": "string", "maxLength": 254 },
+        "eventType": { "type": "string", "enum": ["login", "logout", "upload", "approve_change", "undo", "reset", "export", "plan_change", "delete_file", "deletion_request", "ai_consent"] },
+        "summary": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "actorEmail", "eventType", "summary", "createdAt"]
+    },
+    "DeletionRequest": {
+      "title": "DeletionRequest",
+      "description": "User privacy data deletion request for compliance tracking.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "reason": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["pending", "completed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "email", "reason", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile with PII, role, and plan state."
+    },
+    "/spreadsheetSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/SpreadsheetSession" },
+      "description": "Saved spreadsheet metadata and reconciliation state."
+    },
+    "/cleaningRecipes/{recipeId}": {
+      "schema": { "$ref": "#/entities/CleaningRecipe" },
+      "description": "Saved reusable cleaning recipes."
+    },
+    "/auditEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/AuditEvent" },
+      "description": "Append-only security and workflow events (never stores cell contents)."
+    },
+    "/deletionRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/DeletionRequest" },
+      "description": "User GDPR/privacy deletion requests."
+    }
+  }
+}

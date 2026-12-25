@@ -1,0 +1,110 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Montserrat", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --bg: #f4f9fb;
+  --surface: #ffffff;
+  --surface-subtle: #eaf3f6;
+  --border: #ccdde3;
+  --text: #0f1f21;
+  --muted: #465f63;
+  --primary: #047857;
+  --primary-hover: #065f46;
+  --on-primary: #ffffff;
+  --accent-blue: #1d4ed8;
+  --accent-blue-soft: rgba(29, 78, 216, 0.1);
+  --accent-red: #dc2626;
+  --accent-red-soft: rgba(220, 38, 38, 0.08);
+  --warning: #92400e;
+  --warning-bg: #fef3c7;
+  --error: #b91c1c;
+  --error-bg: #fee2e2;
+  --info: #1d4ed8;
+  --info-bg: #dbeafe;
+  --spotlight: rgba(29, 78, 216, 0.065);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0a1214;
+  --surface: #111c20;
+  --surface-subtle: #16242a;
+  --border: #23373e;
+  --text: #e7f2f4;
+  --muted: #98b4bb;
+  --primary: #34d399;
+  --primary-hover: #10b981;
+  --on-primary: #05261b;
+  --accent-blue: #38bdf8;
+  --accent-blue-soft: rgba(56, 189, 248, 0.14);
+  --accent-red: #fb7185;
+  --accent-red-soft: rgba(251, 113, 133, 0.14);
+  --warning: #fbbf24;
+  --warning-bg: rgba(251, 191, 36, 0.14);
+  --error: #f87171;
+  --error-bg: rgba(248, 113, 113, 0.14);
+  --info: #60a5fa;
+  --info-bg: rgba(96, 165, 250, 0.14);
+  --spotlight: rgba(56, 189, 248, 0.085);
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: "Montserrat", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.cursor-spotlight-layer {
+  background: radial-gradient(
+    520px circle at var(--spot-x, 50%) var(--spot-y, 20%),
+    var(--spotlight),
+    transparent 65%
+  );
+}
+
+.frosted-nav {
+  background-color: color-mix(in srgb, var(--surface) 78%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.text-balance {
+  text-wrap: balance;
+}

@@ -1,0 +1,209 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'guenang4degois@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+        'uid', 'email', 'displayName', 'role', 'plan',
+        'billingCycle', 'planStatus', 'ageConfirmed', 'marketingOptIn',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'email', 'displayName', 'role', 'plan',
+        'billingCycle', 'planStatus', 'ageConfirmed', 'marketingOptIn',
+        'lastIdempotencyKey', 'createdAt', 'updatedAt'
+      ]) &&
+      data.uid is string && data.uid.size() > 0 && data.uid.size() <= 128 &&
+      data.email is string && data.email.size() > 3 && data.email.size() <= 254 &&
+      data.displayName is string && data.displayName.size() <= 120 &&
+      data.role in ['user', 'analyst', 'admin'] &&
+      data.plan in ['free', 'starter', 'medium', 'master'] &&
+      data.billingCycle in ['monthly', 'annual'] &&
+      data.planStatus in ['active', 'canceled'] &&
+      data.ageConfirmed is bool &&
+      data.marketingOptIn is bool &&
+      (!('lastIdempotencyKey' in data) || (data.lastIdempotencyKey is string && data.lastIdempotencyKey.size() <= 128)) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSession(data) {
+      return data.keys().hasAll([
+        'ownerId', 'fileName', 'sha256', 'sheetName',
+        'inputRows', 'cleanRows', 'excludedRows', 'approvedStepsCount',
+        'healthScore', 'stepIndex', 'expiresAtIso', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'fileName', 'sha256', 'sheetName',
+        'inputRows', 'cleanRows', 'excludedRows', 'approvedStepsCount',
+        'healthScore', 'stepIndex', 'expiresAtIso', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && isValidId(data.ownerId) &&
+      data.fileName is string && data.fileName.size() > 0 && data.fileName.size() <= 240 &&
+      data.sha256 is string && data.sha256.size() == 64 && data.sha256.matches('^[a-f0-9]{64}$') &&
+      data.sheetName is string && data.sheetName.size() <= 120 &&
+      data.inputRows is number && data.inputRows >= 0 &&
+      data.cleanRows is number && data.cleanRows >= 0 &&
+      data.excludedRows is number && data.excludedRows >= 0 &&
+      data.approvedStepsCount is number && data.approvedStepsCount >= 0 &&
+      data.healthScore is number && data.healthScore >= 0 && data.healthScore <= 100 &&
+      data.stepIndex is number && data.stepIndex >= 0 && data.stepIndex <= 5 &&
+      data.expiresAtIso is string && data.expiresAtIso.size() <= 40 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidRecipe(data) {
+      return data.keys().hasAll(['ownerId', 'name', 'description', 'ruleIds', 'createdAt']) &&
+      data.keys().hasOnly(['ownerId', 'name', 'description', 'ruleIds', 'createdAt']) &&
+      data.ownerId is string && isValidId(data.ownerId) &&
+      data.name is string && data.name.size() > 0 && data.name.size() <= 120 &&
+      data.description is string && data.description.size() <= 400 &&
+      data.ruleIds is list && data.ruleIds.size() <= 40 &&
+      (data.ruleIds.size() == 0 || data.ruleIds[0] is string) &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidAuditEvent(data) {
+      return data.keys().hasAll(['ownerId', 'actorEmail', 'eventType', 'summary', 'createdAt']) &&
+      data.keys().hasOnly(['ownerId', 'actorEmail', 'eventType', 'summary', 'createdAt']) &&
+      data.ownerId is string && isValidId(data.ownerId) &&
+      data.actorEmail is string && data.actorEmail.size() <= 254 &&
+      data.eventType in [
+        'login', 'logout', 'upload', 'approve_change', 'undo', 'reset',
+        'export', 'plan_change', 'delete_file', 'deletion_request', 'ai_consent'
+      ] &&
+      data.summary is string && data.summary.size() <= 300 &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidDeletionRequest(data) {
+      return data.keys().hasAll(['ownerId', 'email', 'reason', 'status', 'createdAt']) &&
+      data.keys().hasOnly(['ownerId', 'email', 'reason', 'status', 'createdAt']) &&
+      data.ownerId is string && isValidId(data.ownerId) &&
+      data.email is string && data.email.size() <= 254 &&
+      data.reason is string && data.reason.size() <= 400 &&
+      data.status in ['pending', 'completed'] &&
+      data.createdAt is timestamp;
+    }
+
+    // Bootstrapped admin directory (read-only for clients)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isOwner(adminId);
+      allow list, write: if false;
+    }
+
+    // Users collection: strict PII isolation
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isOwner(userId) && isValidUserProfile(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().role == 'user' &&
+        incoming().plan == 'free' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isValidUserProfile(incoming()) && (
+        (isAdmin() && incoming().uid == existing().uid && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time) ||
+        (isOwner(userId) &&
+          incoming().uid == existing().uid &&
+          incoming().role == existing().role &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'plan', 'billingCycle', 'planStatus',
+            'ageConfirmed', 'marketingOptIn', 'lastIdempotencyKey', 'updatedAt'
+          ])
+        )
+      );
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    // Spreadsheet sessions: owner-isolated
+    match /spreadsheetSessions/{sessionId} {
+      allow get: if isValidId(sessionId) && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(sessionId) && isSignedIn() && isValidSession(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(sessionId) && isSignedIn() && isValidSession(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().sha256 == existing().sha256 &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'sheetName', 'inputRows', 'cleanRows', 'excludedRows',
+          'approvedStepsCount', 'healthScore', 'stepIndex', 'expiresAtIso', 'updatedAt'
+        ]);
+      allow delete: if isValidId(sessionId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // Reusable cleaning recipes: owner-isolated
+    match /cleaningRecipes/{recipeId} {
+      allow get: if isValidId(recipeId) && isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(recipeId) && isSignedIn() && isValidRecipe(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(recipeId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // Audit events: append-only, readable by owner or admin
+    match /auditEvents/{eventId} {
+      allow get: if isValidId(eventId) && isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(eventId) && isSignedIn() && isValidAuditEvent(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Privacy deletion requests: owner creates/reads, admin updates status
+    match /deletionRequests/{requestId} {
+      allow get: if isValidId(requestId) && isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(requestId) && isSignedIn() && isValidDeletionRequest(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(requestId) && isAdmin() && isValidDeletionRequest(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isValidId(requestId) && isAdmin();
+    }
+  }
+}

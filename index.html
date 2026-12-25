@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Data Health — Audited Spreadsheet Analysis & Reporting</title>
+    <meta
+      name="description"
+      content="Check raw spreadsheets, approve every change, analyse trends with the Excel Toolkit, view tailored dashboards, and export chart-rich Excel workbooks and executive PDF reports."
+    />
+    <meta property="og:title" content="Data Health — Audited Spreadsheet Analysis & Reporting" />
+    <meta
+      property="og:description"
+      content="Check raw spreadsheets, approve every change, analyse trends with the Excel Toolkit, view tailored dashboards, and export chart-rich Excel workbooks and executive PDF reports."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Montserrat:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        var isExtensionError = function (msg, filename, stack) {
+          var text = (msg || '') + ' ' + (filename || '') + ' ' + (stack || '');
+          return (
+            /^(?:chrome|moz|safari)-extension:\/\//i.test(filename || '') ||
+            /(?:chrome|moz|safari)-extension:\/\//i.test(text) ||
+            /Failed to connect to MetaMask/i.test(text)
+          );
+        };
+        window.addEventListener(
+          'error',
+          function (e) {
+            if (isExtensionError(e.message, e.filename, e.error && e.error.stack)) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+            }
+          },
+          true,
+        );
+        window.addEventListener(
+          'unhandledrejection',
+          function (e) {
+            var reason = e.reason;
+            var msg = typeof reason === 'string' ? reason : (reason && reason.message) || '';
+            var stack = reason && reason.stack ? reason.stack : '';
+            if (isExtensionError(msg, '', stack)) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+            }
+          },
+          true,
+        );
+      })();
+    </script>
+    <script>
+      (function () {
+        try {
+          var mode = localStorage.getItem('sheetclear-theme') || 'system';
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = mode === 'dark' || (mode === 'system' && prefersDark);
+          document.documentElement.classList.toggle('dark', isDark);
+          document.documentElement.setAttribute('data-theme-mode', mode);
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
