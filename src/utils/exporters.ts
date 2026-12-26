@@ -190,10 +190,7 @@ function toExcelNativeValue(
 }
 
 /**
- * Generates a complete 10-sheet Business Analyst Excel workbook in exact required order:
- * 1. Cover · 2. Dashboard · 3. Insights · 4. Pivot Analysis · 5. Calculations
- * 6. Clean Data (one native Excel Table, zero total rows) · 7. Data Quality
- * 8. Data Dictionary · 9. Change Log · 10. Raw Data (untouched)
+ * Excel workbook: Dashboard, Calculations (live formulas), Clean Data.
  */
 export async function generateExcelBlob(input: ExportBundleInput): Promise<Blob> {
   const ExcelJSMod = await import('exceljs');
@@ -312,94 +309,6 @@ export async function generateExcelBlob(input: ExportBundleInput): Promise<Blob>
   });
 
   // =========================================================================
-  // 1. COVER
-  // =========================================================================
-  const coverSheet = wb.addWorksheet(sanitizeSheetName('Cover'), { views: [{ showGridLines: false }] });
-  applyReportPrintSetup(coverSheet, false);
-  coverSheet.getColumn(1).width = 28;
-  coverSheet.getColumn(2).width = 66;
-  coverSheet.getColumn(3).width = 28;
-
-  coverSheet.getCell('A1').value = sanitizeTextCellForExport(`Executive Data Analysis Workbook — ${input.workbook.fileName}`);
-  coverSheet.getCell('A1').font = { name: 'Montserrat', size: 16, bold: true, color: { argb: 'FF047857' } };
-  coverSheet.getRow(1).height = 30;
-
-  const coverMeta: [string, string][] = [
-    ['Report Title', `${desc.detectedDomain} Analysis & Quality Workbook`],
-    ['Source File', `${input.workbook.fileName} (Sheet: ${input.sheetName})`],
-    ['Generated Date', new Date().toISOString().slice(0, 19).replace('T', ' ')],
-    ['Report Owner / Prepared For', desc.reportAudience],
-    ['Country & Currency', `${currency.countryName}${currency.currencyCode ? ` (${currency.currencyCode})` : ''}`],
-    ['One Row Represents', desc.rowRepresents],
-    ['Source Checksum (SHA-256)', input.workbook.sha256],
-    ['Row Reconciliation', `${input.reconciliation.inputRows.toLocaleString()} raw = ${input.reconciliation.cleanRows.toLocaleString()} clean + ${input.reconciliation.excludedRows.toLocaleString()} excluded`],
-    ['Data Health Score', `${input.health.score}/100 (${input.health.formula})`],
-  ];
-
-  coverMeta.forEach(([label, val], idx) => {
-    const r = coverSheet.addRow([label, sanitizeTextCellForExport(val)]);
-    r.height = 22;
-    r.getCell(1).fill = deepGreenFill;
-    r.getCell(1).font = headerFont;
-    r.getCell(1).border = thinBorder;
-    r.getCell(2).font = bodyFont;
-    r.getCell(2).border = thinBorder;
-    r.getCell(2).fill = idx % 2 === 1 ? softGreenZebra : slateSurface;
-    r.getCell(2).alignment = { wrapText: true, vertical: 'middle' };
-  });
-
-  coverSheet.addRow([]);
-  const qHdr = coverSheet.addRow(['Business Questions Answered', 'Description & Analytical Scope']);
-  qHdr.height = 24;
-  [1, 2].forEach((c) => {
-    qHdr.getCell(c).fill = deepGreenFill;
-    qHdr.getCell(c).font = headerFont;
-    qHdr.getCell(c).border = thinBorder;
-  });
-  desc.businessQuestions.forEach((q, idx) => {
-    const r = coverSheet.addRow([`Question ${idx + 1}`, sanitizeTextCellForExport(q)]);
-    r.height = 22;
-    r.getCell(1).font = boldBodyFont;
-    r.getCell(1).border = thinBorder;
-    r.getCell(2).font = bodyFont;
-    r.getCell(2).border = thinBorder;
-    r.getCell(2).alignment = { wrapText: true, vertical: 'middle' };
-  });
-
-  coverSheet.addRow([]);
-  const tocHdr = coverSheet.addRow(['Sheet # & Name', 'Workbook Contents']);
-  tocHdr.height = 24;
-  [1, 2].forEach((c) => {
-    tocHdr.getCell(c).fill = deepGreenFill;
-    tocHdr.getCell(c).font = headerFont;
-    tocHdr.getCell(c).border = thinBorder;
-  });
-  const tocEntries: [string, string][] = [
-    ['1. Cover', 'Workbook metadata, row grain, audience, business questions, and contents guide.'],
-    ['2. Dashboard', 'One-screen executive KPIs (definition + N), visual chart snapshots, and native Excel Pivot/Slicer steps.'],
-    ['3. Insights', 'Traceable findings backed by observed figures, concrete actions, and priorities.'],
-    ['4. Pivot Analysis', 'Live SUMIFS/COUNTIFS/AVERAGEIFS Pivot-style breakdowns referencing Clean Data + Excel Pivot instructions.'],
-    ['5. Calculations', 'Dynamic Excel SUM/AVERAGE/MIN/MAX formulas enforcing non-additive guards for IDs, years, ages, and scores.'],
-    ['6. Clean Data', 'Native Excel Table (records only, zero total rows) with real numbers, real dates, and trimmed text.'],
-    ['7. Data Quality', 'Blank-inclusive Health Score formula, per-column quality scorecard, and every issue with cell address.'],
-    ['8. Data Dictionary', 'Column definitions, analytical role, data type, observed range/values, and additive SUM eligibility.'],
-    ['9. Change Log', 'Complete audit trail of approved fixes, edits, and excluded rows.'],
-    ['10. Raw Data', 'Untouched original source snapshot preserved read-only.'],
-  ];
-  tocEntries.forEach(([tab, purpose], idx) => {
-    const r = coverSheet.addRow([tab, purpose]);
-    r.height = 21;
-    r.getCell(1).font = boldBodyFont;
-    r.getCell(1).border = thinBorder;
-    r.getCell(2).font = bodyFont;
-    r.getCell(2).border = thinBorder;
-    if (idx % 2 === 1) {
-      r.getCell(1).fill = softGreenZebra;
-      r.getCell(2).fill = softGreenZebra;
-    }
-  });
-
-  // =========================================================================
   // 2. DASHBOARD
   // =========================================================================
   const dashSheet = wb.addWorksheet(sanitizeSheetName('Dashboard'), { views: [{ showGridLines: false }] });
@@ -445,14 +354,7 @@ export async function generateExcelBlob(input: ExportBundleInput): Promise<Blob>
     });
   });
 
-  const disclosureStartRow = 7 + domainKpis.length;
-  dashSheet.getCell(disclosureStartRow, 2).value = 'PivotChart & Slicer Transparency Note';
-  dashSheet.getCell(disclosureStartRow, 2).font = sectionFont;
-  dashSheet.getCell(disclosureStartRow + 1, 2).value =
-    'Browser ExcelJS exports embed high-resolution chart snapshots below and live SUMIFS/COUNTIFS tables on Pivot Analysis rather than native Excel binary PivotCaches/Slicers. In desktop Excel: select Clean Data (Ctrl+T) -> Insert -> PivotTable (Alt+N+V) -> Insert Slicer & Insert Timeline -> Right-click Slicer -> Report Connections to link all Pivots.';
-  dashSheet.getCell(disclosureStartRow + 1, 2).font = mutedFont;
-
-  const chartStartBase = disclosureStartRow + 4;
+  const chartStartBase = 8 + domainKpis.length;
   if (charts.length > 0) {
     charts.forEach((chartItem, idx) => {
       const startRow = chartStartBase + idx * 23;
@@ -464,6 +366,9 @@ export async function generateExcelBlob(input: ExportBundleInput): Promise<Blob>
         const expCell = dashSheet.getCell(startRow + 1, 2);
         expCell.value = sanitizeTextCellForExport(`What this means: ${chartItem.explanation}`);
         expCell.font = mutedFont;
+        dashSheet.mergeCells(startRow + 1, 2, startRow + 1, 5);
+        expCell.alignment = { wrapText: true, vertical: 'top' };
+        dashSheet.getRow(startRow + 1).height = 40;
       }
 
       const rawBase64 = chartItem.dataUrl.replace(/^data:image\/png;base64,/, '');
@@ -478,190 +383,10 @@ export async function generateExcelBlob(input: ExportBundleInput): Promise<Blob>
   }
 
   // =========================================================================
-  // 3. INSIGHTS
-  // =========================================================================
-  const insightsSheet = wb.addWorksheet(sanitizeSheetName('Insights'));
-  applyReportPrintSetup(insightsSheet, true);
-  const insightHeaders = ['Finding', 'Numerical Evidence', 'Recommended Action', 'Priority'];
-  insightsSheet.addRow(insightHeaders);
-  styleTableHeaderRow(insightsSheet, 1, insightHeaders.length, true);
-
-  const insightRows: [string, string, string, string][] = [];
-  input.insights.forEach((ins) => {
-    insightRows.push([
-      ins.title,
-      `${ins.detail} [${ins.sourceLabel}]`,
-      'Validate figure and review category mix before distributing report.',
-      /critical/i.test(ins.title) ? 'High' : 'Medium',
-    ]);
-  });
-  executive.advice.forEach((a, idx) => {
-    const planMatch = executive.actionPlan[idx];
-    insightRows.push([
-      a.heading,
-      a.detail,
-      planMatch ? planMatch.action : 'Review affected segments and document ownership.',
-      planMatch?.priority.includes('Immediate') ? 'High' : planMatch?.priority.includes('Near-term') ? 'Medium' : 'Standard',
-    ]);
-  });
-
-  insightRows.forEach((vals, idx) => {
-    const row = insightsSheet.addRow(vals.map((v) => sanitizeTextCellForExport(v)));
-    row.font = bodyFont;
-    row.height = 34;
-    for (let c = 1; c <= 4; c++) {
-      const cell = row.getCell(c);
-      cell.border = thinBorder;
-      cell.alignment = { wrapText: true, vertical: 'top' };
-      if (idx % 2 === 1) cell.fill = softGreenZebra;
-    }
-    row.getCell(1).font = boldBodyFont;
-    const prio = vals[3];
-    if (prio === 'High') {
-      row.getCell(4).fill = negativeCellFill;
-      row.getCell(4).font = { ...boldBodyFont, color: { argb: 'FF991B1B' } };
-    } else if (prio === 'Medium') {
-      row.getCell(4).fill = amberCellFill;
-      row.getCell(4).font = { ...boldBodyFont, color: { argb: 'FF92400E' } };
-    } else {
-      row.getCell(4).fill = positiveCellFill;
-      row.getCell(4).font = { ...boldBodyFont, color: { argb: 'FF065F46' } };
-    }
-  });
-  insightsSheet.getColumn(1).width = 34;
-  insightsSheet.getColumn(2).width = 52;
-  insightsSheet.getColumn(3).width = 48;
-  insightsSheet.getColumn(4).width = 14;
-
-  // =========================================================================
-  // 4. PIVOT ANALYSIS (Formula-driven SUMIFS/COUNTIFS + Desktop Excel Pivot Steps)
-  // =========================================================================
-  const pivotSheet = wb.addWorksheet(sanitizeSheetName('Pivot Analysis'));
-  applyReportPrintSetup(pivotSheet, true);
-  const cleanChunks = Math.max(1, Math.ceil(input.cleanRows.length / EXCEL_MAX_DATA_ROWS));
-  const lastCleanDataRow = Math.max(2, input.cleanRows.length + 1);
-  const additiveCols = input.profiles.filter((p) => isAdditiveMeasureRole(p));
-  const primaryMeasure =
-    additiveCols.find((p) => /revenue|sales|total|amount|salary|price|cost|duration/i.test(p.name)) ??
-    additiveCols[0];
-  const scoreCol = input.profiles.find((p) => p.role === 'score');
-  const pivotCategories = input.profiles.filter((p) => p.role === 'category' && p.uniqueCount >= 2).slice(0, 2);
-
-  pivotSheet.getCell('A1').value = 'Formula-Driven Pivot Analysis (Referencing Clean Data Table)';
-  pivotSheet.getCell('A1').font = sectionFont;
-  pivotSheet.getCell('A2').value =
-    'Note: Spreadsheet browser exports use live Excel COUNTIFS / SUMIFS / AVERAGEIFS formulas rather than binary Excel PivotCaches. To convert into native interactive PivotTables & Slicers in Excel: Click Clean Data -> Alt+N+V -> Drag Category to Rows -> Drag Measure to Values -> Insert -> Slicer & Timeline -> Report Connections.';
-  pivotSheet.getCell('A2').font = mutedFont;
-
-  let pRow = 4;
-  if (pivotCategories.length > 0) {
-    pivotCategories.forEach((catProf) => {
-      const valName = primaryMeasure?.name ?? scoreCol?.name ?? catProf.name;
-      const useSum = Boolean(primaryMeasure);
-      const useAvg = Boolean(primaryMeasure || scoreCol);
-      const tblTitle = pivotSheet.getCell(pRow, 1);
-      tblTitle.value = sanitizeTextCellForExport(`Breakdown by ${catProf.name}`);
-      tblTitle.font = sectionFont;
-      pRow++;
-
-      const hdrCols = [
-        catProf.name,
-        'Record Count (COUNTIF)',
-        'Share %',
-        ...(useSum && primaryMeasure ? [`Total ${primaryMeasure.name} (SUMIF)`] : []),
-        ...(useAvg ? [`Average ${valName} (AVERAGEIF)`] : []),
-      ];
-      const hdrRow = pivotSheet.getRow(pRow);
-      hdrRow.height = 24;
-      hdrCols.forEach((h, i) => {
-        const cell = hdrRow.getCell(i + 1);
-        cell.value = sanitizeTextCellForExport(h);
-        cell.fill = deepGreenFill;
-        cell.font = headerFont;
-        cell.border = thinBorder;
-      });
-      pRow++;
-
-      const catColIdx = input.headers.indexOf(catProf.name) + 2;
-      const catColLetter = columnIndexToLetter(catColIdx);
-      const catRange = `'Clean Data'!$${catColLetter}$2:$${catColLetter}$${lastCleanDataRow}`;
-      const valColIdx = primaryMeasure
-        ? input.headers.indexOf(primaryMeasure.name) + 2
-        : scoreCol
-          ? input.headers.indexOf(scoreCol.name) + 2
-          : -1;
-      const valColLetter = valColIdx > 0 ? columnIndexToLetter(valColIdx) : 'B';
-      const valRange = `'Clean Data'!$${valColLetter}$2:$${valColLetter}$${lastCleanDataRow}`;
-
-      const grouped = computeGroupBy(
-        input.cleanRows,
-        catProf.name,
-        valName,
-        { metric: useSum ? 'sum' : 'count', splitMultiValue: false },
-      )
-        .filter((g) => g.group !== '(Blank)')
-        .slice(0, 15);
-
-      const startGroupRow = pRow;
-      const endGroupRow = startGroupRow + grouped.length - 1;
-      grouped.forEach((g, idx) => {
-        const r = pivotSheet.getRow(pRow);
-        r.height = 20;
-        r.font = bodyFont;
-        r.getCell(1).value = sanitizeTextCellForExport(g.group);
-        r.getCell(1).border = thinBorder;
-        if (cleanChunks === 1 && !catProf.multiValueCount) {
-          r.getCell(2).value = {
-            formula: `COUNTIF(${catRange},"${escapeExcelQuoted(g.group)}")`,
-            result: g.count,
-          };
-        } else {
-          r.getCell(2).value = g.count;
-        }
-        r.getCell(2).numFmt = '#,##0';
-        r.getCell(2).border = thinBorder;
-
-        r.getCell(3).value =
-          endGroupRow >= startGroupRow
-            ? { formula: `IFERROR(B${pRow}/SUM($B$${startGroupRow}:$B$${endGroupRow}),0)`, result: g.count / Math.max(1, input.cleanRows.length) }
-            : 0;
-        r.getCell(3).numFmt = '0.0%';
-        r.getCell(3).border = thinBorder;
-
-        let nextCol = 4;
-        if (useSum && primaryMeasure) {
-          r.getCell(nextCol).value =
-            cleanChunks === 1 && !catProf.multiValueCount
-              ? { formula: `SUMIF(${catRange},"${escapeExcelQuoted(g.group)}",${valRange})`, result: g.sum }
-              : g.sum;
-          r.getCell(nextCol).numFmt = numFmtForCol(primaryMeasure.name);
-          r.getCell(nextCol).border = thinBorder;
-          nextCol++;
-        }
-        if (useAvg) {
-          r.getCell(nextCol).value =
-            cleanChunks === 1 && !catProf.multiValueCount
-              ? { formula: `AVERAGEIF(${catRange},"${escapeExcelQuoted(g.group)}",${valRange})`, result: g.average }
-              : g.average;
-          r.getCell(nextCol).numFmt = numFmtForCol(valName);
-          r.getCell(nextCol).border = thinBorder;
-        }
-        if (idx % 2 === 1) {
-          for (let c = 1; c <= hdrCols.length; c++) r.getCell(c).fill = softGreenZebra;
-        }
-        pRow++;
-      });
-      pRow += 2;
-    });
-  } else {
-    pivotSheet.getCell(4, 1).value = 'No categorical grouping columns detected; see Calculations tab for aggregate statistics.';
-    pivotSheet.getCell(4, 1).font = bodyFont;
-  }
-  autoSizeColumns(pivotSheet, ['Category', 'Record Count (COUNTIF)', 'Share %', 'Total Measure (SUMIF)', 'Average (AVERAGEIF)'], [], 18, 36);
-
-  // =========================================================================
   // 5. CALCULATIONS (Live Formulas with Non-Additive Role Protection)
   // =========================================================================
+  const cleanChunks = Math.max(1, Math.ceil(input.cleanRows.length / EXCEL_MAX_DATA_ROWS));
+  const lastCleanDataRow = Math.max(2, input.cleanRows.length + 1);
   const calcSheet = wb.addWorksheet(sanitizeSheetName('Calculations'));
   applyReportPrintSetup(calcSheet, true);
   const calcHeaders = ['Column', 'Role', 'Valid Count', 'Excluded / N/A', 'Sum (Excel Formula)', 'Average (Excel Formula)', 'Median', 'Min', 'Max', 'Analytical Note'];
@@ -813,218 +538,6 @@ export async function generateExcelBlob(input: ExportBundleInput): Promise<Blob>
     );
   }
 
-  // =========================================================================
-  // 7. DATA QUALITY (Scorecard + Per-Column Counts + Itemized Cell Issues)
-  // =========================================================================
-  const qualSheet = wb.addWorksheet(sanitizeSheetName('Data Quality'));
-  applyReportPrintSetup(qualSheet, true);
-  qualSheet.getCell('A1').value = 'Data Health Score & Formula';
-  qualSheet.getCell('A1').font = sectionFont;
-  qualSheet.getCell('A2').value = sanitizeTextCellForExport(
-    `Score: ${input.health.score}/100 · Formula: ${input.health.formula} · Blank cells (${input.health.blankCount}) included (-${input.health.deductionBlanks} pts).`,
-  );
-  qualSheet.getCell('A2').font = bodyFont;
-
-  const scHeaders = ['Column', 'Role', 'Blanks', 'Invalid', 'Duplicates', 'Wrong Column', 'Multi-Value', 'Outliers (1.5×IQR)', 'Filled %', 'Outlier Check Note'];
-  const scHdrRow = qualSheet.getRow(4);
-  scHdrRow.height = 24;
-  scHeaders.forEach((h, i) => {
-    const cell = scHdrRow.getCell(i + 1);
-    cell.value = h;
-    cell.fill = deepGreenFill;
-    cell.font = headerFont;
-    cell.border = thinBorder;
-  });
-
-  scorecards.forEach((sc, idx) => {
-    const r = qualSheet.addRow([
-      sanitizeTextCellForExport(sc.column),
-      sc.role,
-      sc.blankCount,
-      sc.invalidCount,
-      sc.duplicateCount,
-      sc.wrongColumnCount,
-      sc.multiValueCount,
-      sc.outlierCount,
-      sc.filledPct / 100,
-      sanitizeTextCellForExport(sc.outlierSanityNote),
-    ]);
-    r.font = bodyFont;
-    r.height = 20;
-    for (let c = 1; c <= scHeaders.length; c++) {
-      r.getCell(c).border = thinBorder;
-      if (idx % 2 === 1) r.getCell(c).fill = softGreenZebra;
-    }
-    r.getCell(9).numFmt = '0%';
-    if (sc.blankCount > 0) r.getCell(3).fill = amberCellFill;
-    if (sc.invalidCount > 0 || sc.wrongColumnCount > 0) r.getCell(4).fill = negativeCellFill;
-  });
-
-  qualSheet.addRow([]);
-  const issTitleRow = qualSheet.addRow(['Itemized Issues (With Cell Addresses)']);
-  issTitleRow.getCell(1).font = sectionFont;
-  const issHeaders = ['Severity', 'Category', 'Cell Address', 'Row #', 'Column', 'Current Value', 'Explanation', 'Suggested Fix'];
-  const issHdr = qualSheet.addRow(issHeaders);
-  issHdr.height = 24;
-  issHeaders.forEach((_, i) => {
-    const cell = issHdr.getCell(i + 1);
-    cell.fill = deepGreenFill;
-    cell.font = headerFont;
-    cell.border = thinBorder;
-  });
-
-  const exportIssues = input.issues.slice(0, 5000);
-  exportIssues.forEach((iss, idx) => {
-    const r = qualSheet.addRow([
-      iss.severity,
-      iss.category,
-      iss.cellAddress,
-      iss.rowNumber,
-      sanitizeTextCellForExport(iss.column),
-      sanitizeTextCellForExport(iss.currentValue),
-      sanitizeTextCellForExport(iss.explanation),
-      sanitizeTextCellForExport(iss.suggestedFix),
-    ]);
-    r.font = bodyFont;
-    for (let c = 1; c <= issHeaders.length; c++) {
-      r.getCell(c).border = thinBorder;
-      if (idx % 2 === 1) r.getCell(c).fill = softGreenZebra;
-    }
-  });
-  autoSizeColumns(qualSheet, scHeaders, [], 12, 42);
-
-  // =========================================================================
-  // 8. DATA DICTIONARY
-  // =========================================================================
-  const dictSheet = wb.addWorksheet(sanitizeSheetName('Data Dictionary'));
-  applyReportPrintSetup(dictSheet, true);
-  const dictHeaders = ['Column', 'Role', 'Meaning', 'Data Type', 'Allowed Values / Observed Range', 'Additive SUM Allowed'];
-  dictSheet.addRow(dictHeaders);
-  styleTableHeaderRow(dictSheet, 1, dictHeaders.length, true);
-  input.profiles.forEach((p, idx) => {
-    const roleMeta = desc.columnRolesSummary.find((c) => c.column === p.name);
-    const allowed =
-      p.role === 'category'
-        ? p.distribution.slice(0, 5).map((d) => d.label).join(', ') || `${p.uniqueCount} categories`
-        : p.min !== null && p.max !== null
-          ? `${p.min} to ${p.max}`
-          : p.sampleValues.slice(0, 3).join(', ') || 'Free text';
-    const r = dictSheet.addRow([
-      sanitizeTextCellForExport(p.name),
-      p.role,
-      sanitizeTextCellForExport(roleMeta?.note ?? `${p.role} field`),
-      p.type,
-      sanitizeTextCellForExport(allowed),
-      isAdditiveMeasureRole(p) ? 'Yes' : 'No (Avg/Median/Count only)',
-    ]);
-    r.font = bodyFont;
-    r.height = 22;
-    for (let c = 1; c <= dictHeaders.length; c++) {
-      r.getCell(c).border = thinBorder;
-      r.getCell(c).alignment = { wrapText: true, vertical: 'middle' };
-      if (idx % 2 === 1) r.getCell(c).fill = softGreenZebra;
-    }
-    r.getCell(1).font = boldBodyFont;
-  });
-  autoSizeColumns(dictSheet, dictHeaders, [], 15, 44);
-
-  // =========================================================================
-  // 9. CHANGE LOG
-  // =========================================================================
-  const logSheet = wb.addWorksheet(sanitizeSheetName('Change Log'));
-  const logHeaders = ['Timestamp', 'Action Type', 'Sheet', 'Row #', 'Column', 'Old Value', 'New Value', 'Rule / Reason'];
-  logSheet.addRow(logHeaders);
-  styleTableHeaderRow(logSheet, 1, logHeaders.length, true);
-  if (input.changeLog.length === 0) {
-    const emptyRow = logSheet.addRow([
-      new Date().toISOString(),
-      'info',
-      input.sheetName,
-      0,
-      '—',
-      '—',
-      'No modifications approved yet',
-      'Original source records carried straight through.',
-    ]);
-    emptyRow.font = bodyFont;
-  } else {
-    input.changeLog.slice(0, 5000).forEach((entry, idx) => {
-      const r = logSheet.addRow([
-        entry.timestamp,
-        entry.actionType,
-        sanitizeTextCellForExport(entry.sheet),
-        entry.rowNumber,
-        sanitizeTextCellForExport(entry.column),
-        sanitizeTextCellForExport(entry.oldValue),
-        sanitizeTextCellForExport(entry.newValue),
-        sanitizeTextCellForExport(entry.rule),
-      ]);
-      r.font = bodyFont;
-      for (let c = 1; c <= logHeaders.length; c++) {
-        r.getCell(c).border = thinBorder;
-        if (idx % 2 === 1) r.getCell(c).fill = softGreenZebra;
-      }
-    });
-  }
-  autoSizeColumns(logSheet, logHeaders, [], 14, 38);
-
-  // =========================================================================
-  // 10. RAW DATA (Untouched original records)
-  // =========================================================================
-  const totalOrigCells = input.originalRows.length * Math.max(1, input.headers.length + 1);
-  const useRichOrigStyle =
-    input.originalRows.length <= RICH_STYLE_ROW_LIMIT && totalOrigCells <= RICH_STYLE_CELL_LIMIT;
-
-  const rawSheet = wb.addWorksheet(sanitizeSheetName('Raw Data'));
-  const origHeaders = ['Original Row #', ...input.headers];
-  rawSheet.addRow(origHeaders.map((h) => sanitizeTextCellForExport(h)));
-  styleTableHeaderRow(rawSheet, 1, origHeaders.length, true);
-  const origCount = Math.min(input.originalRows.length, EXCEL_MAX_DATA_ROWS);
-  for (let rIdx = 0; rIdx < origCount; rIdx++) {
-    const rec = input.originalRows[rIdx];
-    const rowVals = [
-      rec.originalRowNumber,
-      ...input.headers.map((h) => sanitizeTextCellForExport(rec.values[h] ?? '')),
-    ];
-    const row = rawSheet.addRow(rowVals);
-    if (useRichOrigStyle) {
-      row.font = bodyFont;
-      for (let c = 1; c <= origHeaders.length; c++) {
-        const cell = row.getCell(c);
-        cell.border = thinBorder;
-        if (rIdx % 2 === 1) cell.fill = softGreenZebra;
-      }
-    } else if (rIdx > 0 && rIdx % EXPORT_YIELD_CHUNK === 0) {
-      await yieldExportLoop();
-    }
-  }
-  autoSizeColumns(
-    rawSheet,
-    origHeaders,
-    input.originalRows.slice(0, 60).map((r) => [r.originalRowNumber, ...input.headers.map((h) => r.values[h] ?? '')]),
-  );
-
-  // Final Checks footnote on Cover
-  coverSheet.addRow([]);
-  const chkHdr = coverSheet.addRow(['Final Verification Check', 'Status', 'Evidence']);
-  chkHdr.height = 24;
-  [1, 2, 3].forEach((c) => {
-    chkHdr.getCell(c).fill = deepGreenFill;
-    chkHdr.getCell(c).font = headerFont;
-    chkHdr.getCell(c).border = thinBorder;
-  });
-  finalChecks.forEach((chk) => {
-    const r = coverSheet.addRow([chk.label, chk.passed ? 'PASS' : 'REVIEW', sanitizeTextCellForExport(chk.evidence)]);
-    r.getCell(1).font = boldBodyFont;
-    r.getCell(1).border = thinBorder;
-    r.getCell(2).font = { ...boldBodyFont, color: { argb: chk.passed ? 'FF065F46' : 'FF92400E' } };
-    r.getCell(2).fill = chk.passed ? positiveCellFill : amberCellFill;
-    r.getCell(2).border = thinBorder;
-    r.getCell(3).font = bodyFont;
-    r.getCell(3).border = thinBorder;
-    r.getCell(3).alignment = { wrapText: true, vertical: 'middle' };
-  });
-
   const buffer = await wb.xlsx.writeBuffer();
   return new Blob([buffer], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -1093,26 +606,34 @@ export async function generatePdfBlob(input: ExportBundleInput): Promise<Blob> {
     doc.rect(0, 0, pageW, pageH, 'F');
   };
 
+  const heading = (title: string) => {
+    doc.setFillColor(emeraldCol[0], emeraldCol[1], emeraldCol[2]);
+    doc.rect(margin, margin, 5, 18, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(16);
+    doc.setTextColor(textCol[0], textCol[1], textCol[2]);
+    doc.text(title, margin + 14, margin + 14);
+    doc.setDrawColor(borderCol[0], borderCol[1], borderCol[2]);
+    doc.line(margin, margin + 26, pageW - margin, margin + 26);
+  };
+
   // Page 1: Cover & Scope
   paintPageBg();
-  doc.setFillColor(emeraldCol[0], emeraldCol[1], emeraldCol[2]);
-  doc.rect(margin, 64, 44, 6, 'F');
-  doc.setFillColor(blueCol[0], blueCol[1], blueCol[2]);
-  doc.rect(margin + 48, 64, 34, 6, 'F');
-  doc.setFillColor(redCol[0], redCol[1], redCol[2]);
-  doc.rect(margin + 86, 64, 18, 6, 'F');
-
   doc.setFont('helvetica', 'bold');
+  doc.setFontSize(24);
+  const titleLines: string[] = doc.splitTextToSize(input.workbook.fileName.replace(/\.[^.]+$/, '').replace(/_+/g, ' '), pageW - margin * 2);
+  const bandH = 140 + titleLines.length * 28;
+  doc.setFillColor(4, 120, 87);
+  doc.rect(0, 0, pageW, bandH, 'F');
+  doc.setFillColor(42, 120, 214);
+  doc.rect(0, bandH, pageW, 6, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.text(titleLines, margin, 116);
   doc.setFontSize(11);
-  doc.setTextColor(emeraldCol[0], emeraldCol[1], emeraldCol[2]);
-  doc.text(`EXECUTIVE ANALYST REPORT · ${desc.detectedDomain.toUpperCase()}`, margin, 94);
+  doc.text(`EXECUTIVE ANALYST REPORT · ${desc.detectedDomain.toUpperCase()}`, margin, 76);
+  const y0 = bandH + 34;
+  let y = y0;
 
-  doc.setFontSize(23);
-  doc.setTextColor(textCol[0], textCol[1], textCol[2]);
-  const titleLines = doc.splitTextToSize(input.workbook.fileName, pageW - margin * 2);
-  doc.text(titleLines, margin, 126);
-
-  let y = 126 + titleLines.length * 28 + 10;
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
   doc.setTextColor(mutedCol[0], mutedCol[1], mutedCol[2]);
@@ -1155,12 +676,8 @@ export async function generatePdfBlob(input: ExportBundleInput): Promise<Blob> {
   // Page 2: One-Page Executive Summary & Domain KPIs (with definition + N)
   doc.addPage();
   paintPageBg();
-  let exY = margin + 14;
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(16);
-  doc.setTextColor(textCol[0], textCol[1], textCol[2]);
-  doc.text('Executive Summary & Headline KPIs', margin, exY);
-  exY += 18;
+  heading('Executive Summary');
+  let exY = margin + 40;
 
   const kpiCols = 2;
   const kCardW = (pageW - margin * 2 - 12) / kpiCols;
@@ -1195,6 +712,8 @@ export async function generatePdfBlob(input: ExportBundleInput): Promise<Blob> {
 
   doc.setFillColor(cardBg[0], cardBg[1], cardBg[2]);
   doc.setDrawColor(borderCol[0], borderCol[1], borderCol[2]);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9.5);
   const stmtBlocks = executive.statements.map((s) => doc.splitTextToSize(`• ${s}`, pageW - margin * 2 - 28));
   const stmtBoxH = Math.min(pageH - exY - margin, Math.max(96, 36 + stmtBlocks.reduce((s, b) => s + b.length * 13 + 5, 0)));
   doc.roundedRect(margin, exY, pageW - margin * 2, stmtBoxH, 8, 8, 'FD');
@@ -1220,12 +739,8 @@ export async function generatePdfBlob(input: ExportBundleInput): Promise<Blob> {
     for (let i = 0; i < charts.length; i += chartsPerPage) {
       doc.addPage();
       paintPageBg();
-      let cy = margin + 14;
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(15);
-      doc.setTextColor(textCol[0], textCol[1], textCol[2]);
-      doc.text(i === 0 ? 'Dashboard Charts & Interpretations' : 'Additional Dashboard Charts', margin, cy);
-      cy += 20;
+      heading(i === 0 ? 'Key Charts' : 'Key Charts (continued)');
+      let cy = margin + 40;
 
       const slice = charts.slice(i, i + chartsPerPage);
       for (const img of slice) {
@@ -1251,7 +766,10 @@ export async function generatePdfBlob(input: ExportBundleInput): Promise<Blob> {
         doc.text(doc.splitTextToSize(img.title, boxW - 28)[0] ?? img.title, margin + 14, cy + 20);
 
         try {
-          doc.addImage(img.dataUrl, 'PNG', margin + 14, cy + 28, boxW - 28, 206, undefined, 'FAST');
+          const props = doc.getImageProperties(img.dataUrl);
+          const scale = Math.min((boxW - 28) / props.width, 206 / props.height);
+          const w = props.width * scale;
+          doc.addImage(img.dataUrl, 'PNG', (pageW - w) / 2, cy + 28, w, props.height * scale, undefined, 'FAST');
         } catch {
           // ignore invalid image
         }
@@ -1269,13 +787,10 @@ export async function generatePdfBlob(input: ExportBundleInput): Promise<Blob> {
   // Page: Recommendations & Evidence
   doc.addPage();
   paintPageBg();
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(15);
-  doc.setTextColor(textCol[0], textCol[1], textCol[2]);
-  doc.text('Recommendations With Evidence & Action Plan', margin, margin + 14);
+  heading('Recommendations & Action Plan');
 
   autoTable(doc, {
-    startY: margin + 28,
+    startY: margin + 40,
     margin: { left: margin, right: margin },
     head: [['Recommendation', 'Evidence & Analytical Rationale']],
     body: executive.advice.map((a) => [a.heading, a.detail]),
@@ -1315,22 +830,19 @@ export async function generatePdfBlob(input: ExportBundleInput): Promise<Blob> {
   // Page: Data Quality Scorecard & Limitations
   doc.addPage();
   paintPageBg();
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(15);
-  doc.setTextColor(textCol[0], textCol[1], textCol[2]);
-  doc.text('Data Quality Scorecard & Limitations', margin, margin + 14);
+  heading('Data Quality Scorecard');
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
   doc.setTextColor(mutedCol[0], mutedCol[1], mutedCol[2]);
   const qualNoteLines = doc.splitTextToSize(
-    `Health Score: ${input.health.score}/100 (${input.health.formula}). Outlier method: Tukey 1.5 × IQR applied strictly to measures and scores. Placeholder zeros on salaries/compensations are flagged separately as Not Applicable (N/A) and never silently altered. Correlations indicate statistical association only, never causation.`,
+    `Health Score: ${input.health.score}/100 (see the flagged items below). Outlier method: Tukey 1.5 × IQR applied strictly to measures and scores. Placeholder zeros on salaries/compensations are flagged separately as Not Applicable (N/A) and never silently altered. Correlations indicate statistical association only, never causation.`,
     pageW - margin * 2,
   );
-  doc.text(qualNoteLines, margin, margin + 30);
+  doc.text(qualNoteLines, margin, margin + 42);
 
   autoTable(doc, {
-    startY: margin + 30 + qualNoteLines.length * 12 + 8,
+    startY: margin + 42 + qualNoteLines.length * 12 + 8,
     margin: { left: margin, right: margin },
     head: [['Column', 'Role', 'Blanks', 'Invalid', 'Dup', 'Wrong Col', 'Multi-Val', 'Outliers']],
     body: scorecards.map((s) => [
@@ -1357,13 +869,10 @@ export async function generatePdfBlob(input: ExportBundleInput): Promise<Blob> {
   // Page: Data Dictionary & Final Verification Checks
   doc.addPage();
   paintPageBg();
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(14);
-  doc.setTextColor(textCol[0], textCol[1], textCol[2]);
-  doc.text('Data Dictionary & Column Definitions', margin, margin + 14);
+  heading('Appendix: Column Definitions');
 
   autoTable(doc, {
-    startY: margin + 24,
+    startY: margin + 40,
     margin: { left: margin, right: margin },
     head: [['Column', 'Role', 'Type', 'Additive SUM?', 'Meaning']],
     body: input.profiles.slice(0, 18).map((p) => {
@@ -1421,7 +930,10 @@ export async function generatePdfBlob(input: ExportBundleInput): Promise<Blob> {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.5);
     doc.setTextColor(mutedCol[0], mutedCol[1], mutedCol[2]);
-    doc.text(`Data Health Executive Report · Page ${p} of ${totalPages}`, pageW - margin - 150, pageH - 18);
+    doc.setDrawColor(borderCol[0], borderCol[1], borderCol[2]);
+    doc.line(margin, pageH - 30, pageW - margin, pageH - 30);
+    doc.text('Data Health Executive Report', margin, pageH - 18);
+    doc.text(`Page ${p} of ${totalPages}`, pageW - margin, pageH - 18, { align: 'right' });
   }
 
   return doc.output('blob');

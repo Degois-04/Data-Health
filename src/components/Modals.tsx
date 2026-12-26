@@ -7,6 +7,14 @@ import {
   Shield,
   Trash2,
   X,
+  Globe,
+  Share2,
+  Twitter,
+  Phone,
+  Send,
+  Mail,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import {
   AdminSessionRecord,
@@ -19,6 +27,7 @@ import {
 } from '../types/data';
 import { BUSINESS_DETAILS, PLAN_DEFINITIONS } from '../utils/plans';
 import { AdminOversightPanel } from './AdminOversightPanel';
+import { PasswordStrengthBar } from './PasswordStrengthBar';
 
 interface ModalShellProps {
   title: string;
@@ -53,6 +62,12 @@ export function ModalShell({ title, onClose, children, maxWidth = 'max-w-xl' }: 
   );
 }
 
+interface SocialAuthDetails {
+  mode: 'signin' | 'signup';
+  displayName?: string;
+  username?: string;
+}
+
 interface AuthModalProps {
   onClose: () => void;
   onGoogleSignIn: (ageConfirmed: boolean, marketingOptIn: boolean) => Promise<void>;
@@ -61,20 +76,54 @@ interface AuthModalProps {
     email: string,
     password: string,
     displayName: string,
+    username: string,
     ageConfirmed: boolean,
     marketingOptIn: boolean,
   ) => Promise<void>;
+  onSocialAuth?: (
+    provider: 'facebook' | 'twitter' | 'whatsapp' | 'telegram',
+    identifier: string,
+    ageConfirmed: boolean,
+    marketingOptIn: boolean,
+    details?: SocialAuthDetails,
+  ) => Promise<void>;
 }
 
-export function AuthModal({ onClose, onGoogleSignIn, onEmailAuth }: AuthModalProps) {
+interface OtpSendResponse {
+  ok?: boolean;
+  delivered?: boolean;
+  providerName?: string;
+  normalizedIdentifier?: string;
+  message?: string;
+  setupReason?: string;
+  previewCode?: string;
+  error?: string;
+}
+
+export function AuthModal({ onClose, onGoogleSignIn, onEmailAuth, onSocialAuth }: AuthModalProps) {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [displayName, setDisplayName] = useState('');
+  const [username, setUsername] = useState('');
   const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Social / OTP sub-modal state
+  const [activeSocial, setActiveSocial] = useState<'facebook' | 'twitter' | 'whatsapp' | 'telegram' | null>(null);
+  const [socialPhone, setSocialPhone] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpCode, setOtpCode] = useState('');
+  const [otpStatus, setOtpStatus] = useState<{
+    delivered: boolean;
+    message: string;
+    setupReason?: string;
+    previewCode?: string;
+    normalizedIdentifier?: string;
+  } | null>(null);
 
   const handleGoogle = async () => {
     setError(null);
@@ -106,13 +155,13 @@ export function AuthModal({ onClose, onGoogleSignIn, onEmailAuth }: AuthModalPro
     }
     setLoading(true);
     try {
-      await onEmailAuth(mode, email, password, displayName, ageConfirmed, marketingOptIn);
+      await onEmailAuth(mode, email, password, displayName, username, ageConfirmed, marketingOptIn);
       onClose();
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       if (msg.includes('operation-not-allowed')) {
         setError(
-          'Email/Password sign-in is not yet enabled in Firebase Console. Please use Google Sign-In, or enable Email/Password in Firebase Console → Authentication → Sign-in method.',
+          'Email/Password sign-in is not yet enabled in Firebase Console. Please use Google Sign-In, or enable Email/Password in Firebase Console.',
         );
       } else {
         setError(msg);
@@ -122,10 +171,157 @@ export function AuthModal({ onClose, onGoogleSignIn, onEmailAuth }: AuthModalPro
     }
   };
 
+  const handleSocialClick = async (provider: 'facebook' | 'twitter' | 'whatsapp' | 'telegram') => {
+    setError(null);
+    if (!ageConfirmed) {
+      setError('Please confirm you are 16+ (or have parental consent) before continuing.');
+      return;
+    }
+    if (provider === 'whatsapp' || provider === 'telegram') {
+      setActiveSocial(provider);
+      setOtpSent(false);
+      setOtpCode('');
+      setOtpStatus(null);
+      return;
+    }
+    // Facebook or X direct social sign-in
+    setLoading(true);
+    try {
+      if (onSocialAuth) {
+        await onSocialAuth(provider, `${provider}_user@social.login`, ageConfirmed, marketingOptIn, {
+          mode,
+          displayName: mode === 'signup' ? displayName : undefined,
+          username: mode === 'signup' ? username : undefined,
+        });
+      } else {
+        await onGoogleSignIn(ageConfirmed, marketingOptIn);
+      }
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : `${provider} sign-in failed.`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSendOtp = async () => {
+    if (activeSocial !== 'whatsapp' && activeSocial !== 'telegram') return;
+    setError(null);
+    if (mode === 'signup') {
+      if (!displayName.trim()) {
+        setError('Please enter your full name before requesting a sign-up code.');
+        return;
+      }
+      if (!username.trim() || username.trim().length < 3) {
+        setError('Please choose a username (at least 3 letters or numbers).');
+        return;
+      }
+    }
+    if (!socialPhone.trim() || socialPhone.trim().length < 3) {
+      setError(
+        activeSocial === 'whatsapp'
+          ? 'Enter your WhatsApp phone number including country code.'
+          : 'Enter your Telegram phone number, Telegram username, or X username.',
+      );
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const resp = await fetch('/api/auth/otp/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          channel: activeSocial,
+          identifier: socialPhone.trim(),
+        }),
+      });
+      const data = (await resp.json()) as OtpSendResponse;
+      if (!resp.ok || !data.ok) {
+        setError(data.error || 'Could not issue OTP verification code.');
+        return;
+      }
+      setOtpSent(true);
+      setOtpStatus({
+        delivered: Boolean(data.delivered),
+        message: data.message || 'Verification code issued.',
+        setupReason: data.setupReason,
+        previewCode: data.previewCode,
+        normalizedIdentifier: data.normalizedIdentifier,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Network error sending OTP code.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyOtpSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (activeSocial !== 'whatsapp' && activeSocial !== 'telegram') return;
+    setError(null);
+
+    if (mode === 'signup') {
+      if (!displayName.trim()) {
+        setError('Please enter your full name.');
+        return;
+      }
+      if (!username.trim() || username.trim().length < 3) {
+        setError('Please enter a username (at least 3 letters or numbers).');
+        return;
+      }
+    }
+    if (!socialPhone.trim()) {
+      setError('Please enter your phone number or username.');
+      return;
+    }
+    if (!/^\d{6}$/.test(otpCode.trim())) {
+      setError('Please enter the 6-digit verification code.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const verifyResp = await fetch('/api/auth/otp/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          channel: activeSocial,
+          identifier: socialPhone.trim(),
+          code: otpCode.trim(),
+        }),
+      });
+      const verifyData = (await verifyResp.json()) as { ok?: boolean; error?: string; normalizedIdentifier?: string };
+      if (!verifyResp.ok || !verifyData.ok) {
+        setError(verifyData.error || 'Verification failed. Please double-check the 6-digit code.');
+        return;
+      }
+
+      if (onSocialAuth) {
+        await onSocialAuth(
+          activeSocial,
+          verifyData.normalizedIdentifier || socialPhone.trim(),
+          ageConfirmed,
+          marketingOptIn,
+          {
+            mode,
+            displayName: displayName.trim() || undefined,
+            username: username.trim() || undefined,
+          },
+        );
+      }
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'OTP verification failed.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <ModalShell title={mode === 'signin' ? 'Sign in to Data Health' : 'Create your account'} onClose={onClose} maxWidth="max-w-md">
       <div className="space-y-4">
-        <div className="flex rounded-[8px] border border-[var(--border)] p-1 bg-[var(--surface-subtle)]">
+        <div className="flex rounded-[8px] border border-[var(--border)] p-1 bg-[var(--surface-subtle)] gap-1">
           <button
             type="button"
             onClick={() => { setMode('signin'); setError(null); }}
@@ -146,101 +342,304 @@ export function AuthModal({ onClose, onGoogleSignIn, onEmailAuth }: AuthModalPro
           </button>
         </div>
 
-        {/* Consent Checkboxes (required age check + optional email opt-in) */}
-        <div className="space-y-2.5 text-xs text-[var(--muted)] bg-[var(--surface-subtle)] p-3 rounded-[8px] border border-[var(--border)]">
-          <label className="flex items-start gap-2 cursor-pointer">
+        {/* Consent Checkboxes */}
+        <div className="space-y-2.5 text-xs text-[var(--muted)] bg-[var(--surface-subtle)] p-3.5 rounded-[8px] border border-[var(--border)]">
+          <label className="flex items-start gap-3 cursor-pointer leading-relaxed">
             <input
               type="checkbox"
               checked={ageConfirmed}
               onChange={(e) => setAgeConfirmed(e.target.checked)}
-              className="mt-0.5 accent-[var(--primary)]"
+              className="mt-1 accent-[var(--primary)] shrink-0"
             />
-            <span>
-              I confirm I am at least 16 years old, or I have verified parent/guardian consent for this account.
-            </span>
+            <span>I confirm I am at least 16 years old, or I have verified parent/guardian consent.</span>
           </label>
-          <label className="flex items-start gap-2 cursor-pointer">
+          <label className="flex items-start gap-3 cursor-pointer leading-relaxed">
             <input
               type="checkbox"
               checked={marketingOptIn}
               onChange={(e) => setMarketingOptIn(e.target.checked)}
-              className="mt-0.5 accent-[var(--primary)]"
+              className="mt-1 accent-[var(--primary)] shrink-0"
             />
-            <span>
-              Optional: Send product update emails (includes a one-click unsubscribe link in every email).
-            </span>
+            <span>Optional: Send product update emails.</span>
           </label>
         </div>
 
         {error && (
-          <div className="flex items-start gap-2 p-3 rounded-[8px] border border-[var(--error)] bg-[var(--error-bg)] text-[var(--error)] text-xs">
+          <div className="flex items-start gap-2.5 p-3 rounded-[8px] border border-[var(--error)] bg-[var(--error-bg)] text-[var(--error)] text-xs">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
             <span>{error}</span>
           </div>
         )}
 
-        <button
-          type="button"
-          onClick={handleGoogle}
-          disabled={loading}
-          className="w-full py-2.5 px-4 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-sm font-semibold text-[var(--text)] transition-colors disabled:opacity-60 min-h-[42px]"
-        >
-          {loading ? 'Connecting...' : 'Continue with Google'}
-        </button>
+        {activeSocial === 'whatsapp' || activeSocial === 'telegram' ? (
+          <form onSubmit={handleVerifyOtpSubmit} className="space-y-4 p-4 rounded-[10px] border border-[var(--border)] bg-[var(--surface-subtle)]">
+            <h3 className="text-xs font-bold text-[var(--text)] capitalize">
+              {mode === 'signup' ? 'Sign up' : 'Sign in'} with {activeSocial === 'whatsapp' ? 'WhatsApp' : 'Telegram / X'} OTP
+            </h3>
 
-        <div className="flex items-center gap-3 text-xs text-[var(--muted)]">
-          <div className="flex-1 h-px bg-[var(--border)]" />
-          <span>or with email</span>
-          <div className="flex-1 h-px bg-[var(--border)]" />
-        </div>
+            {mode === 'signup' && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <label className="flex flex-col gap-2 text-xs">
+                  <span className="font-medium text-[var(--text)]">Full name</span>
+                  <input
+                    type="text"
+                    required
+                    maxLength={120}
+                    value={displayName}
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    className="w-full px-3.5 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-sm"
+                    placeholder="Alex Morgan"
+                  />
+                </label>
+                <label className="flex flex-col gap-2 text-xs">
+                  <span className="font-medium text-[var(--text)]">Username</span>
+                  <input
+                    type="text"
+                    required
+                    maxLength={40}
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value.toLowerCase().trim().replace(/[^a-z0-9_]/g, ''))}
+                    className="w-full px-3.5 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-sm font-mono"
+                    placeholder="alexmorgan"
+                  />
+                </label>
+              </div>
+            )}
 
-        <form onSubmit={handleEmail} className="space-y-3">
-          {mode === 'signup' && (
-            <label className="block space-y-1 text-xs">
-              <span className="font-medium text-[var(--text)]">Full name</span>
+            <label className="flex flex-col gap-2 text-xs">
+              <span className="font-medium text-[var(--text)]">
+                {activeSocial === 'telegram' ? 'Phone number, Telegram username, or X username' : 'WhatsApp phone number'}
+              </span>
               <input
                 type="text"
                 required
-                maxLength={120}
-                value={displayName}
-                onChange={(e) => setDisplayName(e.target.value)}
-                className="w-full px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-sm"
-                placeholder="Alex Morgan"
+                value={socialPhone}
+                onChange={(e) => setSocialPhone(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-sm"
+                placeholder={activeSocial === 'telegram' ? '+1 555 019 2834 or username' : '+1 555 019 2834'}
               />
             </label>
-          )}
-          <label className="block space-y-1 text-xs">
-            <span className="font-medium text-[var(--text)]">Email address</span>
-            <input
-              type="email"
-              required
-              maxLength={254}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-sm"
-              placeholder="you@example.com"
-            />
-          </label>
-          <label className="block space-y-1 text-xs">
-            <span className="font-medium text-[var(--text)]">Password</span>
-            <input
-              type="password"
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-sm"
-              placeholder="At least 8 characters"
-            />
-          </label>
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-2.5 px-4 rounded-[8px] bg-[var(--primary)] text-[var(--on-primary)] text-sm font-semibold hover:opacity-90 disabled:opacity-60 min-h-[42px]"
-          >
-            {loading ? 'Working...' : mode === 'signin' ? 'Sign in with email' : 'Create free account'}
-          </button>
-        </form>
+
+            {!otpSent ? (
+              <button
+                type="button"
+                disabled={loading}
+                onClick={handleSendOtp}
+                className="w-full py-2.5 px-4 rounded-[8px] bg-[var(--accent-blue)] text-white text-xs font-semibold hover:opacity-90 disabled:opacity-60"
+              >
+                {loading ? 'Sending code...' : 'Send 6-digit OTP Code'}
+              </button>
+            ) : (
+              <div className="space-y-3">
+                {otpStatus && (
+                  <div
+                    className={`p-3 rounded-[8px] border text-xs space-y-1.5 leading-relaxed ${
+                      otpStatus.delivered
+                        ? 'border-[var(--primary)] bg-[var(--surface)] text-[var(--text)]'
+                        : 'border-amber-400/70 bg-[var(--warning-bg)] text-[var(--text)]'
+                    }`}
+                  >
+                    <p className="font-semibold">{otpStatus.message}</p>
+                    {otpStatus.setupReason && (
+                      <p className="text-[11px] text-[var(--muted)]">{otpStatus.setupReason}</p>
+                    )}
+                    {otpStatus.previewCode && (
+                      <div className="flex items-center justify-between gap-2 pt-1">
+                        <span className="text-[11px]">
+                          Server code: <strong className="font-mono text-sm text-[var(--text)]">{otpStatus.previewCode}</strong>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setOtpCode(otpStatus.previewCode || '')}
+                          className="px-2.5 py-1 rounded-[6px] border border-[var(--border)] bg-[var(--surface)] text-[11px] font-semibold hover:border-[var(--primary)]"
+                        >
+                          Use code
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <label className="flex flex-col gap-2 text-xs">
+                  <span className="font-medium text-[var(--text)]">6-digit verification code</span>
+                  <input
+                    type="text"
+                    maxLength={6}
+                    required
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
+                    className="w-full px-3.5 py-2.5 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-center font-mono tracking-widest text-base"
+                    placeholder="6-digit code"
+                  />
+                </label>
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="flex-1 py-2.5 px-4 rounded-[8px] bg-[var(--primary)] text-[var(--on-primary)] text-xs font-semibold hover:opacity-90 disabled:opacity-60"
+                  >
+                    {loading ? 'Verifying...' : 'Verify & Continue'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={handleSendOtp}
+                    className="py-2.5 px-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-xs font-semibold hover:bg-[var(--surface-subtle)] disabled:opacity-60"
+                  >
+                    Resend
+                  </button>
+                </div>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => { setActiveSocial(null); setOtpSent(false); setOtpCode(''); setOtpStatus(null); setError(null); }}
+              className="w-full text-center text-xs text-[var(--muted)] underline pt-1"
+            >
+              Back to all sign-in options
+            </button>
+          </form>
+        ) : (
+          <div className="space-y-3">
+            <button
+              type="button"
+              onClick={handleGoogle}
+              disabled={loading}
+              className="w-full py-2.5 px-4 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-xs font-semibold text-[var(--text)] transition-colors disabled:opacity-60 flex items-center justify-center gap-2.5"
+            >
+              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.2v3.15C3.17 21.32 7.23 24 12 24z"/>
+                <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.2C.44 8.1 0 9.81 0 12s.44 3.9 1.2 5.42l4.08-3.15z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.23 0 3.17 2.68 1.2 6.58l4.08 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+              </svg>
+              <span>Continue with Google</span>
+            </button>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => handleSocialClick('facebook')}
+                disabled={loading}
+                className="py-2 px-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-xs font-semibold text-[var(--text)] transition-colors flex items-center justify-center gap-2"
+              >
+                <svg className="w-3.5 h-3.5 shrink-0 text-[#1877F2]" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                </svg>
+                <span>Facebook</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSocialClick('twitter')}
+                disabled={loading}
+                className="py-2 px-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-xs font-semibold text-[var(--text)] transition-colors flex items-center justify-center gap-2"
+              >
+                <svg className="w-3.5 h-3.5 shrink-0 text-[var(--text)]" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                </svg>
+                <span>X (Twitter)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSocialClick('whatsapp')}
+                disabled={loading}
+                className="py-2 px-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-xs font-semibold text-emerald-600 transition-colors flex items-center justify-center gap-2"
+              >
+                <Phone className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
+                <span>WhatsApp OTP</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSocialClick('telegram')}
+                disabled={loading}
+                className="py-2 px-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-xs font-semibold text-sky-600 transition-colors flex items-center justify-center gap-2"
+              >
+                <Send className="w-3.5 h-3.5 text-sky-600 shrink-0" aria-hidden="true" />
+                <span>Telegram / X</span>
+              </button>
+            </div>
+
+            <div className="flex items-center gap-3 text-xs text-[var(--muted)] py-1">
+              <div className="flex-1 h-px bg-[var(--border)]" />
+              <span>or with email</span>
+              <div className="flex-1 h-px bg-[var(--border)]" />
+            </div>
+
+            <form onSubmit={handleEmail} className="space-y-3.5">
+              {mode === 'signup' && (
+                <>
+                  <label className="flex flex-col gap-2 text-xs">
+                    <span className="font-medium text-[var(--text)]">Full name</span>
+                    <input
+                      type="text"
+                      required
+                      maxLength={120}
+                      value={displayName}
+                      onChange={(e) => setDisplayName(e.target.value)}
+                      className="w-full px-3.5 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-sm"
+                      placeholder="Alex Morgan"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-2 text-xs">
+                    <span className="font-medium text-[var(--text)]">Username</span>
+                    <input
+                      type="text"
+                      required
+                      maxLength={40}
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value.toLowerCase().trim().replace(/[^a-z0-9_]/g, ''))}
+                      className="w-full px-3.5 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-sm font-mono"
+                      placeholder="alexmorgan"
+                    />
+                  </label>
+                </>
+              )}
+              <label className="flex flex-col gap-2 text-xs">
+                <span className="font-medium text-[var(--text)]">Email address</span>
+                <input
+                  type="email"
+                  required
+                  maxLength={254}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full px-3.5 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-sm"
+                  placeholder="you@example.com"
+                />
+              </label>
+              <div className="space-y-2 text-xs">
+                <label className="flex flex-col gap-2">
+                  <span className="font-medium text-[var(--text)]">Password (at least 8 characters)</span>
+                  <div className="relative">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      minLength={8}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="w-full pl-3.5 pr-10 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-sm"
+                      placeholder="At least 8 characters"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-[6px] text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
+                    </button>
+                  </div>
+                </label>
+                {mode === 'signup' && <PasswordStrengthBar password={password} />}
+              </div>
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-2.5 px-4 rounded-[8px] bg-[var(--primary)] text-[var(--on-primary)] text-xs font-semibold hover:opacity-90 disabled:opacity-60 min-h-[40px]"
+              >
+                {loading ? 'Working...' : mode === 'signin' ? 'Sign in with email' : 'Create free account'}
+              </button>
+            </form>
+          </div>
+        )}
       </div>
     </ModalShell>
   );
@@ -408,9 +807,9 @@ export function AccountModal({
 
       {tab === 'privacy' && (
         <div className="space-y-4 text-xs">
-          <div className="p-4 rounded-[8px] border border-[var(--border)] space-y-2">
+          <div className="p-4 rounded-[8px] border border-[var(--border)] space-y-3">
             <h3 className="font-bold text-[var(--text)]">Email Preferences & Unsubscribe</h3>
-            <label className="flex items-center gap-2 cursor-pointer text-[var(--muted)]">
+            <label className="flex items-start gap-3 cursor-pointer text-[var(--muted)] leading-relaxed">
               <input
                 type="checkbox"
                 checked={profile.marketingOptIn}
@@ -418,13 +817,13 @@ export function AccountModal({
                   await onToggleMarketing(e.target.checked);
                   setNotice(e.target.checked ? 'Opted in to product updates.' : 'Unsubscribed from all product emails.');
                 }}
-                className="accent-[var(--primary)]"
+                className="mt-0.5 accent-[var(--primary)] shrink-0"
               />
               <span>Receive occasional product updates (one-click unsubscribe anytime)</span>
             </label>
           </div>
 
-          <div className="p-4 rounded-[8px] border border-[var(--border)] space-y-3">
+          <div className="p-4 rounded-[8px] border border-[var(--border)] space-y-3.5">
             <h3 className="font-bold text-[var(--text)] flex items-center gap-2">
               <Trash2 className="w-4 h-4 text-[var(--error)]" aria-hidden="true" />
               Request Complete Data Deletion (GDPR / CCPA)
@@ -438,7 +837,7 @@ export function AccountModal({
               value={delReason}
               onChange={(e) => setDelReason(e.target.value)}
               placeholder="Optional note (e.g., closing account)"
-              className="w-full px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+              className="w-full px-3.5 py-2.5 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
             />
             <button
               type="button"

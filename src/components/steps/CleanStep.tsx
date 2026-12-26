@@ -201,7 +201,7 @@ export function CleanStep({
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <label className="flex items-start gap-2.5 cursor-pointer min-w-0">
+                      <label className="flex items-start gap-3 cursor-pointer min-w-0">
                         <input
                           type="checkbox"
                           checked={isSelected}
@@ -406,7 +406,7 @@ export function CleanStep({
       {/* Recipes */}
       {tab === 'recipes' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3 text-xs">
+          <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3.5 text-xs">
             <h3 className="text-sm font-bold text-[var(--text)] flex items-center gap-2">
               <BookmarkPlus className="w-4 h-4 text-[var(--primary)]" aria-hidden="true" />
               Save approved steps as a reusable recipe
@@ -420,7 +420,7 @@ export function CleanStep({
               placeholder="Recipe name (e.g., Monthly Sales Cleanup)"
               value={recipeName}
               onChange={(e) => setRecipeName(e.target.value)}
-              className="w-full px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+              className="w-full px-3.5 py-2.5 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
             />
             <input
               type="text"
@@ -428,7 +428,7 @@ export function CleanStep({
               placeholder="Short note (optional)"
               value={recipeDesc}
               onChange={(e) => setRecipeDesc(e.target.value)}
-              className="w-full px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+              className="w-full px-3.5 py-2.5 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
             />
             <button
               type="button"

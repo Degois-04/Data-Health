@@ -1,16 +1,20 @@
 import { useState } from 'react';
 import {
   ArrowRight,
+  CreditCard,
   FileCheck2,
+  FileText,
   History,
   Lock,
   Shield,
+  ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   Upload,
 } from 'lucide-react';
 import { WorkflowStep } from '../types/data';
 import { BUSINESS_DETAILS } from '../utils/plans';
+import { BrandLogoIcon } from './BrandLogoIcon';
 
 interface LandingHeroProps {
   onStartUpload: () => void;
@@ -324,7 +328,10 @@ export function LandingHero({
             onClick={() => onNavigatePage('plans')}
             className="text-left rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 hover:border-[var(--accent-blue)] transition-colors space-y-1.5"
           >
-            <div className="text-xs font-semibold text-[var(--accent-blue)]">Plans</div>
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-blue)]">
+              <CreditCard className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Plans</span>
+            </div>
             <div className="text-sm font-bold text-[var(--text)] inline-flex items-center gap-1.5">
               <span>Compare Free, Starter, Medium & Master</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -336,7 +343,10 @@ export function LandingHero({
             onClick={() => onNavigatePage('security')}
             className="text-left rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 hover:border-[var(--accent-red)] transition-colors space-y-1.5"
           >
-            <div className="text-xs font-semibold text-[var(--accent-red)]">Security</div>
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-red)]">
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Security</span>
+            </div>
             <div className="text-sm font-bold text-[var(--text)] inline-flex items-center gap-1.5">
               <span>See how your spreadsheets stay safe</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -348,7 +358,10 @@ export function LandingHero({
             onClick={() => onNavigatePage('policies')}
             className="text-left rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 hover:border-[var(--primary)] transition-colors space-y-1.5"
           >
-            <div className="text-xs font-semibold text-[var(--primary)]">Policies</div>
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--primary)]">
+              <FileText className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Policies</span>
+            </div>
             <div className="text-sm font-bold text-[var(--text)] inline-flex items-center gap-1.5">
               <span>Privacy, terms, refunds & company details</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -362,9 +375,19 @@ export function LandingHero({
       <footer className="border-t border-[var(--border)] px-4 sm:px-6 pt-10 max-w-[1320px] mx-auto">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-xs text-[var(--muted)] pb-8">
           <div className="space-y-2">
-            <div className="font-bold text-sm text-[var(--text)]">
-              Data <span className="text-[var(--primary)]">Health</span><span className="text-[var(--accent-red)]">.</span>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                onNavigatePage('landing');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              aria-label="Data Health home"
+              title="Go to homepage"
+              className="inline-flex items-center gap-2 font-bold text-sm text-[var(--text)] cursor-pointer hover:opacity-85 transition-opacity"
+            >
+              <BrandLogoIcon className="w-5 h-5 shrink-0" />
+              <span>Data <span className="text-[var(--primary)]">Health</span><span className="text-[var(--accent-red)]">.</span></span>
+            </button>
             <p className="leading-relaxed">{BUSINESS_DETAILS.legalName}</p>
             <p className="leading-relaxed">{BUSINESS_DETAILS.address}</p>
             <p>{BUSINESS_DETAILS.supportEmail}</p>

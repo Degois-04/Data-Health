@@ -11,6 +11,8 @@ export type WorkflowStep =
   | 'plans'
   | 'security'
   | 'policies'
+  | 'admin'
+  | 'account'
   | 'not_found';
 
 export type ColumnType =
@@ -270,6 +272,10 @@ export interface UserProfile {
   uid: string;
   email: string;
   displayName: string;
+  username?: string;
+  phoneNumber?: string;
+  profilePictureUrl?: string;
+  phoneVerified?: boolean;
   role: UserRole;
   plan: PlanTier;
   billingCycle: BillingCycle;
@@ -305,7 +311,8 @@ export interface AuditEventRecord {
     | 'plan_change'
     | 'delete_file'
     | 'deletion_request'
-    | 'ai_consent';
+    | 'ai_consent'
+    | 'profile_update';
   summary: string;
   createdAt: string;
 }

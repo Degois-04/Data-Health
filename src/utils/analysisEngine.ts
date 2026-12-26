@@ -523,6 +523,7 @@ export function generateTraceableInsights(
   const dateCol = profiles.find((p) => p.role === 'date' || p.role === 'year')?.name;
 
   const valueProf =
+    additiveCols.find((p) => /revenue|sales|total|amount/i.test(p.name)) ??
     additiveCols.find((p) => /revenue|sales|total|amount|salary|price|duration|cost/i.test(p.name)) ??
     additiveCols[0];
   const valueCol = valueProf?.name;
@@ -657,6 +658,7 @@ export function generateExecutiveAdvice(
   const categoryCols = profiles.filter((p) => p.role === 'category' && p.uniqueCount >= 2 && p.uniqueCount <= 25);
   const dateCol = profiles.find((p) => p.role === 'date' || p.role === 'year')?.name;
   const valueProf =
+    additiveCols.find((p) => /revenue|sales|total|amount/i.test(p.name)) ??
     additiveCols.find((p) => /revenue|sales|total|amount|salary|price|cost|duration/i.test(p.name)) ??
     additiveCols[0];
   const valueCol = valueProf?.name;
@@ -720,7 +722,7 @@ export function generateExecutiveAdvice(
               : 'Improves portfolio balance and reduces single-category dependency.',
           });
         }
-        if (grouped.length > 1) {
+        if (grouped.length > 1 && grouped[grouped.length - 1].includedRows > 0) {
           const tail = grouped[grouped.length - 1];
           advice.push({
             heading: `Review low-volume group "${tail.group}"`,
@@ -811,7 +813,7 @@ export function generateExecutiveAdvice(
 
   const checklistStatus: ExecutiveAdviceReport['checklistStatus'] = [
     { id: 'question_answered', label: 'Business questions addressed', status: valueCol || categoryCols.length > 0 ? 'Pass' : 'Review', note: valueCol ? `Headline totals & trends reported for ${valueCol}.` : 'Count-based domain KPIs reported cleanly.' },
-    { id: 'raw_data_preserved', label: 'Raw data is untouched', status: 'Pass', note: 'Original Raw Data sheet preserved identically alongside SHA-256 lock.' },
+    { id: 'raw_data_preserved', label: 'Raw data is untouched', status: 'Pass', note: 'Source file is never modified; its SHA-256 fingerprint is recorded.' },
     { id: 'missing_invalid_reported', label: 'Blanks & invalid values scored', status: 'Pass', note: `${missingCount} missing and ${issues.filter((i) => i.category === 'invalid').length} invalid item(s) factored into Health Score.` },
     { id: 'totals_reconcile', label: 'Row counts reconcile', status: reconciliationBalanced ? 'Pass' : 'Review', note: reconciliationBalanced ? 'Input rows = Clean Data rows + Excluded rows.' : 'Review row balance before external sharing.' },
     { id: 'non_additive_guard', label: 'IDs, years, ages & scores never summed', status: 'Pass', note: 'Non-additive roles restricted to Average/Median/Min/Max/Count only.' },
@@ -1186,9 +1188,9 @@ export function evaluateFinalChecks(params: {
     },
     {
       id: 'chk_raw_untouched',
-      label: 'Raw Data preserved untouched',
+      label: 'Source data preserved untouched',
       passed: rawUntouched,
-      evidence: `${originalRows.length.toLocaleString()} original rows retained identically in the final workbook.`,
+      evidence: `${originalRows.length.toLocaleString()} original rows remain unchanged in the source file.`,
     },
     {
       id: 'chk_domain_revenue',
@@ -1211,13 +1213,13 @@ export function evaluateFinalChecks(params: {
       evidence:
         criticalCount === 0
           ? 'Zero critical errors remaining across working Clean Data cells.'
-          : `${criticalCount} critical issue(s) remain flagged for confirmation in Data Quality.`,
+          : `${criticalCount} critical issue(s) remain flagged for confirmation in the data quality scorecard.`,
     },
     {
       id: 'chk_pivot_disclosure',
       label: 'PivotTable & Slicer limitation disclosed honestly',
       passed: true,
-      evidence: 'Formula-driven Pivot Analysis (SUMIFS/COUNTIFS/AVERAGEIFS) + PNG Dashboard snapshots + desktop Excel instructions included.',
+      evidence: 'Dashboard charts are static images; Calculations use live Excel formulas.',
     },
   ];
 

@@ -695,7 +695,7 @@ export function AnalyseStep({
                 <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-sm font-bold text-[var(--text)]">Month-by-month change</h2>
-                    <div className="flex flex-wrap gap-2 text-xs">
+                    <div className="flex flex-wrap gap-3 text-xs">
                       <select
                         aria-label="Date column for monthly change"
                         value={dateCol}
@@ -761,7 +761,7 @@ export function AnalyseStep({
                 <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-sm font-bold text-[var(--text)]">How two numbers move together</h2>
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-3">
                       <select
                         aria-label="First number column"
                         value={corrX}
@@ -829,8 +829,8 @@ export function AnalyseStep({
                   <p className="text-[var(--muted)]">No number or unit columns were found in this sheet yet.</p>
                 ) : (
                   <div className="space-y-3">
-                    <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-                      <label className="md:col-span-4 space-y-1 block">
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                      <label className="md:col-span-4 flex flex-col gap-2">
                         <span className="font-semibold text-[var(--text)]">1. Choose formula</span>
                         <select
                           aria-label="Select calculation function"
@@ -841,7 +841,7 @@ export function AnalyseStep({
                             const meta = CALC_OPERATIONS.find((o) => o.id === nextId);
                             if (meta?.defaultParam) setCalcParam(meta.defaultParam);
                           }}
-                          className="w-full px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+                          className="w-full px-3.5 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
                         >
                           {CALC_OPERATIONS.map((op) => (
                             <option key={op.id} value={op.id}>
@@ -851,14 +851,14 @@ export function AnalyseStep({
                         </select>
                       </label>
 
-                      <label className="md:col-span-5 space-y-1 block">
+                      <label className="md:col-span-5 flex flex-col gap-2">
                         <span className="font-semibold text-[var(--text)]">3. Name for new column</span>
                         <input
                           type="text"
                           placeholder="e.g., Hours, Margin %, or Total Cost"
                           value={calcName}
                           onChange={(e) => setCalcName(e.target.value)}
-                          className="w-full px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+                          className="w-full px-3.5 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
                         />
                       </label>
 
@@ -904,7 +904,7 @@ export function AnalyseStep({
                             return (
                               <label
                                 key={col}
-                                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] border cursor-pointer transition-colors ${
+                                className={`inline-flex items-center gap-2.5 px-3 py-1.5 rounded-[6px] border cursor-pointer transition-colors ${
                                   checked
                                     ? 'border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--text)] font-semibold'
                                     : 'border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]'
@@ -928,27 +928,27 @@ export function AnalyseStep({
                       )}
 
                       {activeCalcOpMeta.mode === 'binary' && (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          <label className="space-y-1 block">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <label className="flex flex-col gap-2">
                             <span className="text-[11px] text-[var(--muted)]">Column A</span>
                             <select
                               aria-label="Select first column"
                               value={calcColA}
                               onChange={(e) => setCalcColA(e.target.value)}
-                              className="w-full px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+                              className="w-full px-3 py-2 rounded-[6px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
                             >
                               {formulaCols.map((col) => (
                                 <option key={col} value={col}>{col}</option>
                               ))}
                             </select>
                           </label>
-                          <label className="space-y-1 block">
+                          <label className="flex flex-col gap-2">
                             <span className="text-[11px] text-[var(--muted)]">Column B</span>
                             <select
                               aria-label="Select second column"
                               value={calcColB}
                               onChange={(e) => setCalcColB(e.target.value)}
-                              className="w-full px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+                              className="w-full px-3 py-2 rounded-[6px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
                             >
                               {formulaCols.map((col) => (
                                 <option key={col} value={col}>{col}</option>
@@ -959,21 +959,21 @@ export function AnalyseStep({
                       )}
 
                       {activeCalcOpMeta.mode === 'unary_num' && (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          <label className="space-y-1 block">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <label className="flex flex-col gap-2">
                             <span className="text-[11px] text-[var(--muted)]">Column</span>
                             <select
                               aria-label="Select column for math formula"
                               value={calcColA}
                               onChange={(e) => setCalcColA(e.target.value)}
-                              className="w-full px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+                              className="w-full px-3 py-2 rounded-[6px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
                             >
                               {formulaCols.map((col) => (
                                 <option key={col} value={col}>{col}</option>
                               ))}
                             </select>
                           </label>
-                          <label className="space-y-1 block">
+                          <label className="flex flex-col gap-2">
                             <span className="text-[11px] text-[var(--muted)]">
                               {activeCalcOpMeta.paramLabel ?? 'Number'}
                             </span>
@@ -983,20 +983,20 @@ export function AnalyseStep({
                               aria-label={activeCalcOpMeta.paramLabel ?? 'Custom number'}
                               value={calcParam}
                               onChange={(e) => setCalcParam(e.target.value)}
-                              className="w-full px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+                              className="w-full px-3 py-2 rounded-[6px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
                             />
                           </label>
                         </div>
                       )}
 
                       {activeCalcOpMeta.mode === 'unary' && (
-                        <label className="space-y-1 block max-w-sm">
+                        <label className="flex flex-col gap-2 max-w-sm">
                           <span className="text-[11px] text-[var(--muted)]">Column</span>
                           <select
                             aria-label="Select column for single-column calculation"
                             value={calcColA}
                             onChange={(e) => setCalcColA(e.target.value)}
-                            className="w-full px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+                            className="w-full px-3 py-2 rounded-[6px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
                           >
                             {formulaCols.map((col) => (
                               <option key={col} value={col}>{col}</option>

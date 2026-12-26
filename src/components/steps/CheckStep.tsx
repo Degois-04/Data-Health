@@ -259,7 +259,7 @@ export function CheckStep({
             {aiLoading ? 'Generating...' : 'Explain issues'}
           </button>
         </div>
-        <label className="flex items-start gap-2 text-xs text-[var(--muted)] cursor-pointer">
+        <label className="flex items-start gap-3 text-xs text-[var(--muted)] cursor-pointer">
           <input
             type="checkbox"
             checked={aiConsent}
@@ -301,14 +301,14 @@ export function CheckStep({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                <label className="block text-[11px] text-[var(--muted)] space-y-1">
+              <div className="grid grid-cols-2 gap-2.5">
+                <label className="flex flex-col gap-1.5 text-[11px] text-[var(--muted)]">
                   <span>Type</span>
                   <select
                     aria-label={`Column type for ${p.name}`}
                     value={p.type}
                     onChange={(e) => onOverrideType(p.name, e.target.value as ColumnType)}
-                    className="w-full px-2 py-1 rounded-[6px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-xs"
+                    className="w-full px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-xs"
                   >
                     {COLUMN_TYPES.map((t) => (
                       <option key={t} value={t}>
@@ -318,13 +318,13 @@ export function CheckStep({
                   </select>
                 </label>
 
-                <label className="block text-[11px] text-[var(--muted)] space-y-1">
+                <label className="flex flex-col gap-1.5 text-[11px] text-[var(--muted)]">
                   <span>Role</span>
                   <select
                     aria-label={`Column role for ${p.name}`}
                     value={p.role}
                     onChange={(e) => onOverrideRole?.(p.name, e.target.value as ColumnRole)}
-                    className="w-full px-2 py-1 rounded-[6px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-xs"
+                    className="w-full px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-xs"
                   >
                     {COLUMN_ROLES.map((r) => (
                       <option key={r} value={r}>
@@ -390,7 +390,7 @@ export function CheckStep({
         </div>
 
         {(viewMode === 'issues' || viewMode === 'grid') && (
-          <div className="flex flex-wrap items-center gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-3 text-xs">
             <select
               aria-label="Filter by severity"
               value={severityFilter}
@@ -655,10 +655,10 @@ export function CheckStep({
                 .map((p) => {
                   const r = rules.ranges[p.name] ?? {};
                   return (
-                    <div key={p.name} className="p-3 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] space-y-2">
-                      <div className="flex items-center justify-between font-semibold text-[var(--text)]">
+                    <div key={p.name} className="p-3.5 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] space-y-2.5">
+                      <div className="flex items-center justify-between gap-3 font-semibold text-[var(--text)]">
                         <span>{p.name}</span>
-                        <label className="inline-flex items-center gap-1.5 font-normal text-[var(--muted)] cursor-pointer">
+                        <label className="inline-flex items-center gap-2.5 font-normal text-[var(--muted)] cursor-pointer">
                           <input
                             type="checkbox"
                             checked={rules.disallowNegative.includes(p.name)}
@@ -673,7 +673,7 @@ export function CheckStep({
                           Flag negatives
                         </label>
                       </div>
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-2 gap-3">
                         <input
                           type="number"
                           placeholder="Min"
@@ -687,7 +687,7 @@ export function CheckStep({
                               },
                             })
                           }
-                          className="px-2 py-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+                          className="px-3 py-2 rounded-[6px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
                         />
                         <input
                           type="number"
@@ -702,7 +702,7 @@ export function CheckStep({
                               },
                             })
                           }
-                          className="px-2 py-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+                          className="px-3 py-2 rounded-[6px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
                         />
                       </div>
                     </div>
@@ -711,14 +711,14 @@ export function CheckStep({
             </div>
           </div>
 
-          <div className="space-y-2 border-t border-[var(--border)] pt-4">
+          <div className="space-y-3 border-t border-[var(--border)] pt-4">
             <div className="font-semibold text-[var(--text)]">Allowed text values (comma-separated)</div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {profiles
                 .filter((p) => p.type === 'text' && p.uniqueCount <= 12)
                 .slice(0, 4)
                 .map((p) => (
-                  <label key={p.name} className="block space-y-1">
+                  <label key={p.name} className="flex flex-col gap-2">
                     <span className="text-[var(--muted)]">{p.name}</span>
                     <input
                       type="text"
@@ -734,7 +734,7 @@ export function CheckStep({
                         else nextAllowed[p.name] = list;
                         onUpdateRules({ ...rules, allowedValues: nextAllowed });
                       }}
-                      className="w-full px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+                      className="w-full px-3 py-2 rounded-[6px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
                     />
                   </label>
                 ))}

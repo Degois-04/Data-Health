@@ -183,14 +183,14 @@ export function LiveTranslateModal({ onClose }: LiveTranslateModalProps) {
           Speak into your microphone for low-latency voice-to-voice translation across languages while reviewing reports with international teams.
         </p>
 
-        <div className="flex flex-wrap items-end gap-3">
-          <label className="flex-1 min-w-[180px] space-y-1">
+        <div className="flex flex-wrap items-end gap-3.5">
+          <label className="flex-1 min-w-[180px] flex flex-col gap-2">
             <span className="font-semibold text-[var(--text)]">Translate spoken audio into</span>
             <select
               disabled={active}
               value={targetLang}
               onChange={(e) => setTargetLang(e.target.value)}
-              className="w-full px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-sm disabled:opacity-60"
+              className="w-full px-3.5 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-sm disabled:opacity-60"
             >
               {TARGET_LANGS.map((l) => (
                 <option key={l.code} value={l.code}>{l.label}</option>

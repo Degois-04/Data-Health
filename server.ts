@@ -19,6 +19,8 @@ import {
   getEChartsSeriesLabel,
   scoreEChartsCandidates,
 } from './server/chartCrawler';
+import { OtpStore } from './server/otpService';
+import { VisitorTracker } from './server/visitorTracker';
 
 const PORT = Number(process.env.PORT || 3000);
 const IS_PROD = process.env.NODE_ENV === 'production';
@@ -95,6 +97,18 @@ const aiLimiter = rateLimit({
   message: { error: 'AI request limit reached. Please wait a minute before trying again.' },
 });
 
+const otpLimiter = rateLimit({
+  windowMs: 5 * 60 * 1000,
+  max: 25,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many OTP requests. Please wait a few minutes before trying again.' },
+});
+
+const otpStore = new OtpStore();
+setInterval(() => otpStore.cleanupExpired(), 5 * 60 * 1000).unref();
+const visitorTracker = new VisitorTracker();
+
 app.use('/api', apiLimiter);
 
 // Safe in-memory upload validator (no 20 MB cap, never writes to public web root)
@@ -118,6 +132,80 @@ setInterval(() => {
 // Health check
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', service: 'data-health' });
+});
+
+// Real privacy-safe visitor analytics (anonymous session/visitor IDs only; starts at 0)
+const visitSchema = z.object({
+  visitorId: z.string().trim().min(4).max(80).regex(/^[a-zA-Z0-9_-]+$/),
+  sessionId: z.string().trim().min(4).max(80).regex(/^[a-zA-Z0-9_-]+$/),
+});
+
+app.post('/api/analytics/visit', (req, res) => {
+  const parsed = visitSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid visitor identifier.' });
+    return;
+  }
+  visitorTracker.recordVisit(parsed.data.visitorId, parsed.data.sessionId);
+  res.json({ ok: true });
+});
+
+app.get('/api/analytics/stats', (_req, res) => {
+  res.json(visitorTracker.getStats());
+});
+
+// Real OTP dispatch & verification routes for WhatsApp and Telegram
+const otpSendSchema = z.object({
+  channel: z.enum(['whatsapp', 'telegram']),
+  identifier: z.string().trim().min(3).max(120),
+});
+
+const otpVerifySchema = z.object({
+  channel: z.enum(['whatsapp', 'telegram']),
+  identifier: z.string().trim().min(3).max(120),
+  code: z.string().trim().regex(/^\d{6}$/, 'Enter a 6-digit verification code.'),
+});
+
+app.post('/api/auth/otp/send', otpLimiter, async (req, res) => {
+  const parsed = otpSendSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Enter a valid WhatsApp phone number or Telegram username/phone.' });
+    return;
+  }
+
+  const result = await otpStore.sendOtp(parsed.data.channel, parsed.data.identifier);
+  if (!result.ok) {
+    const statusCode = result.retryAfterSeconds ? 429 : 400;
+    res.status(statusCode).json({ error: result.message, retryAfterSeconds: result.retryAfterSeconds });
+    return;
+  }
+
+  console.info(
+    JSON.stringify({
+      event: 'otp_issued',
+      channel: result.channel,
+      delivered: result.delivered,
+      provider: result.providerName,
+    }),
+  );
+
+  res.json(result);
+});
+
+app.post('/api/auth/otp/verify', otpLimiter, (req, res) => {
+  const parsed = otpVerifySchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Enter a valid 6-digit verification code and account identifier.' });
+    return;
+  }
+
+  const result = otpStore.verifyOtp(parsed.data.channel, parsed.data.identifier, parsed.data.code);
+  if (!result.ok) {
+    res.status(400).json({ error: result.message });
+    return;
+  }
+
+  res.json(result);
 });
 
 // Server-side upload integrity check (magic bytes + SHA-256 checksum)

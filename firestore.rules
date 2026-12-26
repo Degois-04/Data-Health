@@ -39,13 +39,17 @@ service cloud.firestore {
         'createdAt', 'updatedAt'
       ]) &&
       data.keys().hasOnly([
-        'uid', 'email', 'displayName', 'role', 'plan',
-        'billingCycle', 'planStatus', 'ageConfirmed', 'marketingOptIn',
+        'uid', 'email', 'displayName', 'username', 'phoneNumber', 'phoneVerified', 'profilePictureUrl',
+        'role', 'plan', 'billingCycle', 'planStatus', 'ageConfirmed', 'marketingOptIn',
         'lastIdempotencyKey', 'createdAt', 'updatedAt'
       ]) &&
       data.uid is string && data.uid.size() > 0 && data.uid.size() <= 128 &&
       data.email is string && data.email.size() > 3 && data.email.size() <= 254 &&
       data.displayName is string && data.displayName.size() <= 120 &&
+      (!('username' in data) || (data.username is string && data.username.size() <= 40)) &&
+      (!('phoneNumber' in data) || (data.phoneNumber is string && data.phoneNumber.size() <= 40)) &&
+      (!('phoneVerified' in data) || data.phoneVerified is bool) &&
+      (!('profilePictureUrl' in data) || (data.profilePictureUrl is string && data.profilePictureUrl.size() <= 512)) &&
       data.role in ['user', 'analyst', 'admin'] &&
       data.plan in ['free', 'starter', 'medium', 'master'] &&
       data.billingCycle in ['monthly', 'annual'] &&
@@ -101,7 +105,7 @@ service cloud.firestore {
       data.actorEmail is string && data.actorEmail.size() <= 254 &&
       data.eventType in [
         'login', 'logout', 'upload', 'approve_change', 'undo', 'reset',
-        'export', 'plan_change', 'delete_file', 'deletion_request', 'ai_consent'
+        'export', 'plan_change', 'delete_file', 'deletion_request', 'ai_consent', 'profile_update'
       ] &&
       data.summary is string && data.summary.size() <= 300 &&
       data.createdAt is timestamp;
@@ -141,7 +145,8 @@ service cloud.firestore {
           incoming().createdAt == existing().createdAt &&
           incoming().updatedAt == request.time &&
           incoming().diff(existing()).affectedKeys().hasOnly([
-            'displayName', 'plan', 'billingCycle', 'planStatus',
+            'displayName', 'username', 'phoneNumber', 'phoneVerified', 'profilePictureUrl',
+            'plan', 'billingCycle', 'planStatus',
             'ageConfirmed', 'marketingOptIn', 'lastIdempotencyKey', 'updatedAt'
           ])
         )

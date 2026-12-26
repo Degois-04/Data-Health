@@ -43,8 +43,8 @@ export function AgeVerificationModal({ onVerified }: { onVerified: () => void })
           </p>
         </div>
 
-        <div className="space-y-3 text-xs">
-          <label className="flex items-start gap-2.5 cursor-pointer">
+        <div className="space-y-3.5 text-xs">
+          <label className="flex items-start gap-3.5 cursor-pointer leading-relaxed">
             <input
               type="checkbox"
               checked={confirmed16}
@@ -52,19 +52,19 @@ export function AgeVerificationModal({ onVerified }: { onVerified: () => void })
                 setConfirmed16(e.target.checked);
                 if (e.target.checked) setError(null);
               }}
-              className="mt-0.5 accent-[var(--primary)] w-4 h-4 rounded"
+              className="mt-1 accent-[var(--primary)] w-4 h-4 rounded shrink-0"
             />
             <span className="text-[var(--text)]">
               I confirm that I am at least 16 years of age, or that I am accessing this platform under parental/guardian supervision.
             </span>
           </label>
 
-          <label className="flex items-start gap-2.5 cursor-pointer">
+          <label className="flex items-start gap-3.5 cursor-pointer leading-relaxed">
             <input
               type="checkbox"
               checked={parentConsent}
               onChange={(e) => setParentConsent(e.target.checked)}
-              className="mt-0.5 accent-[var(--primary)] w-4 h-4 rounded"
+              className="mt-1 accent-[var(--primary)] w-4 h-4 rounded shrink-0"
             />
             <span className="text-[var(--muted)]">
               I understand and accept the Data Health Terms of Use and Privacy Policy (optional marketing opt-in can be adjusted in settings).

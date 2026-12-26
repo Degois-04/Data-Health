@@ -186,13 +186,13 @@ export function MultiToolStudio({
             </div>
           </div>
 
-          <label className="flex items-center gap-2 text-xs shrink-0">
+          <label className="flex items-center gap-3 text-xs shrink-0">
             <span className="font-semibold text-[var(--text)] whitespace-nowrap">What to predict:</span>
             <select
               aria-label="Choose target column for machine learning"
               value={activeTarget ?? ''}
               onChange={(e) => setTargetColumn(e.target.value)}
-              className="px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] min-w-[160px]"
+              className="px-3 py-2 rounded-[6px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] min-w-[160px]"
             >
               {mlTargetOptions.length === 0 ? (
                 <option value="">No target column yet</option>

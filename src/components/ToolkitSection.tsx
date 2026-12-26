@@ -98,7 +98,7 @@ export function ToolkitSection({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-xs font-semibold text-[var(--text)] cursor-pointer hover:border-[var(--primary)]">
+            <label className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-xs font-semibold text-[var(--text)] cursor-pointer hover:border-[var(--primary)]">
               <input
                 ref={checkAllRef}
                 type="checkbox"
@@ -121,7 +121,7 @@ export function ToolkitSection({
             return (
               <label
                 key={item.id}
-                className={`flex items-start gap-2.5 p-3 rounded-[8px] border cursor-pointer transition-colors ${
+                className={`flex items-start gap-3 p-3.5 rounded-[8px] border cursor-pointer transition-colors ${
                   checked
                     ? 'border-[var(--primary)] bg-[var(--surface-subtle)]'
                     : 'border-[var(--border)] bg-[var(--bg)] hover:border-[var(--accent-blue)]'
@@ -133,7 +133,7 @@ export function ToolkitSection({
                   onChange={(e) =>
                     setConfirmedIds((prev) => ({ ...prev, [item.id]: e.target.checked }))
                   }
-                  className="mt-0.5 accent-[var(--primary)] shrink-0"
+                  className="mt-1 accent-[var(--primary)] shrink-0"
                 />
                 <div className="space-y-1 min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
@@ -220,7 +220,7 @@ export function ToolkitSection({
             return (
               <div
                 key={mod.id}
-                className={`flex items-center gap-2 px-3 py-2 rounded-[8px] border transition-colors text-xs ${
+                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-[8px] border transition-colors text-xs ${
                   isSelected
                     ? 'border-[var(--primary)] bg-[var(--primary)]/10'
                     : isViewing
@@ -271,7 +271,7 @@ export function ToolkitSection({
                       </h3>
                       <p className="text-xs text-[var(--muted)]">{mod.summary}</p>
                     </div>
-                    <label className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--text)] cursor-pointer shrink-0">
+                    <label className="inline-flex items-center gap-2.5 text-xs font-semibold text-[var(--text)] cursor-pointer shrink-0">
                       <input
                         type="checkbox"
                         checked={isSelected}

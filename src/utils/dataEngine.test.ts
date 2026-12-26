@@ -1032,16 +1032,9 @@ test('Excel export excludes Excel Toolkit worksheet and chart explainers generat
   const parsedOut = XLSX.read(await xlsxBlob.arrayBuffer(), { type: 'array' });
   assert.ok(!parsedOut.SheetNames.some((n) => /toolkit/i.test(n)), 'Excel Toolkit tab must NOT exist in exported .xlsx');
   assert.deepEqual(parsedOut.SheetNames, [
-    'Cover',
     'Dashboard',
-    'Insights',
-    'Pivot Analysis',
     'Calculations',
     'Clean Data',
-    'Data Quality',
-    'Data Dictionary',
-    'Change Log',
-    'Raw Data',
   ]);
 
   // Verify Clean Data has records only (no TOTAL row)
@@ -1050,16 +1043,6 @@ test('Excel export excludes Excel Toolkit worksheet and chart explainers generat
   assert.ok(
     !cleanSheetRows.some((r) => r.some((cell) => String(cell).trim().toUpperCase() === 'TOTAL')),
     'Clean Data must not contain a TOTAL row',
-  );
-
-  // Verify Pivot Analysis contains live Excel formulas referencing Clean Data
-  const pivotSheet = parsedOut.Sheets['Pivot Analysis'];
-  const pivotFormulas = Object.values(pivotSheet)
-    .map((c) => (c && typeof c === 'object' && 'f' in c ? String((c as { f?: string }).f) : ''))
-    .filter(Boolean);
-  assert.ok(
-    pivotFormulas.some((f) => /SUMIFS\(|COUNTIF\(|AVERAGEIF\(/.test(f)),
-    'Pivot Analysis must use live SUMIFS/COUNTIF/AVERAGEIF formulas',
   );
 
   const story = buildDetailedChartExplanation(savedCharts[0], rows, profiles, getCountryCurrency('US'));

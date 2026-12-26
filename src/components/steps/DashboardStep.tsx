@@ -21,6 +21,7 @@ import {
   DashboardChartConfig,
   DataIssue,
   DataRowRecord,
+  UserProfile,
 } from '../../types/data';
 import { GlobalFilters } from '../../store/useWorkbookStore';
 import {
@@ -61,6 +62,7 @@ interface DashboardStepProps {
   countryCode: string;
   userAnalysisGoal: string;
   sheetName?: string;
+  userProfile?: UserProfile | null;
   onUpdateCharts: (charts: DashboardChartConfig[]) => void;
   onAddSavedChart: (chart: DashboardChartConfig) => void;
   onRemoveSavedChart: (id: string) => void;
@@ -122,6 +124,7 @@ export function DashboardStep({
   countryCode,
   userAnalysisGoal,
   sheetName = '',
+  userProfile,
   onAddSavedChart,
   onRemoveSavedChart,
   onUpdateFilters,
@@ -131,6 +134,7 @@ export function DashboardStep({
 }: DashboardStepProps) {
   const isDark = useIsDarkTheme();
   const currency = useMemo(() => getCountryCurrency(countryCode), [countryCode]);
+  const hasPaidPlan = Boolean(userProfile?.plan && userProfile.plan !== 'free');
 
   const domainInfo = useMemo(
     () => detectDatasetDomain(headers, sheetName),
@@ -336,8 +340,34 @@ export function DashboardStep({
     [profiles],
   );
 
+  const logicalPairings = useMemo(() => {
+    const pairs: { x: string; y: string; label: string }[] = [];
+    const dateCol = profiles.find((p) => p.type === 'date' || p.role === 'date')?.name;
+    const catCols = profiles.filter((p) => p.role === 'category');
+    const numCols = numericColumns;
+
+    if (dateCol && numCols[0]) {
+      pairs.push({ x: dateCol, y: numCols[0], label: `${dateCol} vs ${numCols[0]} (Timeline)` });
+    }
+    for (const cat of catCols.slice(0, 3)) {
+      for (const num of numCols.slice(0, 2)) {
+        if (cat.name !== num) {
+          pairs.push({ x: cat.name, y: num, label: `${cat.name} vs ${num}` });
+        }
+      }
+    }
+    if (numCols.length >= 2) {
+      pairs.push({ x: numCols[0], y: numCols[1], label: `${numCols[0]} vs ${numCols[1]} (Correlation)` });
+    }
+    return pairs;
+  }, [profiles, numericColumns]);
+
   const runOnlineRecommendation = useCallback(
     async (forceRefresh = false, signal?: AbortSignal) => {
+      if (!hasPaidPlan) {
+        setBuilderNotice('Live AI crawler in Intermediate/Dashboard views requires a purchased plan (Starter, Medium, or Master). Please upgrade in your account settings.');
+        return;
+      }
       if (profiles.length === 0) return;
       setResearching(true);
       const columnMeta = buildColumnMetadataForCrawler(profiles, rows);
@@ -670,9 +700,9 @@ export function DashboardStep({
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
           {slicer1Prof && (
-            <label className="space-y-1">
+            <label className="flex flex-col gap-2">
               <span className="font-semibold text-[var(--muted)]">Slicer 1 · {slicer1Prof.name}</span>
               <select
                 aria-label={`Filter by ${slicer1Prof.name}`}
@@ -680,7 +710,7 @@ export function DashboardStep({
                 onChange={(e) =>
                   onUpdateFilters({ slicerCol1: slicer1Prof.name, slicerVal1: e.target.value })
                 }
-                className="w-full px-3 py-1.5 rounded-[7px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+                className="w-full px-3 py-2 rounded-[7px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
               >
                 <option value="all">All {slicer1Prof.name} ({slicer1Options.length})</option>
                 {slicer1Options.map((opt) => (
@@ -693,7 +723,7 @@ export function DashboardStep({
           )}
 
           {slicer2Prof && (
-            <label className="space-y-1">
+            <label className="flex flex-col gap-2">
               <span className="font-semibold text-[var(--muted)]">Slicer 2 · {slicer2Prof.name}</span>
               <select
                 aria-label={`Filter by ${slicer2Prof.name}`}
@@ -701,7 +731,7 @@ export function DashboardStep({
                 onChange={(e) =>
                   onUpdateFilters({ slicerCol2: slicer2Prof.name, slicerVal2: e.target.value })
                 }
-                className="w-full px-3 py-1.5 rounded-[7px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+                className="w-full px-3 py-2 rounded-[7px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
               >
                 <option value="all">All {slicer2Prof.name} ({slicer2Options.length})</option>
                 {slicer2Options.map((opt) => (
@@ -714,36 +744,36 @@ export function DashboardStep({
           )}
 
           {dateCol && (
-            <div className="grid grid-cols-2 gap-2">
-              <label className="space-y-1">
+            <div className="grid grid-cols-2 gap-3">
+              <label className="flex flex-col gap-2">
                 <span className="font-semibold text-[var(--muted)]">Timeline from</span>
                 <input
                   type="date"
                   value={filters.dateFrom}
                   onChange={(e) => onUpdateFilters({ dateFrom: e.target.value })}
-                  className="w-full px-2.5 py-1.5 rounded-[7px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+                  className="w-full px-3 py-2 rounded-[7px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
                 />
               </label>
-              <label className="space-y-1">
+              <label className="flex flex-col gap-2">
                 <span className="font-semibold text-[var(--muted)]">Timeline to</span>
                 <input
                   type="date"
                   value={filters.dateTo}
                   onChange={(e) => onUpdateFilters({ dateTo: e.target.value })}
-                  className="w-full px-2.5 py-1.5 rounded-[7px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+                  className="w-full px-3 py-2 rounded-[7px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
                 />
               </label>
             </div>
           )}
 
-          <label className="space-y-1">
+          <label className="flex flex-col gap-2">
             <span className="font-semibold text-[var(--muted)]">Search records</span>
             <input
               type="text"
               placeholder="Keyword across columns..."
               value={filters.search}
               onChange={(e) => onUpdateFilters({ search: e.target.value })}
-              className="w-full px-3 py-1.5 rounded-[7px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+              className="w-full px-3 py-2 rounded-[7px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
             />
           </label>
         </div>
@@ -924,8 +954,31 @@ export function DashboardStep({
               )}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-              <label className="space-y-1">
+            {logicalPairings.length > 0 && (
+              <div className="space-y-1.5 pt-1">
+                <span className="text-[11px] font-bold text-[var(--text)]">Logical pairings suggested by AI crawler:</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {logicalPairings.map((p) => (
+                    <button
+                      key={`${p.x}:${p.y}`}
+                      type="button"
+                      onClick={() => {
+                        setCustomX(p.x);
+                        setCustomY(p.y);
+                        setCustomTypeOverride('auto');
+                        setMode('custom');
+                      }}
+                      className="px-2.5 py-1 rounded-[6px] border border-[var(--accent-blue)]/40 bg-[var(--accent-blue)]/10 text-[var(--accent-blue)] hover:bg-[var(--accent-blue)]/20 text-[11px] font-semibold transition-colors"
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+              <label className="flex flex-col gap-2">
                 <span className="font-semibold text-[var(--text)]">What (Group or horizontal axis)</span>
                 <select
                   aria-label="What X-axis or group column"
@@ -935,7 +988,7 @@ export function DashboardStep({
                     setCustomTypeOverride('auto');
                     setMode('custom');
                   }}
-                  className="w-full px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+                  className="w-full px-3.5 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
                 >
                   <option value="__distribution__">Single column spread</option>
                   {xAxisOptions.map((c) => (
@@ -946,7 +999,7 @@ export function DashboardStep({
                 </select>
               </label>
 
-              <label className="space-y-1">
+              <label className="flex flex-col gap-2">
                 <span className="font-semibold text-[var(--text)]">vs What (Number to measure)</span>
                 <select
                   aria-label="vs What Y-axis numeric column"
@@ -956,7 +1009,7 @@ export function DashboardStep({
                     setCustomTypeOverride('auto');
                     setMode('custom');
                   }}
-                  className="w-full px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+                  className="w-full px-3.5 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
                 >
                   {numericColumns.map((c) => (
                     <option key={c} value={c}>
@@ -966,7 +1019,7 @@ export function DashboardStep({
                 </select>
               </label>
 
-              <label className="space-y-1">
+              <label className="flex flex-col gap-2">
                 <span className="font-semibold text-[var(--text)]">Best graph choices</span>
                 <select
                   aria-label="Custom graph type selector"
@@ -979,7 +1032,7 @@ export function DashboardStep({
                     setCustomTypeOverride(e.target.value as DashboardChartConfig['type'] | 'auto');
                     setMode('custom');
                   }}
-                  className="w-full px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+                  className="w-full px-3.5 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
                 >
                   <option value="auto">
                     {customProposal

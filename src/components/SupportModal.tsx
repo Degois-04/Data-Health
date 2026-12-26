@@ -89,8 +89,8 @@ export function SupportModal({ onClose, onOpenLiveTranslate }: SupportModalProps
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-3">
-            <label className="block space-y-1">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <label className="flex flex-col gap-2">
               <span className="font-medium text-[var(--text)]">Your name (optional)</span>
               <input
                 type="text"
@@ -98,10 +98,10 @@ export function SupportModal({ onClose, onOpenLiveTranslate }: SupportModalProps
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Alex Morgan"
-                className="w-full px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-sm"
+                className="w-full px-3.5 py-2.5 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-sm"
               />
             </label>
-            <label className="block space-y-1">
+            <label className="flex flex-col gap-2">
               <span className="font-medium text-[var(--text)]">Email address</span>
               <input
                 type="email"
@@ -110,10 +110,10 @@ export function SupportModal({ onClose, onOpenLiveTranslate }: SupportModalProps
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@company.com"
-                className="w-full px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-sm"
+                className="w-full px-3.5 py-2.5 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-sm"
               />
             </label>
-            <label className="block space-y-1">
+            <label className="flex flex-col gap-2">
               <span className="font-medium text-[var(--text)]">How can we help?</span>
               <textarea
                 rows={3}
@@ -122,7 +122,7 @@ export function SupportModal({ onClose, onOpenLiveTranslate }: SupportModalProps
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
                 placeholder="Ask about Excel charts, PDF recommendations, or cleaning rules..."
-                className="w-full px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-sm"
+                className="w-full px-3.5 py-2.5 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-sm"
               />
             </label>
             {error && <p className="text-[var(--error)] font-medium">{error}</p>}

@@ -255,7 +255,7 @@ export function UploadStep({
       {workbook && (
         <section
           aria-label="What you want to discover and which graphs to generate"
-          className="rounded-[12px] border border-[var(--primary)]/40 bg-[var(--surface)] p-4 sm:p-5 space-y-2.5"
+          className="rounded-[12px] border border-[var(--primary)]/40 bg-[var(--surface)] p-4 sm:p-5 space-y-3"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label htmlFor="upload-analysis-goal" className="text-xs font-bold text-[var(--text)] flex items-center gap-2">
@@ -406,7 +406,7 @@ export function UploadStep({
                   </p>
                 </div>
 
-                <label className="inline-flex items-center gap-2 px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-xs font-semibold cursor-pointer shrink-0">
+                <label className="inline-flex items-center gap-3 px-3.5 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-xs font-semibold cursor-pointer shrink-0">
                   <input
                     type="checkbox"
                     checked={fileConfirmed}
@@ -477,8 +477,8 @@ export function UploadStep({
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <label className="block space-y-1">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <label className="flex flex-col gap-2">
                     <span className="font-semibold text-[var(--muted)]">What one row represents</span>
                     <input
                       type="text"
@@ -489,10 +489,10 @@ export function UploadStep({
                           rowRepresents: e.target.value,
                         })
                       }
-                      className="w-full px-3 py-1.5 rounded-[7px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+                      className="w-full px-3.5 py-2 rounded-[7px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
                     />
                   </label>
-                  <label className="block space-y-1">
+                  <label className="flex flex-col gap-2">
                     <span className="font-semibold text-[var(--muted)]">Who this report is for</span>
                     <input
                       type="text"
@@ -503,7 +503,7 @@ export function UploadStep({
                           reportAudience: e.target.value,
                         })
                       }
-                      className="w-full px-3 py-1.5 rounded-[7px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+                      className="w-full px-3.5 py-2 rounded-[7px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
                     />
                   </label>
                 </div>
@@ -562,12 +562,12 @@ export function UploadStep({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[var(--border)]">
-              <label className="block space-y-1 text-xs">
+              <label className="flex flex-col gap-2 text-xs">
                 <span className="font-semibold text-[var(--text)]">Select sheet</span>
                 <select
                   value={workbook.selectedSheetIndex}
                   onChange={(e) => onChangeSheetAndHeader(Number(e.target.value), 0)}
-                  className="w-full px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-sm"
+                  className="w-full px-3.5 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-sm"
                 >
                   {workbook.sheets.map((s, idx) => (
                     <option key={s.name} value={idx}>
@@ -577,12 +577,12 @@ export function UploadStep({
                 </select>
               </label>
 
-              <label className="block space-y-1 text-xs">
+              <label className="flex flex-col gap-2 text-xs">
                 <span className="font-semibold text-[var(--text)]">Confirm header row</span>
                 <select
                   value={workbook.headerRowIndex}
                   onChange={(e) => onChangeSheetAndHeader(workbook.selectedSheetIndex, Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-sm"
+                  className="w-full px-3.5 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-sm"
                 >
                   {activeSheet.rawRows.slice(0, 10).map((row, idx) => (
                     <option key={idx} value={idx}>

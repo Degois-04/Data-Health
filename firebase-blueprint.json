@@ -8,6 +8,10 @@
         "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "email": { "type": "string", "format": "email", "maxLength": 254 },
         "displayName": { "type": "string", "maxLength": 120 },
+        "username": { "type": "string", "maxLength": 40 },
+        "phoneNumber": { "type": "string", "maxLength": 40 },
+        "phoneVerified": { "type": "boolean" },
+        "profilePictureUrl": { "type": "string", "maxLength": 512 },
         "role": { "type": "string", "enum": ["user", "analyst", "admin"] },
         "plan": { "type": "string", "enum": ["free", "starter", "medium", "master"] },
         "billingCycle": { "type": "string", "enum": ["monthly", "annual"] },
@@ -61,7 +65,7 @@
       "properties": {
         "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "actorEmail": { "type": "string", "maxLength": 254 },
-        "eventType": { "type": "string", "enum": ["login", "logout", "upload", "approve_change", "undo", "reset", "export", "plan_change", "delete_file", "deletion_request", "ai_consent"] },
+        "eventType": { "type": "string", "enum": ["login", "logout", "upload", "approve_change", "undo", "reset", "export", "plan_change", "delete_file", "deletion_request", "ai_consent", "profile_update"] },
         "summary": { "type": "string", "maxLength": 300 },
         "createdAt": { "type": "string", "format": "date-time" }
       },

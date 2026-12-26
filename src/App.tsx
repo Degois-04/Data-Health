@@ -33,6 +33,8 @@ import {
   updateUserConsentPreferences,
   updateUserForAdmin,
   updateUserPlan,
+  updateUserProfile,
+  purgeAllUserFiles,
 } from './lib/firebase';
 import { useWorkbookStore } from './store/useWorkbookStore';
 import {
@@ -48,6 +50,7 @@ import { createCallCenterPortfolioWorkbook } from './utils/portfolioSample';
 import { Header } from './components/Header';
 import { LandingHero } from './components/LandingHero';
 import { LegalTab, PlansPage, PoliciesPage, SecurityPage } from './components/StandalonePages';
+import { AccountPage } from './components/AccountPage';
 import { StepBar } from './components/StepBar';
 import { UploadStep } from './components/steps/UploadStep';
 import { CheckStep } from './components/steps/CheckStep';
@@ -56,7 +59,6 @@ import { AnalyseStep } from './components/steps/AnalyseStep';
 import { DashboardStep } from './components/steps/DashboardStep';
 import { ExportStep } from './components/steps/ExportStep';
 import {
-  AccountModal,
   AuthModal,
   CookieBanner,
   HelpModal,
@@ -68,9 +70,61 @@ import { ConnectionLost404Page } from './components/ConnectionLost404Page';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { CustomLoader } from './components/CustomLoader';
 import { AgeVerificationModal } from './components/AgeVerificationModal';
+import { AdminWorkspace } from './components/AdminWorkspace';
 import { hasExceededFreeTrials, incrementFreeTrialCount } from './lib/deviceFingerprint';
 
 const COOKIE_KEY = 'sheetclear-cookie-consent';
+const SOCIAL_PROFILE_KEY = 'datahealth-social-profile-v1';
+
+function readStoredSocialProfile(): UserProfile | null {
+  try {
+    const raw = localStorage.getItem(SOCIAL_PROFILE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as UserProfile;
+    return parsed?.uid ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredSocialProfile(profile: UserProfile | null): void {
+  try {
+    if (!profile) localStorage.removeItem(SOCIAL_PROFILE_KEY);
+    else localStorage.setItem(SOCIAL_PROFILE_KEY, JSON.stringify(profile));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function getOrCreateAnonymousId(storage: Storage, key: string, prefix: string): string {
+  try {
+    const existing = storage.getItem(key);
+    if (existing && /^[a-zA-Z0-9_-]{4,80}$/.test(existing)) return existing;
+    const generated =
+      typeof crypto !== 'undefined' && crypto.randomUUID
+        ? `${prefix}_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`
+        : `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+    storage.setItem(key, generated);
+    return generated;
+  } catch {
+    return `${prefix}_${Date.now().toString(36)}`;
+  }
+}
+
+function measureLocalStorageBytes(): number {
+  try {
+    let total = 0;
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const k = localStorage.key(i);
+      if (!k) continue;
+      const v = localStorage.getItem(k) ?? '';
+      total += (k.length + v.length) * 2;
+    }
+    return total;
+  } catch {
+    return 0;
+  }
+}
 
 export default function App() {
   const store = useWorkbookStore();
@@ -166,7 +220,7 @@ export default function App() {
     store.hydrateFromStorage();
     const params = new URLSearchParams(window.location.search);
     const urlPath = window.location.pathname;
-    const validSteps = ['landing', 'upload', 'check', 'clean', 'analyse', 'dashboard', 'export', 'plans', 'security', 'policies'];
+    const validSteps = ['landing', 'upload', 'check', 'clean', 'analyse', 'dashboard', 'export', 'plans', 'security', 'policies', 'admin'];
     const urlStep = params.get('step');
     const isUnknownRoute =
       (urlPath !== '/' && urlPath !== '/index.html') ||
@@ -180,6 +234,24 @@ export default function App() {
         useWorkbookStore.getState().setStep('check');
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Browser Back / Forward moves between pages inside the app
+  useEffect(() => {
+    const onPopState = () => {
+      const url = new URL(window.location.href);
+      let step = (url.searchParams.get('step') ?? 'landing') as Parameters<typeof store.setStep>[0];
+      const { workbook, setStep } = useWorkbookStore.getState();
+      if (!workbook && ['check', 'clean', 'analyse', 'dashboard', 'export'].includes(step)) {
+        step = 'upload';
+        url.searchParams.set('step', step);
+        window.history.replaceState({}, '', url.toString());
+      }
+      startTransition(() => setStep(step));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -237,7 +309,7 @@ export default function App() {
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (user) => {
       if (!user) {
-        setUserProfile(null);
+        setUserProfile(readStoredSocialProfile());
         setAuthReady(true);
         return;
       }
@@ -397,13 +469,19 @@ export default function App() {
       showToast(body?.error || 'Could not update plan right now.');
       return;
     }
-    await updateUserPlan(userProfile.uid, plan, billingCycle, 'active', idempotencyKey);
-    await logAuditEvent('plan_change', `Selected ${plan} (${billingCycle}) — preview billing`);
-    setUserProfile((p) => (p ? { ...p, plan, billingCycle, planStatus: 'active', lastIdempotencyKey: idempotencyKey } : p));
+    if (auth.currentUser) {
+      await updateUserPlan(userProfile.uid, plan, billingCycle, 'active', idempotencyKey);
+      await logAuditEvent('plan_change', `Selected ${plan} (${billingCycle}) — preview billing`);
+    }
+    setUserProfile((p) => {
+      const next = p ? { ...p, plan, billingCycle, planStatus: 'active' as const, lastIdempotencyKey: idempotencyKey } : p;
+      if (next && !auth.currentUser) writeStoredSocialProfile(next);
+      return next;
+    });
     showToast(`Plan updated to ${plan} (preview billing, no card charged).`);
   };
 
-  const refreshAdminLogs = async () => {
+  const refreshAdminLogs = useCallback(async () => {
     if (!userProfile) return;
     const isAdmin = userProfile.role === 'admin';
     const [events, reqs, users, sessions] = await Promise.all([
@@ -421,7 +499,28 @@ export default function App() {
       setAdminUsers([]);
       setAdminSessions([]);
     }
-  };
+  }, [userProfile]);
+
+  useEffect(() => {
+    if (store.step === 'admin' && userProfile?.role === 'admin') {
+      void refreshAdminLogs();
+    }
+  }, [store.step, userProfile?.role, refreshAdminLogs]);
+
+  // Record real anonymous page views for non-admin routes
+  const lastTrackedStepRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (store.step === 'admin' || store.step === 'not_found') return;
+    if (lastTrackedStepRef.current === store.step) return;
+    lastTrackedStepRef.current = store.step;
+    const visitorId = getOrCreateAnonymousId(localStorage, 'datahealth-visitor-id-v1', 'vis');
+    const sessionId = getOrCreateAnonymousId(sessionStorage, 'datahealth-visit-ses-v1', 'ses');
+    fetch('/api/analytics/visit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ visitorId, sessionId }),
+    }).catch(() => undefined);
+  }, [store.step]);
 
   const handleAdminUpdateUser = async (
     uid: string,
@@ -526,13 +625,22 @@ export default function App() {
             userProfile={userProfile}
             hasWorkbook={Boolean(store.workbook)}
             onNavigateStep={(step) => {
+              if (step === 'landing') {
+                setOfflineDismissedForOutage(true);
+                setShowAuth(false);
+                setShowHelp(false);
+                setShowSupport(false);
+                setShowTranslate(false);
+                setLegalTab(null);
+              }
               startTransition(() => store.setStep(step));
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             onOpenAuth={() => setShowAuth(true)}
             onOpenAccount={() => {
-              setShowAccount(true);
+              startTransition(() => store.setStep('account'));
               refreshAdminLogs().catch(() => undefined);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             onOpenHelp={() => setShowHelp(true)}
             onOpenSupport={() => setShowSupport(true)}
@@ -558,7 +666,7 @@ export default function App() {
 
           {/* Workflow step bar only on active online/offline-continued workspace screens */}
           {!(offline && !offlineDismissedForOutage) &&
-            !['landing', 'plans', 'security', 'policies', 'not_found'].includes(store.step) && (
+            !['landing', 'plans', 'security', 'policies', 'admin', 'account', 'not_found'].includes(store.step) && (
             <StepBar
               currentStep={store.step}
               hasWorkbook={Boolean(store.workbook)}
@@ -673,6 +781,139 @@ export default function App() {
                 }}
                 onGoWorkspace={() => {
                   store.setStep(store.workbook ? 'check' : 'upload');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
+            )}
+
+            {store.step === 'account' && (
+              <AccountPage
+                profile={userProfile ?? { uid: 'guest', email: 'guest@example.com', displayName: 'Guest User', role: 'user', plan: 'free', billingCycle: 'monthly', planStatus: 'active', ageConfirmed: true, marketingOptIn: false }}
+                auditEvents={auditEvents}
+                deletionRequests={deletionRequests}
+                adminUsers={userProfile?.role === 'admin' ? adminUsers : []}
+                adminSessions={userProfile?.role === 'admin' ? adminSessions : []}
+                onUpdateProfile={async (patch) => {
+                  if (!userProfile) return;
+                  const updated = { ...userProfile, ...patch };
+                  setUserProfile(updated);
+                  if (auth.currentUser) {
+                    await updateUserProfile(auth.currentUser.uid, patch);
+                    await logAuditEvent('profile_update', 'Updated profile details');
+                  } else {
+                    writeStoredSocialProfile(updated);
+                  }
+                }}
+                onSignOut={async () => {
+                  if (auth.currentUser) {
+                    await logAuditEvent('logout', 'Signed out');
+                    await signOutUser();
+                  }
+                  writeStoredSocialProfile(null);
+                  setUserProfile(null);
+                  store.setStep('landing');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  showToast('Signed out cleanly.');
+                }}
+                onChangePlan={handleChangePlan}
+                onCancelPlan={async () => {
+                  if (!userProfile) return;
+                  if (auth.currentUser) {
+                    await updateUserPlan(userProfile.uid, 'free', 'monthly', 'canceled');
+                    await logAuditEvent('plan_change', 'Downgraded to Free immediately');
+                  }
+                  setUserProfile((p) => {
+                    const next = p ? { ...p, plan: 'free' as const, planStatus: 'canceled' as const } : p;
+                    if (next && !auth.currentUser) writeStoredSocialProfile(next);
+                    return next;
+                  });
+                  showToast('Plan canceled and downgraded to Free.');
+                }}
+                onToggleMarketing={async (optIn) => {
+                  if (!userProfile) return;
+                  if (auth.currentUser) {
+                    await updateUserConsentPreferences(userProfile.uid, optIn, userProfile.ageConfirmed);
+                  }
+                  setUserProfile((p) => {
+                    const next = p ? { ...p, marketingOptIn: optIn } : p;
+                    if (next && !auth.currentUser) writeStoredSocialProfile(next);
+                    return next;
+                  });
+                }}
+                onSubmitDeletionRequest={async (reason) => {
+                  if (auth.currentUser) {
+                    await submitDeletionRequest(reason);
+                    await refreshAdminLogs();
+                  } else if (userProfile) {
+                    setDeletionRequests((prev) => [
+                      {
+                        id: `del_${Date.now()}`,
+                        email: userProfile.email,
+                        reason: reason || 'User requested account deletion from Account settings',
+                        status: 'pending',
+                        createdAt: new Date().toISOString(),
+                      },
+                      ...prev,
+                    ]);
+                  }
+                }}
+                onPurgeFiles={async () => {
+                  if (!userProfile) return;
+                  if (auth.currentUser) {
+                    await purgeAllUserFiles(userProfile.uid);
+                    await logAuditEvent('delete_file', 'User purged all uploaded files and session records');
+                  }
+                  store.deleteNow();
+                  showToast('All uploaded files and data entries successfully purged.');
+                }}
+                onBackHome={() => {
+                  store.setStep('landing');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onGoWorkspace={() => {
+                  store.setStep(store.workbook ? 'check' : 'upload');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
+            )}
+
+            {store.step === 'admin' && (
+              <AdminWorkspace
+                currentUser={userProfile}
+                users={adminUsers.length > 0 ? adminUsers : (userProfile ? [userProfile] : [])}
+                sessions={
+                  adminSessions.length > 0
+                    ? adminSessions
+                    : store.workbook
+                      ? [
+                          {
+                            id: store.sessionId || 'local_active_session',
+                            ownerId: userProfile?.uid || 'local_session',
+                            fileName: store.workbook.fileName,
+                            sheetName,
+                            inputRows: reconciliation.inputRows,
+                            cleanRows: reconciliation.cleanRows,
+                            excludedRows: reconciliation.excludedRows,
+                            healthScore: health.score,
+                            expiresAtIso:
+                              store.expiresAtIso || new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+                            updatedAt: new Date().toISOString(),
+                          },
+                        ]
+                      : []
+                }
+                auditEvents={auditEvents}
+                deletionRequests={deletionRequests}
+                activeWorkbookBytes={store.workbook?.fileSizeBytes ?? 0}
+                localDraftBytes={measureLocalStorageBytes()}
+                chartCacheBytes={activeChartImages.reduce((acc, img) => acc + img.dataUrl.length, 0)}
+                onRefresh={refreshAdminLogs}
+                onUpdateUser={handleAdminUpdateUser}
+                onDeleteSession={handleAdminDeleteSession}
+                onUpdateDeletionRequest={handleAdminUpdateDeletionRequest}
+                onDeleteDeletionRequest={handleAdminDeleteDeletionRequest}
+                onBackHome={() => {
+                  store.setStep('landing');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
               />
@@ -805,6 +1046,7 @@ export default function App() {
                 countryCode={store.countryCode}
                 userAnalysisGoal={store.userAnalysisGoal}
                 sheetName={sheetName}
+                userProfile={userProfile}
                 onUpdateCharts={(charts) => store.setDashboardCharts(charts)}
                 onAddSavedChart={(chart) => store.addSavedChart(chart)}
                 onRemoveSavedChart={(id) => {
@@ -926,7 +1168,7 @@ export default function App() {
                 }
               }
             }}
-            onEmailAuth={async (mode, email, password, name, ageConfirmed, marketingOptIn) => {
+            onEmailAuth={async (mode, email, password, name, username, ageConfirmed, marketingOptIn) => {
               if (mode === 'signup') {
                 await signUpWithEmail(email, password, name);
               } else {
@@ -940,50 +1182,48 @@ export default function App() {
                   ageConfirmed,
                   marketingOptIn,
                 );
-                setUserProfile({ ...p, ageConfirmed, marketingOptIn });
+                const updated = { ...p, username: username || p.username, ageConfirmed, marketingOptIn };
+                setUserProfile(updated);
+                if (username) {
+                  await updateUserProfile(auth.currentUser.uid, { username });
+                }
                 await logAuditEvent('login', `Signed ${mode === 'signup' ? 'up' : 'in'} via email`);
               }
             }}
-          />
-        )}
-
-        {showAccount && userProfile && (
-          <AccountModal
-            profile={userProfile}
-            auditEvents={auditEvents}
-            deletionRequests={deletionRequests}
-            adminUsers={userProfile.role === 'admin' ? adminUsers : []}
-            adminSessions={userProfile.role === 'admin' ? adminSessions : []}
-            onClose={() => setShowAccount(false)}
-            onSignOut={async () => {
-              await logAuditEvent('logout', 'Signed out');
-              await signOutUser();
-              setUserProfile(null);
-              setAuditEvents([]);
-              setDeletionRequests([]);
-              setAdminUsers([]);
-              setAdminSessions([]);
-              showToast('Signed out cleanly.');
+            onSocialAuth={async (provider, identifier, ageConfirmed, marketingOptIn, details) => {
+              const cleanSlug = identifier.replace(/[^a-zA-Z0-9_]/g, '').toLowerCase() || 'member';
+              const fallbackUsername =
+                details?.username?.trim().toLowerCase().replace(/[^a-z0-9_]/g, '') ||
+                (provider === 'telegram' && !/^\+?\d+$/.test(identifier) ? cleanSlug : `${provider}_${cleanSlug.slice(-6)}`);
+              const displayName =
+                details?.displayName?.trim() ||
+                (fallbackUsername ? fallbackUsername : `${provider.toUpperCase()} User`);
+              const email =
+                provider === 'whatsapp' || provider === 'telegram'
+                  ? `${cleanSlug}@${provider}.auth`
+                  : `${provider}_user@social.auth`;
+              const socialProfile: UserProfile = {
+                uid: `social_${provider}_${cleanSlug}`,
+                email,
+                displayName,
+                username: fallbackUsername,
+                phoneNumber: provider === 'whatsapp' || provider === 'telegram' ? identifier : undefined,
+                phoneVerified: provider === 'whatsapp' || provider === 'telegram',
+                role: 'user',
+                plan: 'free',
+                billingCycle: 'monthly',
+                planStatus: 'active',
+                ageConfirmed,
+                marketingOptIn,
+              };
+              writeStoredSocialProfile(socialProfile);
+              setUserProfile(socialProfile);
+              showToast(
+                details?.mode === 'signup'
+                  ? `Welcome, ${socialProfile.displayName}! Account created with ${provider}.`
+                  : `Successfully signed in with ${provider}!`,
+              );
             }}
-            onChangePlan={handleChangePlan}
-            onCancelPlan={async () => {
-              await updateUserPlan(userProfile.uid, 'free', 'monthly', 'canceled');
-              await logAuditEvent('plan_change', 'Downgraded to Free immediately (one-click cancel)');
-              setUserProfile((p) => (p ? { ...p, plan: 'free', planStatus: 'canceled' } : p));
-            }}
-            onToggleMarketing={async (optIn) => {
-              await updateUserConsentPreferences(userProfile.uid, optIn, userProfile.ageConfirmed);
-              setUserProfile((p) => (p ? { ...p, marketingOptIn: optIn } : p));
-            }}
-            onSubmitDeletionRequest={async (reason) => {
-              await submitDeletionRequest(reason);
-              await refreshAdminLogs();
-            }}
-            onRefreshAdminData={refreshAdminLogs}
-            onAdminUpdateUser={userProfile.role === 'admin' ? handleAdminUpdateUser : undefined}
-            onAdminDeleteSession={userProfile.role === 'admin' ? handleAdminDeleteSession : undefined}
-            onAdminUpdateDeletionRequest={userProfile.role === 'admin' ? handleAdminUpdateDeletionRequest : undefined}
-            onAdminDeleteDeletionRequest={userProfile.role === 'admin' ? handleAdminDeleteDeletionRequest : undefined}
           />
         )}
 

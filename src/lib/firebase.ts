@@ -9,6 +9,7 @@ import {
   updateProfile,
 } from 'firebase/auth';
 import {
+  initializeFirestore,
   getFirestore,
   doc,
   getDoc,
@@ -39,6 +40,9 @@ import {
 } from '../types/data';
 
 const app = initializeApp(firebaseConfig);
+initializeFirestore(app, {
+  experimentalAutoDetectLongPolling: true,
+}, firebaseConfig.firestoreDatabaseId);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 
@@ -516,4 +520,30 @@ export async function deleteDeletionRequestForAdmin(requestId: string): Promise<
     handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
+
+export async function updateUserProfile(uid: string, patch: Partial<UserProfile>): Promise<void> {
+  const path = `users/${uid}`;
+  try {
+    await updateDoc(doc(db, 'users', uid), {
+      ...patch,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function purgeAllUserFiles(uid: string): Promise<void> {
+  const path = 'spreadsheetSessions';
+  try {
+    const q = query(collection(db, path), where('ownerId', '==', uid));
+    const snap = await getDocs(q);
+    const batchPromises = snap.docs.map((d) => deleteDoc(doc(db, path, d.id)));
+    await Promise.all(batchPromises);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+
 

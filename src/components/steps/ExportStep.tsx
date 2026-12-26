@@ -241,27 +241,27 @@ export function ExportStep({
 
       {/* Format options & export summary */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3 text-xs">
+        <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3.5 text-xs">
           <h2 className="text-sm font-bold text-[var(--text)]">Options</h2>
           {mode !== 'excel' && (
             <>
-              <label className="block space-y-1">
+              <label className="flex flex-col gap-2">
                 <span className="text-[var(--muted)]">PDF background style</span>
                 <select
                   value={pdfTheme}
                   onChange={(e) => setPdfTheme(e.target.value as 'light' | 'dark')}
-                  className="w-full px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+                  className="w-full px-3.5 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
                 >
                   <option value="light">Light print-friendly (default)</option>
                   <option value="dark">Dark theme</option>
                 </select>
               </label>
-              <label className="block space-y-1">
+              <label className="flex flex-col gap-2">
                 <span className="text-[var(--muted)]">Paper size</span>
                 <select
                   value={pdfPageSize}
                   onChange={(e) => setPdfPageSize(e.target.value as 'a4' | 'letter')}
-                  className="w-full px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+                  className="w-full px-3.5 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
                 >
                   <option value="a4">A4</option>
                   <option value="letter">US Letter</option>
@@ -270,7 +270,7 @@ export function ExportStep({
             </>
           )}
           {mode === 'both' && (
-            <label className="flex items-start gap-2 pt-1 cursor-pointer text-[var(--muted)]">
+            <label className="flex items-start gap-3 pt-1 cursor-pointer text-[var(--muted)]">
               <input
                 type="checkbox"
                 checked={includeOriginal}

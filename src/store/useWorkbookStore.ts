@@ -293,8 +293,10 @@ export const useWorkbookStore = create<WorkbookState>((set, get) => ({
     if (typeof window !== 'undefined' && step !== 'not_found') {
       const url = new URL(window.location.href);
       url.pathname = '/';
+      const isNewPage = (url.searchParams.get('step') ?? 'landing') !== step;
       url.searchParams.set('step', step);
-      window.history.replaceState({}, '', url.toString());
+      // A new page gets its own history entry so Back returns to the previous one
+      window.history[isNewPage ? 'pushState' : 'replaceState']({}, '', url.toString());
     }
   },
 
@@ -781,7 +783,7 @@ export const useWorkbookStore = create<WorkbookState>((set, get) => ({
       const urlPath = typeof window !== 'undefined' ? window.location.pathname : '/';
       const hasUnknownPath = urlPath !== '/' && urlPath !== '/index.html';
       const urlStep = typeof window !== 'undefined' ? (new URLSearchParams(window.location.search).get('step') as WorkflowStep | null) : null;
-      const validSteps: WorkflowStep[] = ['landing', 'upload', 'check', 'clean', 'analyse', 'dashboard', 'export', 'plans', 'security', 'policies'];
+      const validSteps: WorkflowStep[] = ['landing', 'upload', 'check', 'clean', 'analyse', 'dashboard', 'export', 'plans', 'security', 'policies', 'admin'];
       const chosenStep: WorkflowStep =
         hasUnknownPath || (urlStep !== null && !validSteps.includes(urlStep))
           ? 'not_found'
