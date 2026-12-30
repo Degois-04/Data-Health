@@ -9,12 +9,11 @@ import {
   X,
   Globe,
   Share2,
-  Twitter,
-  Phone,
   Send,
   Mail,
   Eye,
   EyeOff,
+  ExternalLink,
 } from 'lucide-react';
 import {
   AdminSessionRecord,
@@ -28,6 +27,7 @@ import {
 import { BUSINESS_DETAILS, PLAN_DEFINITIONS } from '../utils/plans';
 import { AdminOversightPanel } from './AdminOversightPanel';
 import { PasswordStrengthBar } from './PasswordStrengthBar';
+import { PhoneCountryInput } from './PhoneCountryInput';
 
 interface ModalShellProps {
   title: string;
@@ -71,6 +71,7 @@ interface SocialAuthDetails {
 interface AuthModalProps {
   onClose: () => void;
   onGoogleSignIn: (ageConfirmed: boolean, marketingOptIn: boolean) => Promise<void>;
+  onFacebookSignIn?: (ageConfirmed: boolean, marketingOptIn: boolean) => Promise<void>;
   onEmailAuth: (
     mode: 'signin' | 'signup',
     email: string,
@@ -81,7 +82,7 @@ interface AuthModalProps {
     marketingOptIn: boolean,
   ) => Promise<void>;
   onSocialAuth?: (
-    provider: 'facebook' | 'twitter' | 'whatsapp' | 'telegram',
+    provider: 'telegram',
     identifier: string,
     ageConfirmed: boolean,
     marketingOptIn: boolean,
@@ -97,10 +98,20 @@ interface OtpSendResponse {
   message?: string;
   setupReason?: string;
   previewCode?: string;
+  botUsername?: string;
+  deepLinkUrl?: string;
+  issueCode?: string;
   error?: string;
 }
 
-export function AuthModal({ onClose, onGoogleSignIn, onEmailAuth, onSocialAuth }: AuthModalProps) {
+interface TelegramStatusInfo {
+  configured: boolean;
+  tokenValid: boolean;
+  botUsername?: string;
+  error?: string;
+}
+
+export function AuthModal({ onClose, onGoogleSignIn, onFacebookSignIn, onEmailAuth, onSocialAuth }: AuthModalProps) {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -113,7 +124,9 @@ export function AuthModal({ onClose, onGoogleSignIn, onEmailAuth, onSocialAuth }
   const [error, setError] = useState<string | null>(null);
 
   // Social / OTP sub-modal state
-  const [activeSocial, setActiveSocial] = useState<'facebook' | 'twitter' | 'whatsapp' | 'telegram' | null>(null);
+  const [activeSocial, setActiveSocial] = useState<'telegram' | null>(null);
+  const [tgInputMode, setTgInputMode] = useState<'phone' | 'username'>('phone');
+  const [phoneCountryIso, setPhoneCountryIso] = useState('CM');
   const [socialPhone, setSocialPhone] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [otpCode, setOtpCode] = useState('');
@@ -123,7 +136,11 @@ export function AuthModal({ onClose, onGoogleSignIn, onEmailAuth, onSocialAuth }
     setupReason?: string;
     previewCode?: string;
     normalizedIdentifier?: string;
+    botUsername?: string;
+    deepLinkUrl?: string;
+    issueCode?: string;
   } | null>(null);
+  const [tgBotStatus, setTgBotStatus] = useState<TelegramStatusInfo | null>(null);
 
   const handleGoogle = async () => {
     setError(null);
@@ -171,41 +188,48 @@ export function AuthModal({ onClose, onGoogleSignIn, onEmailAuth, onSocialAuth }
     }
   };
 
-  const handleSocialClick = async (provider: 'facebook' | 'twitter' | 'whatsapp' | 'telegram') => {
+  const handleSocialClick = async (provider: 'facebook' | 'telegram') => {
     setError(null);
     if (!ageConfirmed) {
       setError('Please confirm you are 16+ (or have parental consent) before continuing.');
       return;
     }
-    if (provider === 'whatsapp' || provider === 'telegram') {
-      setActiveSocial(provider);
+    if (provider === 'telegram') {
+      setActiveSocial('telegram');
       setOtpSent(false);
       setOtpCode('');
       setOtpStatus(null);
+      fetch('/api/auth/otp/status')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((info) => {
+          if (info) setTgBotStatus(info as TelegramStatusInfo);
+        })
+        .catch(() => undefined);
       return;
     }
-    // Facebook or X direct social sign-in
+    // Facebook direct social sign-in
     setLoading(true);
     try {
-      if (onSocialAuth) {
-        await onSocialAuth(provider, `${provider}_user@social.login`, ageConfirmed, marketingOptIn, {
-          mode,
-          displayName: mode === 'signup' ? displayName : undefined,
-          username: mode === 'signup' ? username : undefined,
-        });
+      if (onFacebookSignIn) {
+        await onFacebookSignIn(ageConfirmed, marketingOptIn);
+        onClose();
       } else {
-        await onGoogleSignIn(ageConfirmed, marketingOptIn);
+        setError('Facebook Login is not configured yet. Please enable Facebook in Meta for Developers and Firebase Console.');
       }
-      onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : `${provider} sign-in failed.`);
+      const msg = err instanceof Error ? err.message : 'Facebook sign-in failed.';
+      if (msg.includes('operation-not-allowed')) {
+        setError('Facebook Login is not enabled in Firebase Console yet. Enable it under Authentication → Sign-in method → Facebook.');
+      } else {
+        setError(msg);
+      }
     } finally {
       setLoading(false);
     }
   };
 
   const handleSendOtp = async () => {
-    if (activeSocial !== 'whatsapp' && activeSocial !== 'telegram') return;
+    if (activeSocial !== 'telegram') return;
     setError(null);
     if (mode === 'signup') {
       if (!displayName.trim()) {
@@ -218,11 +242,7 @@ export function AuthModal({ onClose, onGoogleSignIn, onEmailAuth, onSocialAuth }
       }
     }
     if (!socialPhone.trim() || socialPhone.trim().length < 3) {
-      setError(
-        activeSocial === 'whatsapp'
-          ? 'Enter your WhatsApp phone number including country code.'
-          : 'Enter your Telegram phone number, Telegram username, or X username.',
-      );
+      setError('Enter your Telegram phone number or Telegram username.');
       return;
     }
 
@@ -248,6 +268,9 @@ export function AuthModal({ onClose, onGoogleSignIn, onEmailAuth, onSocialAuth }
         setupReason: data.setupReason,
         previewCode: data.previewCode,
         normalizedIdentifier: data.normalizedIdentifier,
+        botUsername: data.botUsername,
+        deepLinkUrl: data.deepLinkUrl,
+        issueCode: data.issueCode,
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Network error sending OTP code.');
@@ -258,7 +281,7 @@ export function AuthModal({ onClose, onGoogleSignIn, onEmailAuth, onSocialAuth }
 
   const handleVerifyOtpSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (activeSocial !== 'whatsapp' && activeSocial !== 'telegram') return;
+    if (activeSocial !== 'telegram') return;
     setError(null);
 
     if (mode === 'signup') {
@@ -371,10 +394,10 @@ export function AuthModal({ onClose, onGoogleSignIn, onEmailAuth, onSocialAuth }
           </div>
         )}
 
-        {activeSocial === 'whatsapp' || activeSocial === 'telegram' ? (
+        {activeSocial === 'telegram' ? (
           <form onSubmit={handleVerifyOtpSubmit} className="space-y-4 p-4 rounded-[10px] border border-[var(--border)] bg-[var(--surface-subtle)]">
             <h3 className="text-xs font-bold text-[var(--text)] capitalize">
-              {mode === 'signup' ? 'Sign up' : 'Sign in'} with {activeSocial === 'whatsapp' ? 'WhatsApp' : 'Telegram / X'} OTP
+              {mode === 'signup' ? 'Sign up' : 'Sign in'} with Telegram OTP
             </h3>
 
             {mode === 'signup' && (
@@ -406,19 +429,95 @@ export function AuthModal({ onClose, onGoogleSignIn, onEmailAuth, onSocialAuth }
               </div>
             )}
 
-            <label className="flex flex-col gap-2 text-xs">
-              <span className="font-medium text-[var(--text)]">
-                {activeSocial === 'telegram' ? 'Phone number, Telegram username, or X username' : 'WhatsApp phone number'}
-              </span>
-              <input
-                type="text"
-                required
-                value={socialPhone}
-                onChange={(e) => setSocialPhone(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-sm"
-                placeholder={activeSocial === 'telegram' ? '+1 555 019 2834 or username' : '+1 555 019 2834'}
-              />
-            </label>
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-[var(--text)]">
+                  {tgInputMode === 'phone' ? 'Phone number' : 'Telegram username'}
+                </span>
+                <div className="inline-flex rounded-[6px] border border-[var(--border)] bg-[var(--bg)] p-0.5 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (tgInputMode !== 'phone') {
+                        setTgInputMode('phone');
+                        if (socialPhone && !socialPhone.startsWith('+')) setSocialPhone('');
+                      }
+                    }}
+                    className={`px-2 py-0.5 rounded-[4px] font-semibold transition-colors ${
+                      tgInputMode === 'phone'
+                        ? 'bg-[var(--primary)] text-[var(--on-primary)]'
+                        : 'text-[var(--muted)] hover:text-[var(--text)]'
+                    }`}
+                  >
+                    Phone
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (tgInputMode !== 'username') {
+                        setTgInputMode('username');
+                        if (socialPhone.startsWith('+')) setSocialPhone('');
+                      }
+                    }}
+                    className={`px-2 py-0.5 rounded-[4px] font-semibold transition-colors ${
+                      tgInputMode === 'username'
+                        ? 'bg-[var(--primary)] text-[var(--on-primary)]'
+                        : 'text-[var(--muted)] hover:text-[var(--text)]'
+                    }`}
+                  >
+                    @username
+                  </button>
+                </div>
+              </div>
+
+              {tgInputMode === 'phone' ? (
+                <PhoneCountryInput
+                  value={socialPhone}
+                  onChange={setSocialPhone}
+                  countryIso={phoneCountryIso}
+                  onCountryChange={setPhoneCountryIso}
+                  dropdownDirection="up"
+                  required
+                />
+              ) : (
+                <div className="flex items-center rounded-[8px] border border-[var(--border)] bg-[var(--bg)] overflow-hidden">
+                  <span className="px-3 py-2 text-xs font-mono text-[var(--muted)] bg-[var(--surface-subtle)] border-r border-[var(--border)]">
+                    @
+                  </span>
+                  <input
+                    type="text"
+                    required
+                    value={socialPhone.replace(/^@+/, '')}
+                    onChange={(e) => setSocialPhone(`@${e.target.value.replace(/^@+/, '').replace(/\s+/g, '')}`)}
+                    className="flex-1 min-w-0 px-3.5 py-2 bg-transparent text-[var(--text)] text-sm font-mono outline-none"
+                    placeholder="your_username"
+                  />
+                </div>
+              )}
+            </div>
+
+            {tgBotStatus?.tokenValid && tgBotStatus.botUsername && !otpSent && (
+              <div className="p-2.5 rounded-[8px] border border-sky-200 dark:border-sky-900 bg-sky-50/70 dark:bg-sky-950/30 text-[11px] text-[var(--text)] flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  First time? Send <strong>/start</strong> to <strong>@{tgBotStatus.botUsername}</strong> first.
+                </span>
+                <a
+                  href={`https://t.me/${tgBotStatus.botUsername}${socialPhone.trim() ? `?start=${encodeURIComponent(socialPhone.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64))}` : ''}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] bg-sky-600 text-white font-semibold hover:opacity-90 shrink-0"
+                >
+                  <span>Open Bot</span>
+                  <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                </a>
+              </div>
+            )}
+
+            {tgBotStatus && !tgBotStatus.tokenValid && tgBotStatus.error && !otpSent && (
+              <div className="p-2.5 rounded-[8px] border border-amber-300 dark:border-amber-800 bg-[var(--warning-bg)] text-[11px] text-[var(--text)] leading-relaxed">
+                {tgBotStatus.error}
+              </div>
+            )}
 
             {!otpSent ? (
               <button
@@ -442,6 +541,20 @@ export function AuthModal({ onClose, onGoogleSignIn, onEmailAuth, onSocialAuth }
                     <p className="font-semibold">{otpStatus.message}</p>
                     {otpStatus.setupReason && (
                       <p className="text-[11px] text-[var(--muted)]">{otpStatus.setupReason}</p>
+                    )}
+                    {!otpStatus.delivered && (otpStatus.deepLinkUrl || otpStatus.botUsername) && (
+                      <a
+                        href={otpStatus.deepLinkUrl || `https://t.me/${otpStatus.botUsername}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 mt-1 rounded-[6px] bg-sky-600 text-white text-[11px] font-semibold hover:opacity-90"
+                      >
+                        <Send className="w-3 h-3" aria-hidden="true" />
+                        <span>
+                          Open {otpStatus.botUsername ? `@${otpStatus.botUsername}` : 'Bot'} on Telegram
+                        </span>
+                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                      </a>
                     )}
                     {otpStatus.previewCode && (
                       <div className="flex items-center justify-between gap-2 pt-1">
@@ -520,7 +633,7 @@ export function AuthModal({ onClose, onGoogleSignIn, onEmailAuth, onSocialAuth }
                 type="button"
                 onClick={() => handleSocialClick('facebook')}
                 disabled={loading}
-                className="py-2 px-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-xs font-semibold text-[var(--text)] transition-colors flex items-center justify-center gap-2"
+                className="py-2.5 px-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-xs font-semibold text-[var(--text)] transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 <svg className="w-3.5 h-3.5 shrink-0 text-[#1877F2]" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
@@ -529,32 +642,12 @@ export function AuthModal({ onClose, onGoogleSignIn, onEmailAuth, onSocialAuth }
               </button>
               <button
                 type="button"
-                onClick={() => handleSocialClick('twitter')}
-                disabled={loading}
-                className="py-2 px-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-xs font-semibold text-[var(--text)] transition-colors flex items-center justify-center gap-2"
-              >
-                <svg className="w-3.5 h-3.5 shrink-0 text-[var(--text)]" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-                </svg>
-                <span>X (Twitter)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSocialClick('whatsapp')}
-                disabled={loading}
-                className="py-2 px-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-xs font-semibold text-emerald-600 transition-colors flex items-center justify-center gap-2"
-              >
-                <Phone className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
-                <span>WhatsApp OTP</span>
-              </button>
-              <button
-                type="button"
                 onClick={() => handleSocialClick('telegram')}
                 disabled={loading}
-                className="py-2 px-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-xs font-semibold text-sky-600 transition-colors flex items-center justify-center gap-2"
+                className="py-2.5 px-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-xs font-semibold text-sky-600 transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 <Send className="w-3.5 h-3.5 text-sky-600 shrink-0" aria-hidden="true" />
-                <span>Telegram / X</span>
+                <span>Telegram OTP</span>
               </button>
             </div>
 

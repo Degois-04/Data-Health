@@ -864,7 +864,7 @@ export function AdminWorkspace({
                   />
                 </label>
                 <label className="flex items-center justify-between gap-4 text-xs font-medium text-[var(--text)] cursor-pointer">
-                  <span>Enable WhatsApp &amp; Telegram OTP Login</span>
+                  <span>Enable Telegram OTP Login</span>
                   <input
                     type="checkbox"
                     checked={adminSettings.enableOtpLogin}

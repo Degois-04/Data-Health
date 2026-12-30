@@ -19,7 +19,7 @@ import {
   getEChartsSeriesLabel,
   scoreEChartsCandidates,
 } from './server/chartCrawler';
-import { OtpStore } from './server/otpService';
+import { OtpStore, checkTelegramBotStatus } from './server/otpService';
 import { VisitorTracker } from './server/visitorTracker';
 
 const PORT = Number(process.env.PORT || 3000);
@@ -154,22 +154,27 @@ app.get('/api/analytics/stats', (_req, res) => {
   res.json(visitorTracker.getStats());
 });
 
-// Real OTP dispatch & verification routes for WhatsApp and Telegram
+// Real OTP dispatch & verification routes for Telegram
 const otpSendSchema = z.object({
-  channel: z.enum(['whatsapp', 'telegram']),
+  channel: z.enum(['telegram']),
   identifier: z.string().trim().min(3).max(120),
 });
 
 const otpVerifySchema = z.object({
-  channel: z.enum(['whatsapp', 'telegram']),
+  channel: z.enum(['telegram']),
   identifier: z.string().trim().min(3).max(120),
   code: z.string().trim().regex(/^\d{6}$/, 'Enter a 6-digit verification code.'),
+});
+
+app.get('/api/auth/otp/status', async (_req, res) => {
+  const status = await checkTelegramBotStatus();
+  res.json(status);
 });
 
 app.post('/api/auth/otp/send', otpLimiter, async (req, res) => {
   const parsed = otpSendSchema.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ error: 'Enter a valid WhatsApp phone number or Telegram username/phone.' });
+    res.status(400).json({ error: 'Enter a valid Telegram username or phone number.' });
     return;
   }
 

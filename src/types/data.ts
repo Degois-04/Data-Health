@@ -276,6 +276,8 @@ export interface UserProfile {
   phoneNumber?: string;
   profilePictureUrl?: string;
   phoneVerified?: boolean;
+  hasPassword?: boolean;
+  passwordUpdatedAt?: string;
   role: UserRole;
   plan: PlanTier;
   billingCycle: BillingCycle;

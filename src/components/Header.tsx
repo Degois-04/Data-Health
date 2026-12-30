@@ -140,16 +140,18 @@ export function Header({
               <ShieldCheck className="w-4 h-4 text-[var(--accent-red)] shrink-0" aria-hidden="true" />
               <span>Security</span>
             </button>
-            <button
-              type="button"
-              onClick={() => onNavigateStep('admin')}
-              className={`inline-flex items-center gap-1.5 hover:text-[var(--text)] transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
-                isAdminPage ? 'border-[#4F46E5] text-[var(--text)] font-semibold' : 'border-transparent hover:border-[var(--border)]'
-              }`}
-            >
-              <Shield className="w-4 h-4 text-[#4F46E5] shrink-0" aria-hidden="true" />
-              <span>Admin Panel</span>
-            </button>
+            {userProfile?.role === 'admin' && (
+              <button
+                type="button"
+                onClick={() => onNavigateStep('admin')}
+                className={`inline-flex items-center gap-1.5 hover:text-[var(--text)] transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                  isAdminPage ? 'border-[#4F46E5] text-[var(--text)] font-semibold' : 'border-transparent hover:border-[var(--border)]'
+                }`}
+              >
+                <Shield className="w-4 h-4 text-[#4F46E5] shrink-0" aria-hidden="true" />
+                <span>Admin Panel</span>
+              </button>
+            )}
 
             {/* Policies dropdown */}
             <div
@@ -311,17 +313,19 @@ export function Header({
             <ShieldCheck className="w-4 h-4 text-[var(--accent-red)] shrink-0" aria-hidden="true" />
             <span>Security</span>
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMenuOpen(false);
-              onNavigateStep('admin');
-            }}
-            className="inline-flex items-center gap-2.5 w-full text-left px-3 py-2.5 rounded-[8px] text-sm font-medium hover:bg-[var(--surface-subtle)] text-[#4F46E5]"
-          >
-            <Shield className="w-4 h-4 text-[#4F46E5] shrink-0" aria-hidden="true" />
-            <span>Admin Panel</span>
-          </button>
+          {userProfile?.role === 'admin' && (
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                onNavigateStep('admin');
+              }}
+              className="inline-flex items-center gap-2.5 w-full text-left px-3 py-2.5 rounded-[8px] text-sm font-medium hover:bg-[var(--surface-subtle)] text-[#4F46E5]"
+            >
+              <Shield className="w-4 h-4 text-[#4F46E5] shrink-0" aria-hidden="true" />
+              <span>Admin Panel</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {

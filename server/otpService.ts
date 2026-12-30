@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 
-export type OtpChannel = 'whatsapp' | 'telegram';
+export type OtpChannel = 'telegram';
 
 export interface OtpChallengeRecord {
   key: string;
@@ -25,6 +25,15 @@ export interface SendOtpResult {
   setupReason?: string;
   previewCode?: string;
   retryAfterSeconds?: number;
+  botUsername?: string;
+  deepLinkUrl?: string;
+  issueCode?:
+    | 'not_configured'
+    | 'invalid_token'
+    | 'webhook_conflict'
+    | 'phone_not_shared'
+    | 'not_started'
+    | 'api_error';
 }
 
 export interface VerifyOtpResult {
@@ -35,29 +44,30 @@ export interface VerifyOtpResult {
 }
 
 export interface OtpProviderConfig {
-  whatsappAccessToken?: string;
-  whatsappPhoneNumberId?: string;
-  twilioAccountSid?: string;
-  twilioAuthToken?: string;
-  twilioWhatsappFrom?: string;
   telegramBotToken?: string;
+}
+
+export interface TelegramBotStatus {
+  configured: boolean;
+  tokenValid: boolean;
+  botUsername?: string;
+  botName?: string;
+  webhookActive: boolean;
+  recentUpdateCount: number;
+  hasUsernamesInUpdates: boolean;
+  hasContactsInUpdates: boolean;
+  error?: string;
 }
 
 const OTP_TTL_MS = 5 * 60 * 1000;
 const OTP_RESEND_COOLDOWN_MS = 20 * 1000;
 const OTP_MAX_ATTEMPTS = 5;
 
-export function normalizeOtpIdentifier(channel: OtpChannel, raw: string): string {
+export function normalizeOtpIdentifier(_channel: OtpChannel, raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return '';
 
-  if (channel === 'whatsapp') {
-    const cleaned = trimmed.replace(/[^\d+]/g, '');
-    if (!cleaned) return '';
-    return cleaned.startsWith('+') ? cleaned : `+${cleaned}`;
-  }
-
-  // Telegram supports numeric chat IDs, phone numbers, or Telegram/X usernames
+  // Telegram supports numeric chat IDs, phone numbers, or Telegram usernames
   const strippedAt = trimmed.replace(/^@+/, '');
   if (/^\+?\d[\d\s()-]{6,}$/.test(trimmed)) {
     const digits = trimmed.replace(/[^\d+]/g, '');
@@ -66,17 +76,24 @@ export function normalizeOtpIdentifier(channel: OtpChannel, raw: string): string
   return strippedAt.toLowerCase();
 }
 
-export function isValidOtpIdentifier(channel: OtpChannel, normalized: string): boolean {
+export function isValidOtpIdentifier(_channel: OtpChannel, normalized: string): boolean {
   if (!normalized) return false;
-  if (channel === 'whatsapp') {
-    const digits = normalized.replace(/\D/g, '');
-    return digits.length >= 7 && digits.length <= 15;
-  }
   if (/^\+?\d+$/.test(normalized)) {
     const digits = normalized.replace(/\D/g, '');
     return digits.length >= 5 && digits.length <= 15;
   }
   return /^[a-z0-9_]{3,64}$/i.test(normalized);
+}
+
+export function isLikelyPhoneNumber(normalized: string): boolean {
+  return normalized.startsWith('+') && /^\+\d{7,15}$/.test(normalized);
+}
+
+export function buildTelegramDeepLink(botUsername: string | undefined, normalizedIdentifier: string): string | undefined {
+  if (!botUsername) return undefined;
+  const safeParam = normalizedIdentifier.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+  if (!safeParam) return `https://t.me/${botUsername}`;
+  return `https://t.me/${botUsername}?start=${encodeURIComponent(safeParam)}`;
 }
 
 export function generateSixDigitCode(): string {
@@ -94,163 +111,363 @@ export function timingSafeHexEquals(a: string, b: string): boolean {
 
 export function getProviderConfigFromEnv(env: NodeJS.ProcessEnv = process.env): OtpProviderConfig {
   return {
-    whatsappAccessToken: env.WHATSAPP_ACCESS_TOKEN?.trim() || undefined,
-    whatsappPhoneNumberId: env.WHATSAPP_PHONE_NUMBER_ID?.trim() || undefined,
-    twilioAccountSid: env.TWILIO_ACCOUNT_SID?.trim() || undefined,
-    twilioAuthToken: env.TWILIO_AUTH_TOKEN?.trim() || undefined,
-    twilioWhatsappFrom: env.TWILIO_WHATSAPP_FROM?.trim() || undefined,
     telegramBotToken: env.TELEGRAM_BOT_TOKEN?.trim() || undefined,
   };
 }
 
-async function dispatchWhatsAppMessage(
-  toE164: string,
-  code: string,
-  config: OtpProviderConfig,
-): Promise<{ delivered: boolean; providerName: string; reason?: string }> {
-  // Option 1: Meta WhatsApp Cloud API
-  if (config.whatsappAccessToken && config.whatsappPhoneNumberId) {
-    const recipient = toE164.replace(/^\+/, '');
-    const resp = await fetch(
-      `https://graph.facebook.com/v20.0/${encodeURIComponent(config.whatsappPhoneNumberId)}/messages`,
-      {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${config.whatsappAccessToken}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          messaging_product: 'whatsapp',
-          to: recipient,
-          type: 'text',
-          text: {
-            preview_url: false,
-            body: `Your Data Health verification code is ${code}. It expires in 5 minutes.`,
-          },
-        }),
-      },
-    );
-    if (resp.ok) {
-      return { delivered: true, providerName: 'Meta WhatsApp Cloud API' };
-    }
-    const errText = await resp.text().catch(() => '');
-    return {
-      delivered: false,
-      providerName: 'Meta WhatsApp Cloud API',
-      reason: `WhatsApp API rejected delivery (HTTP ${resp.status}). ${errText.slice(0, 120)}`.trim(),
-    };
-  }
+interface TelegramUser {
+  id?: number;
+  username?: string;
+  first_name?: string;
+  is_bot?: boolean;
+}
 
-  // Option 2: Twilio WhatsApp API
-  if (config.twilioAccountSid && config.twilioAuthToken && config.twilioWhatsappFrom) {
-    const fromVal = config.twilioWhatsappFrom.startsWith('whatsapp:')
-      ? config.twilioWhatsappFrom
-      : `whatsapp:${config.twilioWhatsappFrom}`;
-    const toVal = `whatsapp:${toE164}`;
-    const form = new URLSearchParams({
-      From: fromVal,
-      To: toVal,
-      Body: `Your Data Health verification code is ${code}. It expires in 5 minutes.`,
-    });
-    const authHeader = Buffer.from(`${config.twilioAccountSid}:${config.twilioAuthToken}`).toString('base64');
-    const resp = await fetch(
-      `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(config.twilioAccountSid)}/Messages.json`,
-      {
-        method: 'POST',
-        headers: {
-          Authorization: `Basic ${authHeader}`,
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: form.toString(),
-      },
-    );
-    if (resp.ok) {
-      return { delivered: true, providerName: 'Twilio WhatsApp' };
-    }
-    const errText = await resp.text().catch(() => '');
-    return {
-      delivered: false,
-      providerName: 'Twilio WhatsApp',
-      reason: `Twilio WhatsApp rejected delivery (HTTP ${resp.status}). ${errText.slice(0, 120)}`.trim(),
-    };
-  }
-
-  return {
-    delivered: false,
-    providerName: 'Server Preview Mode',
-    reason:
-      'WhatsApp messaging credentials are not configured on the server (set WHATSAPP_ACCESS_TOKEN + WHATSAPP_PHONE_NUMBER_ID, or Twilio WhatsApp keys in Secrets).',
-  };
+interface TelegramMessage {
+  text?: string;
+  chat?: { id?: number | string; username?: string };
+  from?: TelegramUser;
+  contact?: { phone_number?: string; user_id?: number };
 }
 
 interface TelegramUpdateItem {
-  message?: {
+  message?: TelegramMessage;
+  edited_message?: TelegramMessage;
+  my_chat_member?: {
     chat?: { id?: number | string; username?: string };
-    from?: { id?: number; username?: string };
-    contact?: { phone_number?: string; user_id?: number };
+    from?: TelegramUser;
   };
 }
 
-async function resolveTelegramChatId(
-  identifier: string,
-  botToken: string,
-): Promise<string | null> {
-  if (/^\d{5,}$/.test(identifier)) {
-    return identifier;
+interface TelegramBotInfo {
+  ok: boolean;
+  username?: string;
+  firstName?: string;
+  status?: number;
+  description?: string;
+}
+
+async function fetchTelegramBotInfo(botToken: string): Promise<TelegramBotInfo> {
+  const resp = await fetch(`https://api.telegram.org/bot${encodeURIComponent(botToken)}/getMe`);
+  const data = (await resp.json().catch(() => null)) as {
+    ok?: boolean;
+    description?: string;
+    result?: { username?: string; first_name?: string };
+  } | null;
+
+  if (!resp.ok || !data?.ok) {
+    return {
+      ok: false,
+      status: resp.status,
+      description: data?.description || `HTTP ${resp.status}`,
+    };
+  }
+  return {
+    ok: true,
+    username: data.result?.username,
+    firstName: data.result?.first_name,
+  };
+}
+
+async function fetchTelegramWebhookActive(botToken: string): Promise<boolean> {
+  try {
+    const resp = await fetch(`https://api.telegram.org/bot${encodeURIComponent(botToken)}/getWebhookInfo`);
+    if (!resp.ok) return false;
+    const data = (await resp.json().catch(() => null)) as {
+      ok?: boolean;
+      result?: { url?: string };
+    } | null;
+    return Boolean(data?.ok && data.result?.url);
+  } catch {
+    return false;
+  }
+}
+
+export async function checkTelegramBotStatus(
+  config: OtpProviderConfig = getProviderConfigFromEnv(),
+): Promise<TelegramBotStatus> {
+  if (!config.telegramBotToken) {
+    return {
+      configured: false,
+      tokenValid: false,
+      webhookActive: false,
+      recentUpdateCount: 0,
+      hasUsernamesInUpdates: false,
+      hasContactsInUpdates: false,
+      error: 'TELEGRAM_BOT_TOKEN is not set in server Secrets.',
+    };
   }
 
-  const resp = await fetch(
-    `https://api.telegram.org/bot${encodeURIComponent(botToken)}/getUpdates?limit=100`,
-  );
-  if (!resp.ok) return null;
+  try {
+    const botInfo = await fetchTelegramBotInfo(config.telegramBotToken);
+    if (!botInfo.ok) {
+      return {
+        configured: true,
+        tokenValid: false,
+        webhookActive: false,
+        recentUpdateCount: 0,
+        hasUsernamesInUpdates: false,
+        hasContactsInUpdates: false,
+        error:
+          botInfo.status === 401
+            ? 'TELEGRAM_BOT_TOKEN was rejected by Telegram (401 Unauthorized). Check or regenerate your token in @BotFather.'
+            : `Telegram getMe failed: ${botInfo.description || 'Unknown error'}`,
+      };
+    }
 
-  const data = (await resp.json()) as { ok?: boolean; result?: TelegramUpdateItem[] };
-  if (!data.ok || !Array.isArray(data.result)) return null;
+    const webhookActive = await fetchTelegramWebhookActive(config.telegramBotToken);
+    if (webhookActive) {
+      return {
+        configured: true,
+        tokenValid: true,
+        botUsername: botInfo.username,
+        botName: botInfo.firstName,
+        webhookActive: true,
+        recentUpdateCount: 0,
+        hasUsernamesInUpdates: false,
+        hasContactsInUpdates: false,
+        error:
+          'A Telegram webhook is currently set on this bot, which blocks getUpdates from reading /start messages. Clear the webhook via Telegram API deleteWebhook.',
+      };
+    }
 
+    const updatesResp = await fetch(
+      `https://api.telegram.org/bot${encodeURIComponent(config.telegramBotToken)}/getUpdates?offset=-100&limit=100`,
+    );
+    const updatesData = (await updatesResp.json().catch(() => null)) as {
+      ok?: boolean;
+      description?: string;
+      result?: TelegramUpdateItem[];
+    } | null;
+
+    if (!updatesResp.ok || !updatesData?.ok) {
+      return {
+        configured: true,
+        tokenValid: true,
+        botUsername: botInfo.username,
+        botName: botInfo.firstName,
+        webhookActive: updatesResp.status === 409,
+        recentUpdateCount: 0,
+        hasUsernamesInUpdates: false,
+        hasContactsInUpdates: false,
+        error: `Telegram getUpdates failed (HTTP ${updatesResp.status}): ${updatesData?.description || 'Unknown error'}`,
+      };
+    }
+
+    const items = Array.isArray(updatesData.result) ? updatesData.result : [];
+    const hasUsernames = items.some((u) => {
+      const m = u.message ?? u.edited_message;
+      return Boolean(m?.chat?.username || m?.from?.username || u.my_chat_member?.from?.username);
+    });
+    const hasContacts = items.some((u) => Boolean(u.message?.contact?.phone_number));
+
+    return {
+      configured: true,
+      tokenValid: true,
+      botUsername: botInfo.username,
+      botName: botInfo.firstName,
+      webhookActive: false,
+      recentUpdateCount: items.length,
+      hasUsernamesInUpdates: hasUsernames,
+      hasContactsInUpdates: hasContacts,
+    };
+  } catch (err) {
+    return {
+      configured: true,
+      tokenValid: false,
+      webhookActive: false,
+      recentUpdateCount: 0,
+      hasUsernamesInUpdates: false,
+      hasContactsInUpdates: false,
+      error: err instanceof Error ? err.message.slice(0, 140) : 'Network error reaching api.telegram.org.',
+    };
+  }
+}
+
+type ResolveChatResult =
+  | { status: 'found'; chatId: string; botUsername?: string }
+  | { status: 'invalid_token'; reason: string; botUsername?: string }
+  | { status: 'webhook_conflict'; reason: string; botUsername?: string }
+  | { status: 'phone_not_shared'; reason: string; botUsername?: string }
+  | { status: 'not_started'; reason: string; botUsername?: string }
+  | { status: 'api_error'; reason: string; botUsername?: string };
+
+export function findChatIdInUpdates(identifier: string, updates: TelegramUpdateItem[]): string | null {
   const targetLower = identifier.replace(/^@+/, '').toLowerCase();
   const targetDigits = identifier.replace(/\D/g, '');
+  const targetParam = identifier.replace(/[^a-zA-Z0-9_-]/g, '').toLowerCase();
 
-  for (let i = data.result.length - 1; i >= 0; i--) {
-    const msg = data.result[i]?.message;
-    if (!msg) continue;
-    const chatId = msg.chat?.id ?? msg.from?.id;
+  for (let i = updates.length - 1; i >= 0; i--) {
+    const item = updates[i];
+    const msg = item?.message ?? item?.edited_message;
+    const member = item?.my_chat_member;
+
+    const chatId = msg?.chat?.id ?? msg?.from?.id ?? member?.chat?.id ?? member?.from?.id;
     if (!chatId) continue;
 
-    const chatUsername = (msg.chat?.username || msg.from?.username || '').toLowerCase();
-    if (chatUsername && chatUsername === targetLower) {
+    // 1. Exact numeric chat ID match
+    if (/^\d{5,}$/.test(identifier) && String(chatId) === identifier) {
       return String(chatId);
     }
 
-    const contactDigits = (msg.contact?.phone_number || '').replace(/\D/g, '');
-    if (targetDigits && contactDigits && (contactDigits === targetDigits || contactDigits.endsWith(targetDigits))) {
-      return String(msg.contact?.user_id ?? chatId);
+    // 2. Deep-link /start <param> match (works even if user has NO @username and did NOT share phone!)
+    const text = (msg?.text || '').trim();
+    if (text.toLowerCase().startsWith('/start ')) {
+      const startArg = text.slice(7).trim().toLowerCase();
+      if (startArg && (startArg === targetParam || (targetDigits && startArg.replace(/\D/g, '') === targetDigits))) {
+        return String(chatId);
+      }
+    }
+
+    // 3. Username match (case-insensitive, @ optional)
+    const chatUsername = (
+      msg?.chat?.username ||
+      msg?.from?.username ||
+      member?.chat?.username ||
+      member?.from?.username ||
+      ''
+    ).toLowerCase();
+    if (chatUsername && targetLower && chatUsername === targetLower) {
+      return String(chatId);
+    }
+
+    // 4. Shared Telegram Contact card phone number match
+    const contactDigits = (msg?.contact?.phone_number || '').replace(/\D/g, '');
+    if (
+      targetDigits &&
+      contactDigits &&
+      (contactDigits === targetDigits ||
+        contactDigits.endsWith(targetDigits) ||
+        targetDigits.endsWith(contactDigits))
+    ) {
+      return String(msg?.contact?.user_id ?? chatId);
     }
   }
 
   return null;
 }
 
+async function resolveTelegramChatId(
+  identifier: string,
+  botToken: string,
+): Promise<ResolveChatResult> {
+  const botInfo = await fetchTelegramBotInfo(botToken);
+  if (!botInfo.ok) {
+    return {
+      status: botInfo.status === 401 ? 'invalid_token' : 'api_error',
+      reason:
+        botInfo.status === 401
+          ? 'Your TELEGRAM_BOT_TOKEN was rejected by Telegram (401 Unauthorized). Copy the exact token from @BotFather into Settings → Secrets.'
+          : `Could not reach Telegram Bot API (${botInfo.description || `HTTP ${botInfo.status}`}).`,
+    };
+  }
+
+  // Raw numeric Telegram user/chat ID (no leading +) can be messaged directly if they started the bot
+  if (/^\d{5,}$/.test(identifier)) {
+    return { status: 'found', chatId: identifier, botUsername: botInfo.username };
+  }
+
+  const webhookActive = await fetchTelegramWebhookActive(botToken);
+  if (webhookActive) {
+    return {
+      status: 'webhook_conflict',
+      botUsername: botInfo.username,
+      reason: `Bot @${botInfo.username || 'your_bot'} has a webhook active, which blocks Telegram from returning /start messages via getUpdates. Remove the webhook in Telegram (deleteWebhook) so OTP lookups work.`,
+    };
+  }
+
+  const resp = await fetch(
+    `https://api.telegram.org/bot${encodeURIComponent(botToken)}/getUpdates?offset=-100&limit=100`,
+  );
+  const data = (await resp.json().catch(() => null)) as {
+    ok?: boolean;
+    description?: string;
+    result?: TelegramUpdateItem[];
+  } | null;
+
+  if (!resp.ok || !data?.ok) {
+    return {
+      status: resp.status === 409 ? 'webhook_conflict' : 'api_error',
+      botUsername: botInfo.username,
+      reason:
+        resp.status === 409
+          ? `Telegram returned 409 Conflict (${data?.description || 'webhook active or concurrent polling'}). Remove the bot webhook to enable getUpdates.`
+          : `Telegram getUpdates failed (HTTP ${resp.status}): ${data?.description || 'Unknown error'}`,
+    };
+  }
+
+  const updates = Array.isArray(data.result) ? data.result : [];
+  const matchedChatId = findChatIdInUpdates(identifier, updates);
+  if (matchedChatId) {
+    return { status: 'found', chatId: matchedChatId, botUsername: botInfo.username };
+  }
+
+  const botLabel = botInfo.username ? `@${botInfo.username}` : 'your Data Health bot';
+  if (isLikelyPhoneNumber(identifier)) {
+    return {
+      status: 'phone_not_shared',
+      botUsername: botInfo.username,
+      reason: `Telegram hides phone numbers when you send /start to ${botLabel}. Either enter your Telegram @username, OR click "Open ${botLabel} on Telegram" below and press Start so we can link this number automatically.`,
+    };
+  }
+
+  if (updates.length === 0) {
+    return {
+      status: 'not_started',
+      botUsername: botInfo.username,
+      reason: `No messages have been received by ${botLabel} yet. Click "Open ${botLabel} on Telegram" below, press Start, then click Resend.`,
+    };
+  }
+
+  return {
+    status: 'not_started',
+    botUsername: botInfo.username,
+    reason: `We couldn't find "${identifier}" in ${botLabel}'s recent messages (${updates.length} message${updates.length === 1 ? '' : 's'} checked). Double-check your exact Telegram @username (without typos), or click "Open ${botLabel} on Telegram" below and press Start.`,
+  };
+}
+
 async function dispatchTelegramMessage(
   identifier: string,
   code: string,
   config: OtpProviderConfig,
-): Promise<{ delivered: boolean; providerName: string; reason?: string }> {
+): Promise<{
+  delivered: boolean;
+  providerName: string;
+  reason?: string;
+  headlineMessage?: string;
+  botUsername?: string;
+  deepLinkUrl?: string;
+  issueCode?: SendOtpResult['issueCode'];
+}> {
   if (!config.telegramBotToken) {
     return {
       delivered: false,
       providerName: 'Server Preview Mode',
-      reason:
-        'Telegram bot token is not configured on the server (set TELEGRAM_BOT_TOKEN in Secrets, and send /start to your bot once).',
+      issueCode: 'not_configured',
+      headlineMessage:
+        'Live Telegram delivery is not configured yet (TELEGRAM_BOT_TOKEN is missing). Use the verification code below for testing.',
+      reason: 'Add TELEGRAM_BOT_TOKEN from @BotFather in Settings → Secrets to send real Telegram messages.',
     };
   }
 
-  const chatId = await resolveTelegramChatId(identifier, config.telegramBotToken);
-  if (!chatId) {
+  const resolved = await resolveTelegramChatId(identifier, config.telegramBotToken);
+  if (resolved.status !== 'found') {
+    const deepLinkUrl = buildTelegramDeepLink(resolved.botUsername, identifier);
+    const botLabel = resolved.botUsername ? `@${resolved.botUsername}` : 'your Telegram bot';
+    const headlineMap: Record<Exclude<ResolveChatResult['status'], 'found'>, string> = {
+      invalid_token: 'Telegram bot token was rejected by Telegram.',
+      webhook_conflict: `Webhook is blocking ${botLabel} from reading /start messages.`,
+      phone_not_shared: `Telegram doesn't share your phone number on /start — link it with ${botLabel} below.`,
+      not_started: `Send /start to ${botLabel} first, then tap Resend.`,
+      api_error: 'Could not reach the Telegram Bot API right now.',
+    };
     return {
       delivered: false,
       providerName: 'Telegram Bot API',
-      reason:
-        'Telegram bots cannot initiate chats first. Open your Data Health Telegram bot and send /start from this account, then resend the code.',
+      issueCode: resolved.status,
+      botUsername: resolved.botUsername,
+      deepLinkUrl,
+      headlineMessage: headlineMap[resolved.status],
+      reason: resolved.reason,
     };
   }
 
@@ -260,21 +477,33 @@ async function dispatchTelegramMessage(
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        chat_id: chatId,
+        chat_id: resolved.chatId,
         text: `Your Data Health verification code is ${code}. It expires in 5 minutes.`,
       }),
     },
   );
 
   if (resp.ok) {
-    return { delivered: true, providerName: 'Telegram Bot API' };
+    return {
+      delivered: true,
+      providerName: 'Telegram Bot API',
+      botUsername: resolved.botUsername,
+    };
   }
 
-  const errText = await resp.text().catch(() => '');
+  const errData = (await resp.json().catch(() => null)) as { description?: string } | null;
+  const errDesc = errData?.description || `HTTP ${resp.status}`;
   return {
     delivered: false,
     providerName: 'Telegram Bot API',
-    reason: `Telegram Bot API rejected delivery (HTTP ${resp.status}). ${errText.slice(0, 120)}`.trim(),
+    issueCode: 'api_error',
+    botUsername: resolved.botUsername,
+    deepLinkUrl: buildTelegramDeepLink(resolved.botUsername, identifier),
+    headlineMessage: 'Telegram rejected sending the verification message.',
+    reason:
+      resp.status === 403 || /chat not found/i.test(errDesc)
+        ? `Open @${resolved.botUsername || 'your_bot'} on Telegram, press Start (make sure the bot isn't blocked), then tap Resend.`
+        : `Telegram Bot API error: ${errDesc.slice(0, 140)}`,
   };
 }
 
@@ -311,10 +540,7 @@ export class OtpStore {
         channel,
         normalizedIdentifier: normalized,
         expiresInSeconds: 0,
-        message:
-          channel === 'whatsapp'
-            ? 'Enter a valid WhatsApp phone number including country code (e.g., +15550192834).'
-            : 'Enter a valid Telegram phone number, chat ID, or username (at least 3 letters/numbers).',
+        message: 'Enter a valid Telegram phone number, chat ID, or username (at least 3 letters/numbers).',
       };
     }
 
@@ -354,16 +580,15 @@ export class OtpStore {
       maxAttempts: OTP_MAX_ATTEMPTS,
     });
 
-    let dispatchResult: { delivered: boolean; providerName: string; reason?: string };
+    let dispatchResult: Awaited<ReturnType<typeof dispatchTelegramMessage>>;
     try {
-      dispatchResult =
-        channel === 'whatsapp'
-          ? await dispatchWhatsAppMessage(normalized, code, config)
-          : await dispatchTelegramMessage(normalized, code, config);
+      dispatchResult = await dispatchTelegramMessage(normalized, code, config);
     } catch (err) {
       dispatchResult = {
         delivered: false,
-        providerName: channel === 'whatsapp' ? 'WhatsApp' : 'Telegram',
+        providerName: 'Telegram',
+        issueCode: 'api_error',
+        headlineMessage: 'Network error reaching the Telegram API.',
         reason: err instanceof Error ? err.message.slice(0, 140) : 'Network error reaching messaging API.',
       };
     }
@@ -376,7 +601,8 @@ export class OtpStore {
         channel,
         normalizedIdentifier: normalized,
         expiresInSeconds: OTP_TTL_MS / 1000,
-        message: `6-digit verification code sent via ${dispatchResult.providerName} to ${normalized}.`,
+        botUsername: dispatchResult.botUsername,
+        message: `6-digit verification code sent via Telegram${dispatchResult.botUsername ? ` (@${dispatchResult.botUsername})` : ''} to ${normalized}.`,
       };
     }
 
@@ -389,7 +615,12 @@ export class OtpStore {
       expiresInSeconds: OTP_TTL_MS / 1000,
       setupReason: dispatchResult.reason,
       previewCode: code,
-      message: `Live ${channel === 'whatsapp' ? 'WhatsApp' : 'Telegram'} delivery is not configured yet. Use your server-issued verification code below to continue testing.`,
+      botUsername: dispatchResult.botUsername,
+      deepLinkUrl: dispatchResult.deepLinkUrl,
+      issueCode: dispatchResult.issueCode,
+      message:
+        dispatchResult.headlineMessage ||
+        'Could not send the code via Telegram yet. Use the temporary code below or follow the step shown.',
     };
   }
 
@@ -454,7 +685,7 @@ export class OtpStore {
       ok: true,
       channel,
       normalizedIdentifier: normalized,
-      message: `${channel === 'whatsapp' ? 'WhatsApp' : 'Telegram'} verification confirmed.`,
+      message: 'Telegram verification confirmed.',
     };
   }
 }

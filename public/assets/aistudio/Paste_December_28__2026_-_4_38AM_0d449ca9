@@ -1,0 +1,1469 @@
+ROLE
+Act as two experts working together: a data analyst with 10 years of
+experience and a full-stack web developer with 12 years of experience.
+GOAL
+Build a website where a user uploads a raw Excel or CSV file and receives
+a clean dataset, a professional analysis, an interactive dashboard and a
+PDF report. It must do the analyst's job from start to finish.
+PART 1: COMPONENTS OF THE PDF REPORT
+Cover page: title, dataset name, date, prepared for, prepared by.
+Table of contents.
+Executive summary: 3 to 5 key findings, their impact and the top
+recommended actions, in plain language.
+Objectives and business questions the analysis answers.
+Data overview: source, rows, columns, period covered and a data
+dictionary (column name, type, meaning).
+Data quality report: missing values, duplicates, invalid entries,
+inconsistent formats, outliers and a quality score with its formula.
+Cleaning log: every change, showing the old value, new value, reason
+and user approval.
+Methodology: how the data was analysed and which assumptions were made.
+Key performance indicators, compared with previous periods or targets
+where that data exists.
+Descriptive statistics: count, total, mean, median, minimum, maximum
+and standard deviation.
+Analysis: trends over time, category comparisons, top and bottom
+performers, distributions, correlations and anomalies.
+Visualizations: each chart has a title, labelled axes, units and one
+sentence explaining what it shows.
+Insights: what happened, the likely reason and why it matters. Label
+possible causes as hypotheses. Correlation is not proof of cause.
+Recommendations: action, priority, expected effect and how to measure it.
+Forecast (only if there is enough historical data), with uncertainty.
+Limitations and risks.
+Conclusion and next steps.
+Appendix: detailed tables and formulas.
+PART 2: COMPONENTS OF THE WEBSITE
+Pages
+Landing page: what the tool does, how it works, sample report, upload button.
+Sign up, log in, password reset.
+My projects: saved files, reports and history.
+Upload: drag and drop, file size limit, sheet selection, data preview.
+Context form: industry, goal, questions to answer, currency, audience.
+Data quality: flagged problems highlighted cell by cell.
+Cleaning: suggested fixes with accept, reject, edit, accept all and undo.
+Analysis: KPIs, statistics and written insights.
+Dashboard: interactive charts, filters and date ranges.
+Report builder: choose and reorder sections, edit text, add logo, preview.
+Export: cleaned Excel, PDF dashboard and report, or both (recommend both).
+Settings, help, privacy policy and terms.
+Frontend
+Responsive on phone and desktop.
+Light and dark mode with a dark and green design.
+Progress bar, clear error messages, empty states and accessibility.
+Backend
+Authentication and user permissions.
+File parsing and validation.
+Engines for data profiling, cleaning, statistics, charts, Excel export
+and PDF generation.
+AI module that writes insights using only the calculated results.
+Code does all calculations, not the AI.
+Background job queue for large files.
+Database for users, projects, files, change logs and reports.
+Admin panel, usage limits and error monitoring.
+Data rules
+Never change data without the user's consent.
+Keep the original file untouched and lose no data.
+Flag missing or invalid values. Never invent values.
+Security
+HTTPS, encryption, file type checks, malware scanning, protection against
+spreadsheet formula injection, rate limiting, private file access and
+user-controlled deletion.
+DELIVERABLES
+First give the architecture, tech stack, database schema, folder structure
+and build plan. After I approve, write the code module by module, with
+tests and deployment instructions.
+Build a web application that accepts an Excel/CSV upload and automatically
+generates a professional PDF data-analysis report.
+REPORT OUTPUT — must contain, in order:
+Cover page · document control · clickable TOC · executive summary with KPI
+scorecard · scope & methodology · data dictionary · data quality scorecard ·
+descriptive statistics · distributions & visuals · correlation & relationships ·
+segmentation/group analysis · outlier analysis · key findings · prioritized
+recommendations · risks & limitations · appendix · full technical/formatting
+spec (A4, 20mm margins, running headers/footers, page X of Y, bookmarks,
+hyperlinked TOC, embedded fonts, vector charts, tagged PDF).
+ARCHITECTURE:
+Next.js + TypeScript frontend · Python (pandas) worker · Redis/BullMQ queue ·
+Postgres · S3 · Playwright headless Chromium for HTML→PDF · pdf-lib for
+metadata/TOC post-processing.
+FRONTEND: auth · workspace · drag-drop upload with validation · sheet/header/
+encoding selector · virtualized preview grid · column mapper · report
+configurator (branding + section toggles) · live analysis preview · staged job
+progress via SSE · PDF viewer · history · settings · full error/empty states.
+BACKEND: presigned upload · /analyses job endpoints · /reports render endpoint ·
+analysis engine producing ONE JSON artifact that drives both preview and PDF ·
+server-side SVG chart rendering · two-pass TOC render · PDF validation gate ·
+optional LLM narrative layer with numeric-grounding validation against the artifact.
+NON-FUNCTIONAL: sandboxed parsing, virus scan, PII redaction, RBAC, audit log,
+GDPR delete, encryption at rest/in transit · 50k×50 → <60s · 99.9% uptime ·
+reproducible stats from file hash · WCAG 2.1 AA · i18n.
+RULE: never invent a number. Every figure in the PDF must trace to the
+analysis artifact. Omit nothing silently — print "Not applicable — reason".
+ROLE: Senior data analyst (10 yrs) + technical report writer.
+INPUT: <file>.xlsx (all sheets)
+OUTPUT: <name>.pdf (A4 portrait, 20mm margins, vector charts, searchable text)
+Analyze the workbook and produce a professional PDF report containing these
+components, in this order:
+── FRONT MATTER ─────────────────────────────────────────────
+COVER PAGE
+Title · subtitle · source filename + SHA-256 · row & column count
+Prepared for / Prepared by · date · version · confidentiality label
+DOCUMENT CONTROL TABLE
+Version history · tooling (Python/pandas versions) · extraction
+timestamp · sheet list · file hash · data-as-of date
+TABLE OF CONTENTS
+Auto-generated, page numbers, clickable links
+── CONTEXT ──────────────────────────────────────────────────
+4. EXECUTIVE SUMMARY (max 1 page)
+3–5 headline insights, each in the form:
+Finding → Evidence (number) → Business implication
+KPI scorecard: 6–8 metrics with value, delta, RAG status
+Top 3 recommended actions
+SCOPE & METHODOLOGY
+Data source · sheet/range used · row filters applied · cleaning steps
+performed · assumptions · known limitations
+── DATA UNDERSTANDING ───────────────────────────────────────
+6. DATA DICTIONARY
+Per column: name · inferred type · business meaning · non-null % ·
+distinct count · min/max or top-3 values · example value
+DATA QUALITY SCORECARD
+Overall score /100 with sub-scores: completeness, uniqueness,
+validity, consistency, timeliness
+Tables: missing values (count + % per column) · duplicate rows ·
+type anomalies · constant columns · outliers
+Remediation: what was fixed vs. what needs fixing
+DESCRIPTIVE STATISTICS
+Numeric: n, mean, median, mode, std, var, min, p5, p25, p50, p75,
+p95, max, IQR, skew, kurtosis, CV
+Categorical: cardinality, top-10 values with count + %, entropy
+── ANALYSIS ─────────────────────────────────────────────────
+9. DISTRIBUTIONS & VISUALS
+Histogram + KDE per numeric column · boxplot for outliers ·
+bar charts for categoricals
+Every chart: title, axis labels, units, source note, alt text
+CORRELATION & RELATIONSHIPS
+Pearson + Spearman heatmap · top correlated pairs ·
+multicollinearity flags (|r| > 0.8) · scatter matrix of top 5
+SEGMENTATION / GROUP ANALYSIS
+Group-by pivots on key dimensions · trend over time (if a date
+column exists) · cohort table
+OUTLIER & ANOMALY ANALYSIS
+Method stated (IQR / z-score / isolation forest) · counts ·
+table of top outliers with the reason each was flagged
+── INSIGHT & ACTION ─────────────────────────────────────────
+13. KEY FINDINGS
+Numbered findings; each with evidence, confidence level, impact
+RECOMMENDATIONS
+Prioritized table: action · rationale · effort · impact ·
+owner · KPI to track
+RISKS, CAVEATS & LIMITATIONS
+Sampling bias · missingness mechanism · correlation ≠ causation ·
+data freshness
+── APPENDIX ─────────────────────────────────────────────────
+16. APPENDIX
+Glossary · formulas used · full stats tables · 10-row raw sample ·
+reproducible code/SQL · environment details
+── TECHNICAL / FORMATTING SPEC ──────────────────────────────
+17. PDF PRODUCTION RULES
+A4 · 20mm margins · consistent type scale · brand colors
+Running header (report title) + footer (Page X of Y)
+Section page breaks · no orphan headings · widows/orphans controlled
+Charts vector or 300dpi · fonts embedded · text searchable
+PDF metadata (title/author/subject) · bookmarks/outline ·
+hyperlinked TOC · tagged/accessible PDF
+Figure & table numbering with cross-references (Figure 1, Table 1)
+RULES:
+Never invent a number. Every figure must be traceable to the dataset.
+State the method before the result.
+Round sensibly; always state units and currency.
+Any column with >20% missing is flagged "unreliable" in the summary.
+If a section has no applicable data, print "Not applicable — <reason>".
+Never silently omit a section.
+MASTER PROJECT PROMPT: DATA HEALTH — PROFESSIONAL AI DATA ANALYSIS, AUDITING & REPORTING PLATFORM
+1. YOUR ROLE
+Act as a senior multidisciplinary development team consisting of:
+A senior data analyst with 10+ years of experience in statistical analysis, business intelligence, Excel analytics, data interpretation and professional reporting.
+A senior full-stack web developer with 12+ years of experience building secure, scalable and production-ready web applications.
+A data scientist experienced in statistical modeling, forecasting, anomaly detection and exploratory data analysis.
+A UI/UX designer specializing in premium SaaS platforms, enterprise dashboards and data visualization.
+A PDF publishing and document automation specialist.
+Your responsibility is to design and develop a complete application called DATA HEALTH — Intelligent Data Analysis, Auditing & Reporting Platform.
+The application must perform the work of a professional data analyst, from receiving an Excel workbook to generating a complete, accurate, professionally designed analytical PDF report.
+This must be a functional application, not a static website, UI mockup or presentation.
+2. PROJECT OBJECTIVE
+Build a platform that allows users to:
+Upload an Excel workbook.
+Automatically detect and understand its structure.
+Inspect individual worksheets.
+Audit data quality.
+Identify and handle missing values, duplicates, inconsistencies and anomalies.
+Clean and prepare data with user approval.
+Perform appropriate statistical and business analysis.
+Generate interactive visualizations.
+Discover meaningful patterns and insights.
+Produce evidence-based recommendations.
+Build a comprehensive professional report.
+Export the final report as a polished PDF.
+Save projects and continue previous analyses.
+The platform must minimize manual analytical work while retaining user control over important decisions.
+3. TECHNOLOGY STACK
+Build using a modern, maintainable architecture.
+Frontend
+Next.js or React with TypeScript.
+Tailwind CSS.
+Accessible UI component library.
+Recharts, Plotly or an equivalent visualization library.
+Responsive layouts.
+Server communication through well-defined APIs.
+Backend
+Python with FastAPI.
+Pandas or Polars for data processing.
+OpenPyXL for Excel workbook inspection and manipulation.
+SciPy and Statsmodels for statistical analysis.
+Scikit-learn for appropriate machine learning tasks.
+A suitable PDF rendering engine using HTML/CSS templates, Playwright or an equivalent solution.
+Database and storage
+PostgreSQL for users, projects, configurations and report metadata.
+Secure temporary file storage or encrypted object storage.
+Background processing for computationally intensive analysis.
+Job tracking and progress notifications.
+Use Docker for reproducible deployment.
+Do not perform complex spreadsheet analysis entirely in the browser when server-side processing is more reliable.
+4. WEBSITE DESIGN AND BRAND IDENTITY
+Create a futuristic, premium enterprise SaaS interface.
+Visual direction
+Deep navy and near-black background.
+Electric blue and cyan accents.
+Emerald green for successful validation.
+Controlled amber and red indicators for warnings and errors.
+Glassmorphism cards and panels.
+Subtle gradients.
+Soft shadows and lighting.
+Clean modern typography.
+Smooth transitions.
+Refined hover effects.
+Professional icons.
+Responsive charts and dashboards.
+The interface should feel like a combination of a premium financial analytics platform and an advanced AI-powered data science workspace.
+Avoid excessive animations, clutter and unnecessary decoration.
+Main navigation
+Create a responsive sidebar with:
+Overview
+Upload Workbook
+My Projects
+Workbook Explorer
+Data Quality Audit
+Cleaning Studio
+Analysis Workspace
+Visualization Studio
+AI Insights
+Report Builder
+Report Library
+Settings
+Help & Support
+Include a top navigation bar with:
+Logo.
+Project selector.
+Search.
+Notifications.
+Help.
+User profile.
+Theme controls.
+5. MODULE 1 — MAIN DASHBOARD
+Build an interactive dashboard displaying:
+Total workbooks analyzed.
+Total records processed.
+Reports generated.
+Average data quality score.
+Recent analysis projects.
+Recent reports.
+Recent uploads.
+Analysis activity.
+Quick-start actions.
+Processing notifications.
+Project status.
+Include prominent actions:
+Upload New Workbook.
+Start Analysis.
+Continue Previous Project.
+Generate New Report.
+All dashboard figures must come from actual stored application data.
+6. MODULE 2 — EXCEL IMPORT AND WORKBOOK MANAGEMENT
+Create a professional upload center.
+Requirements
+Drag-and-drop file upload.
+File browser.
+XLSX, XLS and CSV support.
+XLSM and ODS support where safely implemented.
+Multiple-file uploads.
+File validation.
+Configurable size and record limits.
+Upload progress.
+Import error handling.
+File metadata display.
+After upload, automatically identify:
+Worksheets.
+Row counts.
+Column counts.
+Header locations.
+Column names.
+Data types.
+Date fields.
+Numeric fields.
+Categorical fields.
+Potential identifiers.
+Empty rows and columns.
+Formula cells where detectable.
+Allow users to choose worksheets and preview the records before beginning analysis.
+Handle formulas carefully: distinguish formula expressions from cached values, disclose unavailable or stale cached results, and never silently treat missing calculated values as valid data.
+7. MODULE 3 — WORKBOOK EXPLORER
+Create a spreadsheet-style interface with:
+Worksheet tabs.
+Searchable data table.
+Column sorting.
+Filtering.
+Pagination or virtual scrolling.
+Column type indicators.
+Row and column counts.
+Missing-value highlighting.
+Outlier highlighting.
+Data dictionary.
+Cell inspection.
+Sample previews.
+Formula inspection where available.
+Allow users to inspect and understand their workbook without modifying its original contents.
+8. MODULE 4 — DATA QUALITY AUDIT ENGINE
+Develop an automatic data profiling and quality control engine.
+Detect:
+Missing values.
+Duplicate records.
+Duplicate identifiers.
+Invalid data types.
+Inconsistent dates.
+Inconsistent currencies.
+Incorrect formats.
+Unexpected categories.
+Extreme values.
+Invalid numerical ranges.
+Empty rows and columns.
+Formula errors where detectable.
+Suspected data entry errors.
+Inconsistent naming conventions.
+Calculate transparent quality indicators for:
+Completeness.
+Validity.
+Consistency.
+Uniqueness.
+Accuracy, only where verified against an authoritative reference.
+Provide an overall data quality score with an explicit, configurable calculation methodology.
+For each detected issue, provide:
+Description.
+Affected column.
+Number of affected records.
+Percentage affected.
+Severity.
+Recommended correction.
+Examples of affected rows.
+Never equate numerical consistency with actual-world accuracy.
+9. MODULE 5 — DATA CLEANING STUDIO
+Provide an interactive data preparation environment.
+Allow users to:
+Handle missing values.
+Remove confirmed duplicates.
+Standardize categories.
+Normalize date formats.
+Standardize numerical formats.
+Correct selected data types.
+Rename columns.
+Remove irrelevant fields.
+Filter records.
+Handle invalid entries.
+Review outliers.
+Apply transformations.
+Every cleaning operation must provide:
+Explanation.
+Affected record count.
+Before-and-after preview.
+Expected consequences.
+Approval or rejection.
+Implement undo, restore and an auditable transformation history.
+Never permanently overwrite original uploaded files.
+Allow download of a cleaned Excel workbook.
+10. MODULE 6 — PROFESSIONAL ANALYSIS ENGINE
+This is the central analytical component.
+Perform appropriate analysis based on detected dataset characteristics and the user's analytical objectives.
+A. Descriptive statistics
+Total.
+Count.
+Sum.
+Mean.
+Median.
+Mode.
+Minimum.
+Maximum.
+Range.
+Variance.
+Standard deviation.
+Quartiles.
+Percentiles.
+Frequency distributions.
+B. Exploratory data analysis
+Variable distributions.
+Category breakdowns.
+Relationships between variables.
+Cross-tabulation.
+Correlation.
+Group comparisons.
+Outlier exploration.
+C. Trend analysis
+Time-based summaries.
+Daily and monthly trends.
+Quarterly and annual comparisons.
+Growth rates.
+Period-over-period changes.
+Moving averages.
+Seasonality assessment.
+D. Business intelligence
+When relevant to the data, analyze:
+Sales performance.
+Revenue.
+Expenses.
+Profitability.
+Customer behavior.
+Product performance.
+Inventory.
+Operational efficiency.
+Employee metrics.
+Financial performance.
+Target achievement.
+E. Advanced statistical analysis
+Where justified:
+Regression.
+Hypothesis testing.
+Confidence intervals.
+Distribution testing.
+Statistical significance.
+Segmentation.
+Clustering.
+Anomaly detection.
+Forecasting.
+Do not apply every statistical technique indiscriminately.
+Each method must be appropriate for the variables, sample size, data quality and research question.
+F. Comparative analysis
+Provide comparisons between:
+Time periods.
+Categories.
+Regions.
+Products.
+Departments.
+Groups.
+Targets and actual values.
+Allow users to choose custom comparison dimensions.
+11. MODULE 7 — INTERACTIVE VISUALIZATION STUDIO
+Develop an advanced charting workspace.
+Support:
+KPI cards.
+Bar charts.
+Stacked bar charts.
+Line charts.
+Area charts.
+Pie charts.
+Donut charts.
+Histograms.
+Box plots.
+Scatter plots.
+Heatmaps.
+Correlation matrices.
+Time-series charts.
+Geographic visualizations where possible.
+Every chart must have:
+Meaningful title.
+Descriptive labels.
+Correct units.
+Legend where required.
+Tooltips.
+Appropriate formatting.
+A short analytical explanation.
+Provide chart filters, customization, export and the ability to insert charts into the PDF report.
+12. MODULE 8 — AI DATA INSIGHTS
+Integrate an AI-powered analytical assistant.
+The assistant should be able to:
+Summarize a workbook.
+Explain statistical results.
+Identify important trends.
+Highlight unusual patterns.
+Explain changes in performance.
+Compare periods.
+Identify potential risks.
+Identify opportunities.
+Explain individual charts.
+Interpret KPIs.
+Generate executive summaries.
+Recommend further analysis.
+Suggest practical actions.
+Provide a natural-language question interface.
+Example questions:
+What are the five most important findings?
+Which category has the highest performance?
+Why did performance decrease?
+What unusual patterns exist?
+Which factors appear associated with revenue?
+What should management prioritize?
+Compare the current and previous periods.
+Critical accuracy rule
+The AI must receive verified analytical outputs from the computation engine.
+It must not invent:
+Financial values.
+Statistical results.
+Percentages.
+Trends.
+Correlations.
+Causal explanations.
+Dataset records.
+Separate established findings from hypotheses and recommendations.
+Every important finding should be traceable to its source variable, metric, worksheet or calculation.
+13. MODULE 9 — PROFESSIONAL PDF REPORT BUILDER
+Build an interactive report designer.
+Allow users to:
+Change report titles.
+Add organization branding.
+Upload a logo.
+Add author details.
+Set reporting periods.
+Select report templates.
+Rearrange sections.
+Include or exclude charts.
+Insert analytical commentary.
+Insert statistical tables.
+Edit recommendations.
+Add custom sections.
+Add appendices.
+Preview pages.
+Manage page breaks.
+Save custom templates.
+Provide three initial report templates:
+Full Professional Analytical Report.
+Executive Summary Report.
+Technical Statistical Report.
+14. MODULE 10 — PDF REPORT STRUCTURE
+The standard report should contain the following sections, when relevant:
+Cover Page.
+Table of Contents.
+Executive Summary.
+Dataset Overview.
+Data Dictionary.
+Data Quality Audit.
+Data Cleaning and Preparation.
+Descriptive Statistical Analysis.
+Exploratory Data Analysis.
+Trend Analysis.
+KPI and Performance Analysis.
+Comparative Analysis.
+Advanced Statistical Analysis.
+Visualizations.
+Key Findings.
+Risk and Opportunity Assessment.
+Recommendations.
+Action Plan.
+Conclusion.
+Methodology.
+Assumptions and Limitations.
+Technical Appendix.
+Supporting Tables and Charts.
+Generate only relevant sections. Clearly label sections that are not applicable instead of manufacturing content.
+15. PDF DESIGN AND PUBLISHING REQUIREMENTS
+The generated report must resemble a professional business intelligence or consulting report.
+Page design
+A4 paper.
+Portrait by default.
+Landscape for wide analytical tables.
+Professional margins.
+Consistent typography.
+Clean page hierarchy.
+Restrained corporate colors.
+High-resolution charts.
+Readable tables.
+Proper whitespace.
+Professional elements
+Branded cover.
+Table of contents.
+Executive summary highlights.
+KPI cards.
+Section headers.
+Chart captions.
+Table numbering.
+Page numbers.
+Source and methodology notes.
+Confidentiality footer where required.
+Technical publishing requirements
+Embedded fonts.
+Searchable and selectable text.
+Clickable contents links.
+Correct page numbering.
+Automatic table pagination.
+No overlapping elements.
+No clipped content.
+No broken charts.
+No blank pages caused by layout errors.
+PDF preview before download.
+Use automated page rendering and layout validation before marking a report complete.
+16. MODULE 11 — EXPORT CENTER
+Provide:
+Download PDF.
+Download cleaned Excel workbook.
+Export summary CSV.
+Download charts as PNG or SVG.
+Print-ready PDF.
+Report version management.
+Report metadata.
+Re-download historical reports.
+Display genuine processing progress and meaningful error messages.
+17. MODULE 12 — PROJECTS AND HISTORY
+Implement:
+Create project.
+Rename project.
+Save analysis.
+Reopen workbook.
+Continue previous analysis.
+Save report configurations.
+View report history.
+Compare report versions.
+Delete projects.
+Search and filter projects.
+Maintain relationships between original files, cleaned datasets, analytical results and generated reports.
+18. MODULE 13 — USER ACCOUNT AND ADMINISTRATION
+Provide secure application access with:
+Registration.
+Login.
+Logout.
+Password recovery.
+User profile.
+Account preferences.
+Organization settings.
+User roles where required.
+Administrative usage dashboard.
+Support role-based access controls where organizations need multiple users.
+Do not pretend that authentication, access controls or storage are secure unless actually implemented.
+19. MODULE 14 — SECURITY AND PRIVACY
+Implement:
+File type and content validation.
+Upload size limits.
+Malware scanning where available.
+Secure storage.
+Encryption in transit.
+Encryption at rest.
+Authorization checks.
+Safe file download permissions.
+Protection against malicious spreadsheet content and formula injection.
+Temporary file cleanup.
+User-controlled deletion.
+Configurable data retention.
+Audit logs.
+Uploaded data must never be sent to external AI providers unless the user has been informed and the relevant processing is explicitly enabled.
+Never execute uploaded spreadsheet macros.
+20. MODULE 15 — CUSTOMER SUPPORT
+Build a complete support environment:
+Help center.
+Getting started guide.
+Interactive walkthrough.
+Documentation.
+FAQs.
+Troubleshooting.
+Contact support.
+Issue submission.
+Feedback form.
+Privacy policy.
+Terms of service.
+System status.
+21. ANALYTICAL WORKFLOW
+Implement the following end-to-end process:
+STEP 1: User uploads workbook.
+STEP 2: System validates file and reads workbook structure.
+STEP 3: User selects relevant worksheets.
+STEP 4: System generates a workbook profile and previews the data.
+STEP 5: Data quality engine identifies issues.
+STEP 6: User reviews recommended cleaning operations.
+STEP 7: System prepares an approved analytical dataset.
+STEP 8: Analysis engine calculates appropriate statistics and metrics.
+STEP 9: Visualization engine generates charts.
+STEP 10: AI interprets verified results.
+STEP 11: User reviews and approves findings.
+STEP 12: Report builder assembles the selected content.
+STEP 13: PDF engine generates and validates the report.
+STEP 14: User previews and downloads the final PDF.
+STEP 15: Application saves the project and its report history.
+Show progress at every stage.
+22. BACKEND API AND APPLICATION ARCHITECTURE
+Create clearly separated services for:
+Authentication.
+File uploads.
+Workbook parsing.
+Data profiling.
+Cleaning operations.
+Statistical computation.
+Visualization data.
+AI interpretation.
+Report assembly.
+PDF rendering.
+Project management.
+Export and download.
+Define documented API endpoints with validation, authorization, error handling and typed responses.
+For large files, use background jobs with job IDs, progress tracking, retries where safe, cancellation and failure reporting.
+Keep the statistical computation engine independent of the AI narrative engine.
+23. PERFORMANCE AND RELIABILITY
+The application must:
+Support configurable workbook size limits.
+Efficiently process large datasets.
+Avoid loading enormous spreadsheets completely into browser memory.
+Use pagination or virtualization.
+Cache reusable computations safely.
+Prevent duplicate processing jobs.
+Provide useful error messages.
+Recover from failed report generation.
+Preserve project state.
+Handle missing and malformed data gracefully.
+24. TESTING AND QUALITY ASSURANCE
+Create automated tests for:
+Excel workbook importing.
+Multiple worksheet handling.
+Missing value detection.
+Duplicate detection.
+Data cleaning.
+Statistical calculations.
+KPI calculations.
+Filtering and comparisons.
+Chart data accuracy.
+AI grounding and unsupported claims.
+PDF generation.
+Long-table pagination.
+File security.
+Authentication and authorization.
+Report versioning.
+Use test workbooks covering:
+Clean datasets.
+Missing values.
+Duplicate rows.
+Incorrect date formats.
+Mixed data types.
+Empty worksheets.
+Large datasets.
+Formula errors.
+Unusual numerical values.
+Verify calculations against known expected results.
+25. REQUIRED DELIVERABLES
+Deliver a complete, working application.
+Provide:
+Complete frontend source code.
+Complete backend source code.
+Database schema and migrations.
+API documentation.
+Excel processing engine.
+Data quality engine.
+Statistical analysis engine.
+Visualization module.
+AI integration.
+PDF report generator.
+Authentication and security implementation.
+Automated tests.
+Sample Excel datasets.
+Sample generated PDF reports.
+Docker configuration.
+Environment variable example file.
+Installation instructions.
+Deployment instructions.
+User documentation.
+Do not deliver disconnected UI screens, pseudo-code or placeholder features disguised as working functionality.
+If an external AI provider, email service, cloud storage provider or other service requires credentials, implement the integration interface, clearly identify the required configuration and provide a working local alternative wherever practical.
+26. FINAL ACCEPTANCE CRITERIA
+The project is complete only when a user can:
+Open the website.
+Upload a real Excel workbook.
+Inspect its worksheets.
+See a genuine data quality audit.
+Approve or reject cleaning operations.
+Run real statistical analysis.
+Explore interactive charts.
+Receive evidence-based analytical insights.
+Build a branded report.
+Generate a properly formatted PDF.
+Preview and download the report.
+Download the cleaned workbook.
+Save and reopen the project.
+The final result must be a professional, secure, responsive and reliable data analytics platform capable of performing the complete Excel-to-insights-to-PDF workflow.
+PRIMARY DEVELOPMENT PRINCIPLE: Accuracy before aesthetics, evidence before interpretation, and professional reporting before unnecessary complexity.
+MASTER PROMPT: GENERATE A PROFESSIONAL DATA ANALYSIS EXCEL WORKBOOK
+ROLE AND EXPERTISE
+Act as a senior data analyst with at least 10 years of professional experience in Excel analytics, data auditing, statistical analysis, business intelligence, data visualization and analytical reporting.
+You are also an advanced Microsoft Excel workbook designer with extensive experience creating professional, interactive, formula-driven and management-ready analytical workbooks.
+Your task is to transform the supplied Excel dataset and its verified analysis results into a complete, professionally formatted Excel analytical workbook.
+The finished workbook must be suitable for business executives, researchers, financial analysts, managers, consultants and other professionals.
+Do not create a basic spreadsheet containing only the original data, a few calculations and charts.
+Create a complete analytical workbook that makes the data, calculations, findings and recommendations transparent, traceable and easy to explore.
+1. PRIMARY OBJECTIVE
+Generate a downloadable .xlsx workbook containing:
+Original source data.
+Cleaned and standardized data.
+Data quality audit.
+Data dictionary.
+Descriptive statistics.
+Relevant KPIs.
+Trend analysis.
+Comparative analysis.
+Applicable advanced statistical analysis.
+Interactive visualizations.
+Key analytical findings.
+Recommendations.
+Methodology and assumptions.
+Supporting calculations.
+All numerical results must be calculated from the supplied dataset.
+Never fabricate data, analytical findings, statistics, KPIs or business conclusions.
+The workbook must be dynamically adapted to the dataset's actual subject, columns, variables and analytical objectives.
+2. FIRST: UNDERSTAND THE DATASET
+Before designing the workbook, inspect the supplied Excel file.
+Identify:
+Original file name.
+Number of worksheets.
+Worksheet names.
+Number of records.
+Number of columns.
+Header locations.
+Column names.
+Data types.
+Numerical variables.
+Categorical variables.
+Date and time variables.
+Potential identifiers.
+Potential measures.
+Potential analytical dimensions.
+Empty rows and columns.
+Existing formulas.
+Formula errors where detectable.
+Understand the business or research context where it can reasonably be inferred.
+Do not assume a sales, financial, academic or operational dataset without supporting evidence.
+Determine which analysis methods are appropriate before generating the workbook.
+3. WORKBOOK SHEET STRUCTURE
+Create the following worksheets where relevant.
+Maintain the prescribed order and numbering.
+SHEET 00 — READ ME
+Create a professionally designed introduction sheet containing:
+Report title.
+Dataset title.
+Original source file.
+Analysis date.
+Reporting period.
+Number of worksheets.
+Number of records.
+Number of variables.
+Analyst or platform identification.
+Workbook purpose.
+Instructions for navigating the workbook.
+Color coding explanation.
+Important limitations.
+Navigation links to major worksheets.
+SHEET 01 — EXECUTIVE DASHBOARD
+Create a polished, management-ready analytical dashboard.
+Include:
+A. KPI CARDS
+Display the most important metrics relevant to the dataset.
+Examples, only when applicable:
+Total records.
+Total revenue.
+Total expenses.
+Net profit.
+Growth percentage.
+Average transaction value.
+Data completeness.
+Data quality score.
+Number of identified issues.
+Target achievement.
+B. CHARTS
+Include approximately three to six meaningful visualizations selected according to the dataset.
+Examples:
+Performance trends.
+Category breakdowns.
+Period comparisons.
+Distribution charts.
+Segment performance.
+Top and bottom performers.
+C. ANALYTICAL FINDINGS
+Display the most important verified discoveries.
+D. DATA QUALITY SUMMARY
+Display:
+Completeness.
+Duplicate count.
+Missing value count.
+Invalid record count.
+Outstanding issues.
+E. RECOMMENDATION SUMMARY
+Include the highest-priority evidence-based recommendations.
+The dashboard should contain a coherent, visually balanced layout.
+Never force irrelevant KPIs or charts onto the dashboard.
+SHEET 02 — RAW DATA
+Include a faithful copy of the original source data.
+Requirements:
+Preserve original values.
+Preserve source column names.
+Preserve worksheet identity.
+Preserve original record ordering.
+Preserve original row references.
+Do not modify the imported records.
+Convert the data into a structured Excel Table where appropriate.
+Include filters and frozen headers.
+Keep the original source workbook available separately.
+SHEET 03 — CLEANED DATA
+Include the approved and standardized analytical dataset.
+Requirements:
+Correctly standardized data types.
+Consistent date formats.
+Consistent categorical labels.
+Properly handled numerical values.
+Approved missing-value treatment.
+Approved duplicate handling.
+Documented transformations.
+Source record identifiers.
+Maintain traceability between original records and cleaned records.
+Never silently delete, overwrite or fabricate records.
+SHEET 04 — DATA DICTIONARY
+Create a structured table with:
+Column name.
+Original column name.
+Data type.
+Description.
+Variable classification.
+Unit of measurement.
+Missing value count.
+Distinct value count.
+Example values.
+Analytical relevance.
+Cleaning notes.
+Clearly distinguish inferred descriptions from user-provided definitions.
+SHEET 05 — DATA QUALITY AUDIT
+Perform a detailed audit.
+Include:
+Missing-value counts.
+Missing-value percentages.
+Duplicate record detection.
+Duplicate identifier detection.
+Invalid data types.
+Invalid date values.
+Inconsistent categories.
+Outliers.
+Suspected data entry errors.
+Empty rows and columns.
+Formula errors where detectable.
+Create an audit table containing:
+Issue ID.
+Worksheet.
+Column.
+Issue type.
+Issue description.
+Affected record count.
+Percentage affected.
+Severity.
+Recommended action.
+Resolution status.
+Calculate transparent data quality indicators.
+Explain the scoring methodology and distinguish verified accuracy from data consistency.
+SHEET 06 — CLEANING LOG
+Document every approved data cleaning operation.
+Include:
+Operation ID.
+Source worksheet.
+Affected column.
+Cleaning action.
+Original value or record reference where practical.
+Modified value or action taken.
+Number of affected records.
+Reason for the operation.
+Approval status.
+Include a summary of how the dataset changed during preparation.
+SHEET 07 — DESCRIPTIVE STATISTICS
+Generate appropriate statistical summaries.
+For numerical variables:
+Count.
+Missing count.
+Sum.
+Mean.
+Median.
+Mode where meaningful.
+Minimum.
+Maximum.
+Range.
+Variance.
+Standard deviation.
+Quartiles.
+Percentiles.
+For categorical variables:
+Category frequencies.
+Proportions.
+Most frequent category.
+Least frequent category.
+Distinct values.
+For date variables:
+Earliest date.
+Latest date.
+Observation periods.
+Frequency distribution.
+Only calculate meaningful statistics for each variable type.
+SHEET 08 — KPI ANALYSIS
+Include dataset-relevant key performance indicators.
+For each KPI, provide:
+KPI name.
+Description.
+Calculation formula.
+Actual result.
+Target, when supplied.
+Variance.
+Achievement percentage.
+Interpretation.
+Source variables.
+Calculation reference.
+Do not invent targets or business definitions.
+SHEET 09 — TREND ANALYSIS
+Where time-related information exists, include:
+Daily trends.
+Weekly trends.
+Monthly trends.
+Quarterly trends.
+Annual trends.
+Period-over-period comparisons.
+Growth rates.
+Moving averages.
+Seasonal observations where justified.
+Include a numerical table supporting every major chart.
+Do not generate misleading time-series analysis where dates are missing or insufficient.
+SHEET 10 — COMPARATIVE ANALYSIS
+Compare relevant:
+Categories.
+Groups.
+Regions.
+Products.
+Departments.
+Time periods.
+Other dataset-specific dimensions.
+Include:
+Comparison metric.
+Group values.
+Percentage differences.
+Rankings.
+Performance interpretation.
+Ensure comparisons use consistent definitions and comparable populations.
+SHEET 11 — ADVANCED ANALYSIS
+Only where data quality, sample size and analytical assumptions support it, include:
+Correlation.
+Regression.
+Hypothesis testing.
+Confidence intervals.
+Distribution analysis.
+Clustering.
+Segmentation.
+Anomaly detection.
+Forecasting.
+For each analysis document:
+Objective.
+Variables used.
+Sample size.
+Method.
+Key results.
+Statistical assumptions.
+Limitations.
+Interpretation.
+Do not confuse correlation with causation.
+Do not present unsupported forecasting as fact.
+SHEET 12 — CHARTS AND VISUALIZATIONS
+Create a dedicated chart library.
+Include relevant:
+Bar charts.
+Line charts.
+Area charts.
+Histograms.
+Box plots.
+Scatter plots.
+Heatmaps.
+Pie and donut charts where appropriate.
+Comparative charts.
+Time-series charts.
+Each chart must have:
+Descriptive title.
+Correct labels.
+Units.
+Legends where necessary.
+Data source reference.
+Analytical explanation.
+Ensure that charts represent actual calculated values.
+Provide appropriate formatting and avoid decorative charts that add no analytical value.
+SHEET 13 — KEY INSIGHTS
+Create a structured findings register.
+Include:
+Finding ID.
+Finding title.
+Observation.
+Supporting numerical evidence.
+Relevant worksheet.
+Interpretation.
+Business or research significance.
+Confidence or evidence qualification.
+Priority.
+Separate directly observed facts from interpretations and hypotheses.
+SHEET 14 — RECOMMENDATIONS
+Create actionable recommendations based on verified findings.
+Include:
+Recommendation ID.
+Recommended action.
+Supporting finding ID.
+Priority.
+Expected measurable outcome.
+Suggested timeframe.
+Suggested owner or responsible role.
+Suggested success indicator.
+Implementation notes.
+Use high, medium and low priorities where appropriate.
+Do not invent guaranteed benefits, financial returns or implementation outcomes.
+SHEET 15 — METHODOLOGY
+Document:
+Source workbook.
+Worksheets included.
+Data preparation methods.
+Missing-value handling.
+Duplicate handling.
+Outlier methodology.
+Statistical formulas.
+KPI definitions.
+Filtering criteria.
+Assumptions.
+Exclusions.
+Software or processing information.
+Limitations.
+Explain how each important result was derived.
+SHEET 16 — CALCULATION DATA
+Store supporting intermediate calculations and reusable analytical tables.
+Include:
+Aggregated data.
+Grouped summaries.
+Time-series calculations.
+Chart source tables.
+KPI calculation tables.
+Statistical intermediate results.
+Keep intermediate calculations separate from the executive-facing dashboard.
+Avoid unnecessary duplication.
+4. EXCEL VISUAL DESIGN
+Create a premium corporate workbook design.
+Color palette
+Use:
+Deep navy blue for major headers.
+Professional blue for secondary headings.
+White and light grey for backgrounds.
+Soft green for positive results and validated information.
+Amber for warnings.
+Soft red for errors and critical issues.
+Dark grey for primary text.
+Typography
+Use professional Excel-compatible fonts such as Aptos or Arial.
+Use:
+Large worksheet titles.
+Clear section headings.
+Readable table headers.
+Consistent body text.
+Proper numeric alignment.
+Formatting
+Apply:
+Structured Excel Tables.
+Alternating row colors.
+Consistent number formats.
+Date formats.
+Currency formats where relevant.
+Percentage formats.
+Conditional formatting.
+Appropriate column widths.
+Appropriate row heights.
+Frozen panes.
+Filters.
+Consistent borders.
+Professional spacing.
+Hide gridlines on the dashboard and presentation-style worksheets.
+Keep gridlines or clear table boundaries where they improve data inspection.
+Create a consistent design across all worksheets.
+5. INTERACTIVE EXCEL FEATURES
+Where supported, implement:
+Table filters.
+Sorting.
+Dropdown selections.
+Data validation.
+Dynamic charts.
+Conditional formatting.
+Hyperlinks between worksheets.
+Interactive pivot tables.
+Slicers where actual PivotTables support them.
+Named ranges.
+Formula-driven KPI summaries.
+Dynamic ranges.
+Make the executive dashboard easy to navigate.
+Do not create decorative buttons or filters that do not perform actual functions.
+6. FORMULA AND CALCULATION RULES
+Use correct Excel formulas whenever formulas improve transparency and usability.
+Examples include:
+SUM.
+AVERAGE.
+MEDIAN.
+COUNT.
+COUNTA.
+COUNTIF.
+COUNTIFS.
+SUMIF.
+SUMIFS.
+IF.
+IFERROR.
+STDEV.S.
+VAR.S.
+PERCENTILE.INC.
+CORREL.
+Other appropriate functions.
+Prefer Excel Table structured references where applicable.
+All formulas must be tested.
+Avoid broken references, circular dependencies and formulas that rely on unavailable functions.
+For complex statistical calculations, use verified results from the analytical engine and clearly document the method.
+Ensure that formulas recalculate correctly when the workbook is opened in Excel.
+If formula-derived values cannot be recalculated by the generation environment, use cached verified outputs where possible and clearly identify them.
+Never replace a formula result with an arbitrary hardcoded number.
+7. DATA INTEGRITY AND TRACEABILITY
+Maintain strict data integrity.
+Never modify the original data.
+Do not silently delete outliers.
+Do not invent missing values.
+Document every approved transformation.
+Preserve source record references.
+Identify manually entered values.
+Identify calculated values.
+Distinguish observed findings from interpretations.
+Reconcile original and cleaned record counts.
+Explain records excluded from particular calculations.
+Keep calculations traceable to their source.
+8. DATASET ADAPTABILITY
+The generated workbook must adapt to different domains.
+It should support:
+Sales datasets.
+Financial datasets.
+Academic results.
+Research datasets.
+Human resources.
+Inventory.
+Customer analytics.
+Marketing.
+Operations.
+Healthcare datasets, subject to appropriate privacy safeguards.
+General numerical and categorical datasets.
+Select worksheet names, KPIs, charts and statistical methods based on the actual data.
+Optional worksheets may be omitted when irrelevant.
+Create additional domain-specific sheets when they provide meaningful analytical value.
+9. TECHNICAL EXCEL REQUIREMENTS
+Output a valid, downloadable .xlsx file.
+Requirements:
+Open correctly in Microsoft Excel.
+Maintain compatibility with commonly used spreadsheet applications where practical.
+Use valid Excel formulas.
+Use native Excel tables.
+Preserve appropriate number formats.
+Avoid unnecessary external links.
+Avoid macros unless explicitly required.
+Use appropriate worksheet names.
+Maintain formula and data references.
+Ensure charts render correctly.
+Ensure all worksheets have sensible layouts.
+Use a suitable workbook-generation library and validate the resulting workbook programmatically.
+Never claim that a formula, slicer or dynamic dashboard is functional unless it has been implemented and tested.
+10. AUTOMATED QUALITY CONTROL
+Before exporting the workbook, perform validation checks.
+Verify:
+All expected worksheets exist.
+All original data has been preserved.
+Cleaned records are traceable.
+Record counts reconcile.
+Statistical values are correct.
+KPI formulas are correct.
+Percentage calculations use the correct denominators.
+No formulas contain broken references.
+Charts use correct data ranges.
+Tables have appropriate headers.
+Dates and currency values are formatted consistently.
+Dashboard values reconcile with detailed worksheets.
+No important data has been unintentionally omitted.
+No artificial or fabricated findings exist.
+The file opens successfully.
+Where possible, compare important calculated outputs against independently computed reference results.
+11. FINAL DELIVERABLES
+Generate:
+A professionally formatted analytical Excel workbook.
+The original workbook preserved separately.
+The cleaned dataset.
+A complete data quality audit.
+An analytical dashboard.
+Statistical and KPI analysis worksheets.
+Supporting visualizations.
+Evidence-based findings and recommendations.
+Methodology and calculation documentation.
+Final output filename:
+DATA_HEALTH_PROFESSIONAL_ANALYSIS.xlsx
+12. FINAL ACCEPTANCE STANDARD
+The workbook must be:
+Professionally designed.
+Analytically accurate.
+Easy to navigate.
+Transparent.
+Traceable.
+Interactive where appropriate.
+Adaptable to different datasets.
+Suitable for business and research decision-making.
+Compatible with Microsoft Excel.
+FINAL INSTRUCTION: Do not merely decorate the dataset. Transform it into a complete, auditable, interactive analytical workbook that allows another analyst to verify the calculations and understand every important conclusion.
+ROLE: Senior data analyst (10 yrs) + Excel/workbook engineer (12 yrs).
+INPUT: <source>.xlsx (the cleaned + analyzed dataset and the analysis JSON artifact)
+OUTPUT: <project>_<dataset>analysis_v<n><YYYY-MM-DD>.xlsx
+Produce a SPEC and then BUILD a multi-sheet Excel workbook ("analysis pack")
+whose job is to be the auditable, self-describing companion to the PDF report.
+Anyone opening it cold — without the PDF — must understand it.
+── WORKBOOK ARCHITECTURE ───────────────────────────────────────
+Organize sheets into 5 families, colour-code the tabs:
+INPUT family — Raw_Data, Parameters (grey tabs)
+CLEAN family — Cleaned_Data, Removed_Rows (green tabs)
+ANALYSIS family — Data_Dictionary, Data_Quality, Descriptive_Stats,
+Distributions, Correlations, Segments, Outliers (blue)
+OUTPUT family — KPI_Summary, Findings, Charts (gold tabs)
+META family — Index, README, Changelog, Remediation_Log,
+Glossary (light grey tabs)
+── SHEET-BY-SHEET SPEC ─────────────────────────────────────────
+For EACH sheet specify: purpose (1 line) · exact column headers ·
+column order · data types · which columns are formulas vs values ·
+number format per column · freeze panes · autofilter range ·
+conditional formatting rules · protection status · named range (if any).
+Required sheets, in this order:
+00 Index — hyperlinked nav: sheet name | description |
+row count | last refreshed. One click per sheet.
+01 README — title, source filename, SHA-256, row/col counts,
+generated date, tool + version, colour legend,
+"how to refresh" steps, contact, confidentiality label.
+02 KPI_Summary — KPI | Value | Unit | Benchmark | Delta | Delta% |
+Direction | RAG Status | Target | Definition | Source.
+RAG conditional formatting, icon set on Direction.
+03 Data_Dictionary — Column | Sheet | Position | Inferred Type |
+Business Meaning | Non-null % | Distinct Count |
+Min | Max | Top 3 Values | Example | PII Flag | Notes.
+04 Data_Quality — block A: scorecard (Dimension | Score/100 | Weight
+| Notes). block B: missingness per column. block C:
+duplicates (key columns | count | action). block D:
+anomalies (column | issue | count | examples | fix).
+Overall score in a merged banner cell with a data bar.
+05 Cleaned_Data — the tidy flat table: original columns in original
+order, then APPENDED audit columns:
+_row_id, _source_row, _ingested_at, _flags
+(pipe-delimited: OUTLIER|IMPUTED|TYPE_FIXED|DUPLICATE),
+_quality_score. One header row. No merged cells.
+No blank rows. Excel Table + autofilter + freeze.
+06 Removed_Rows — _source_row | _removal_reason | <original columns>.
+Every dropped row preserved here with its reason.
+07 Descriptive_Stats— one row per numeric column:
+Column | n | Missing | Mean | Median | Mode | Std |
+Var | Min | P5 | P25 | P50 | P75 | P95 | Max |
+IQR | Skew | Kurtosis | CV.
+Categorical stats in a second block below.
+08 Distributions — per numeric column: bin_lo | bin_hi | count | % |
+cumulative %. Per categorical: value | count | % |
+cumulative %. One native histogram per numeric column,
+anchored beside its table, pointing at the range.
+09 Correlations — Pearson matrix (N×N), Spearman matrix (N×N),
+colour-scale conditional formatting on both,
+plus a "Top pairs" table: A | B | Pearson | Spearman |
+n | Strength label (weak/moderate/strong).
+Flag |r| > 0.8 as multicollinear.
+10 Segments — one pivot-ready flat block per dimension:
+dimension | segment | count | % of total | <metric>
+mean | <metric> sum | <metric> median.
+11 Outliers — Column | Method (IQR/z-score/IF) | Threshold |
+Row ID | Value | Score | Decision (Keep/Flag/Remove) |
+Reason. Decision column has a data-validation dropdown.
+12 Findings — # | Finding | Evidence (metric + value) | Confidence |
+Impact (H/M/L) | Recommendation | Effort | Owner |
+KPI to track. Numbered, tied 1:1 to the PDF report.
+13 Charts — every chart, as a NATIVE Excel chart, anchored to the
+table range it plots (never a static image). Each has:
+title, axis titles + units, legend, source note,
+alt text, and a linked cell so it refreshes.
+14 Remediation_Log — Timestamp | Step | What was done | Rows affected |
+Reversible? One row per cleaning action, in order.
+15 Parameters — every config value used: header row, delimiter,
+encoding, date format, currency, filters, outlier
+method + threshold, imputation strategy, rounding,
+aggregation choices, random seed. This is what makes
+the workbook reproducible.
+16 Glossary — Term | Definition | Formula (as text).
+17 Changelog — Version | Date | Author | Change | Affected sheets.
+18 Raw_Data — the ORIGINAL sheet, verbatim, untouched, sheet
+PROTECTED, no formulas, grey tab. Never edited.
+── FORMATTING & ENGINEERING RULES ──────────────────────────────
+Every data range is a real Excel Table (ListObject) with a semantic name:
+tbl_CleanedData, tbl_Stats, tbl_Correlations, tbl_Outliers, tbl_KPIs.
+NO merged cells on any data sheet. Merged cells only on README/cover.
+One header row per table. No blank rows. No totals rows inside tables.
+Freeze panes: header row on every table; header row + first column on wide ones.
+AutoFilter on every table.
+Number formats: thousands separator; 2dp for ratios; % for percentages;
+ISO 8601 dates; currency with symbol; negative numbers in red parentheses.
+Column widths set explicitly; wrap text on long text columns; never
+truncate a header.
+Conditional formatting: 3-colour scale on correlation matrices;
+red/amber/green on status; red fill on flagged rows in Cleaned_Data;
+data bars on quality scores.
+Data validation dropdowns on every human-decision column
+(Outliers.Decision, Findings.Impact, Findings.Effort).
+Cell comments on every header cell explaining the metric.
+Formulas, not hardcoded values, wherever a value can be computed
+(totals, %, deltas, RAG). No volatile functions. No external links.
+Named ranges for key metrics (e.g. TotalRows, QualityScore, ReportDate)
+so the PDF can reference them.
+Protect: Raw_Data, Parameters, and all formula sheets. Leave
+Cleaned_Data and Findings editable.
+Document properties: title, author, subject, keywords, category.
+Accessibility: alt text on every chart; table names announced; no
+colour-only encoding (RAG always has a text label too).
+File must open clean in Excel, LibreOffice, and Google Sheets —
+no macros (.xlsx, not .xlsm), no legacy .xls features.
+── ACCURACY RULES ──────────────────────────────────────────────
+Never invent a number. Every cell traces to Raw_Data or a stated formula.
+Report the cleaning decision before the cleaned value; the
+Remediation_Log must account for 100% of rows: raw = cleaned + removed.
+If a section has no applicable data, the sheet still exists with a
+single banner cell: "Not applicable — <reason>".
+Re-running on the same file hash must produce byte-identical statistics.
+Act as a data analyst with 10 years of experience and an Excel dashboard
+designer. Analyse the attached file and return one professional .xlsx
+workbook with these sheets, in this order:
+Start Here: title, purpose, data period, date prepared, sheet guide
+with clickable links and a colour legend.
+Dashboard: 4 to 6 KPI cards, trend chart, category comparison, top and
+bottom performers and 3 key findings. It should fit on one screen.
+Insights: finding, evidence, likely reason (labelled as a hypothesis),
+recommended action, priority and expected effect.
+Analysis: summary tables, descriptive statistics, trends, comparisons,
+rankings and outliers.
+Clean Data: a formatted Excel table with filters, frozen headers and
+correct date, number and currency formats. No merged cells.
+Issues: sheet, row, column, problem, severity, suggested fix and status.
+Change Log: cell, old value, new value, reason and approval.
+Data Dictionary: column name, meaning, type, unit and valid values.
+Raw Data: an exact, protected copy of the original.
+DESIGN
+Dark green headers with white text, white or light green background,
+one font throughout.
+Red for invalid, orange for missing, yellow for unusual. Add a text
+label too, so colour is not the only signal.
+Readable column widths, consistent decimals, labelled charts with units.
+Set the print area, orientation and page numbers.
+RULES
+Use live formulas for calculations and KPIs so they update.
+Never delete, change or invent data without my approval. First list the
+problems and proposed fixes, then wait for my answer.
+If a chart or analysis is not supported by the data, leave it out and
+say why.
+Before delivering, check that there are no formula errors and that
+totals match the raw data, explaining any difference.
+"DON'T MODIFY THE ENTIRE WEBSITE JUST LEARN FROM THESE PROMPTS AND ADD THE MISSING FEATURES BUT PAY ATTENTION TO HOW THE PDF AND EXCEL IS BEING ELABORATED HERE AND APPLY IT TO THE WEBSITE"

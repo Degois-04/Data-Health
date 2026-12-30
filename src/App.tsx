@@ -25,6 +25,7 @@ import {
   saveCleaningRecipeToCloud,
   saveSpreadsheetSessionMeta,
   signInWithEmail,
+  signInWithFacebook,
   signInWithGoogle,
   signOutUser,
   signUpWithEmail,
@@ -34,6 +35,7 @@ import {
   updateUserForAdmin,
   updateUserPlan,
   updateUserProfile,
+  updateUserPassword,
   purgeAllUserFiles,
 } from './lib/firebase';
 import { useWorkbookStore } from './store/useWorkbookStore';
@@ -228,6 +230,11 @@ export default function App() {
 
     if (isUnknownRoute) {
       useWorkbookStore.getState().setStep('not_found');
+    } else if (urlStep === 'admin') {
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.set('step', 'landing');
+      window.history.replaceState({}, '', cleanUrl.toString());
+      useWorkbookStore.getState().setStep('landing');
     } else if (params.get('autostart') === '1' && !useWorkbookStore.getState().workbook) {
       createMessySampleWorkbook().then((wb) => {
         useWorkbookStore.getState().loadWorkbook(wb);
@@ -242,6 +249,11 @@ export default function App() {
     const onPopState = () => {
       const url = new URL(window.location.href);
       let step = (url.searchParams.get('step') ?? 'landing') as Parameters<typeof store.setStep>[0];
+      if (step === 'admin' && userProfile?.role !== 'admin') {
+        step = 'landing';
+        url.searchParams.set('step', 'landing');
+        window.history.replaceState({}, '', url.toString());
+      }
       const { workbook, setStep } = useWorkbookStore.getState();
       if (!workbook && ['check', 'clean', 'analyse', 'dashboard', 'export'].includes(step)) {
         step = 'upload';
@@ -253,7 +265,19 @@ export default function App() {
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [userProfile]);
+
+  // Guard Admin Panel - strictly confidential and accessible ONLY by logged-in admin
+  useEffect(() => {
+    if (store.step === 'admin' && authReady && userProfile?.role !== 'admin') {
+      store.setStep('landing');
+      const url = new URL(window.location.href);
+      if (url.searchParams.get('step') === 'admin') {
+        url.searchParams.set('step', 'landing');
+        window.history.replaceState({}, '', url.toString());
+      }
+    }
+  }, [store.step, authReady, userProfile]);
 
   // Connection awareness (triggers 404 Connection Lost screen & auto-verifies reconnection)
   useEffect(() => {
@@ -804,6 +828,49 @@ export default function App() {
                     writeStoredSocialProfile(updated);
                   }
                 }}
+                onUpdatePassword={async (newPassword) => {
+                  const nowIso = new Date().toISOString();
+                  if (auth.currentUser) {
+                    try {
+                      await updateUserPassword(newPassword);
+                    } catch (err) {
+                      const msg = err instanceof Error ? err.message : String(err);
+                      if (msg.includes('requires-recent-login')) {
+                        throw new Error('For security, please sign out and sign in again before updating your password.');
+                      }
+                      throw err;
+                    }
+                    setUserProfile((p) => (p ? { ...p, hasPassword: true, passwordUpdatedAt: nowIso } : p));
+                    await logAuditEvent('profile_update', 'Updated or configured account password');
+                  } else if (userProfile) {
+                    // Store only a salted SHA-256 verifier locally for OTP accounts (never plaintext)
+                    const saltBytes = new Uint8Array(16);
+                    crypto.getRandomValues(saltBytes);
+                    const saltHex = Array.from(saltBytes)
+                      .map((b) => b.toString(16).padStart(2, '0'))
+                      .join('');
+                    const data = new TextEncoder().encode(`${saltHex}:${newPassword}`);
+                    const digest = await crypto.subtle.digest('SHA-256', data);
+                    const hashHex = Array.from(new Uint8Array(digest))
+                      .map((b) => b.toString(16).padStart(2, '0'))
+                      .join('');
+                    try {
+                      localStorage.setItem(
+                        `datahealth-pw-verifier-${userProfile.uid}`,
+                        JSON.stringify({ salt: saltHex, hash: hashHex, updatedAt: nowIso }),
+                      );
+                    } catch {
+                      // ignore storage quota errors
+                    }
+                    const updated: UserProfile = {
+                      ...userProfile,
+                      hasPassword: true,
+                      passwordUpdatedAt: nowIso,
+                    };
+                    setUserProfile(updated);
+                    writeStoredSocialProfile(updated);
+                  }
+                }}
                 onSignOut={async () => {
                   if (auth.currentUser) {
                     await logAuditEvent('logout', 'Signed out');
@@ -877,7 +944,7 @@ export default function App() {
               />
             )}
 
-            {store.step === 'admin' && (
+            {store.step === 'admin' && userProfile?.role === 'admin' && (
               <AdminWorkspace
                 currentUser={userProfile}
                 users={adminUsers.length > 0 ? adminUsers : (userProfile ? [userProfile] : [])}
@@ -1168,6 +1235,25 @@ export default function App() {
                 }
               }
             }}
+            onFacebookSignIn={async (ageConfirmed, marketingOptIn) => {
+              await signInWithFacebook();
+              if (auth.currentUser) {
+                const p = await loadOrCreateUserProfile(
+                  auth.currentUser.uid,
+                  auth.currentUser.email ?? '',
+                  auth.currentUser.displayName ?? 'Facebook User',
+                  ageConfirmed,
+                  marketingOptIn,
+                );
+                await updateUserConsentPreferences(p.uid, marketingOptIn, ageConfirmed);
+                setUserProfile({ ...p, ageConfirmed, marketingOptIn });
+                await logAuditEvent('login', 'Signed in via Facebook');
+                if (pendingPlan) {
+                  await handleChangePlan(pendingPlan.plan, pendingPlan.cycle);
+                  setPendingPlan(null);
+                }
+              }
+            }}
             onEmailAuth={async (mode, email, password, name, username, ageConfirmed, marketingOptIn) => {
               if (mode === 'signup') {
                 await signUpWithEmail(email, password, name);
@@ -1182,7 +1268,7 @@ export default function App() {
                   ageConfirmed,
                   marketingOptIn,
                 );
-                const updated = { ...p, username: username || p.username, ageConfirmed, marketingOptIn };
+                const updated = { ...p, username: username || p.username, ageConfirmed, marketingOptIn, hasPassword: true };
                 setUserProfile(updated);
                 if (username) {
                   await updateUserProfile(auth.currentUser.uid, { username });
@@ -1194,21 +1280,19 @@ export default function App() {
               const cleanSlug = identifier.replace(/[^a-zA-Z0-9_]/g, '').toLowerCase() || 'member';
               const fallbackUsername =
                 details?.username?.trim().toLowerCase().replace(/[^a-z0-9_]/g, '') ||
-                (provider === 'telegram' && !/^\+?\d+$/.test(identifier) ? cleanSlug : `${provider}_${cleanSlug.slice(-6)}`);
+                (!/^\+?\d+$/.test(identifier) ? cleanSlug : `telegram_${cleanSlug.slice(-6)}`);
               const displayName =
                 details?.displayName?.trim() ||
-                (fallbackUsername ? fallbackUsername : `${provider.toUpperCase()} User`);
-              const email =
-                provider === 'whatsapp' || provider === 'telegram'
-                  ? `${cleanSlug}@${provider}.auth`
-                  : `${provider}_user@social.auth`;
+                (fallbackUsername ? fallbackUsername : 'Telegram User');
+              const email = `${cleanSlug}@${provider}.auth`;
               const socialProfile: UserProfile = {
                 uid: `social_${provider}_${cleanSlug}`,
                 email,
                 displayName,
                 username: fallbackUsername,
-                phoneNumber: provider === 'whatsapp' || provider === 'telegram' ? identifier : undefined,
-                phoneVerified: provider === 'whatsapp' || provider === 'telegram',
+                phoneNumber: identifier,
+                phoneVerified: true,
+                hasPassword: false,
                 role: 'user',
                 plan: 'free',
                 billingCycle: 'monthly',
@@ -1220,8 +1304,8 @@ export default function App() {
               setUserProfile(socialProfile);
               showToast(
                 details?.mode === 'signup'
-                  ? `Welcome, ${socialProfile.displayName}! Account created with ${provider}.`
-                  : `Successfully signed in with ${provider}!`,
+                  ? `Welcome, ${socialProfile.displayName}! Account created with Telegram OTP.`
+                  : 'Successfully signed in with Telegram OTP!',
               );
             }}
           />

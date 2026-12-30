@@ -908,8 +908,8 @@ test('generateExportZipBlob excludes CHECKSUM_SHA256.txt from downloaded ZIP arc
 
   const zip = await JSZip.loadAsync(await blob.arrayBuffer());
   const fileNames = Object.keys(zip.files);
-  assert.ok(fileNames.some((n) => n.endsWith('_data_health.xlsx')));
-  assert.ok(fileNames.some((n) => n.endsWith('_data_health_report.pdf')));
+  assert.ok(fileNames.some((n) => n.endsWith('DATA_HEALTH_PROFESSIONAL_ANALYSIS.xlsx')));
+  assert.ok(fileNames.some((n) => n.endsWith('DATA_HEALTH_PROFESSIONAL_ANALYTICAL_REPORT.pdf')));
   assert.ok(!fileNames.some((n) => /checksum/i.test(n)), 'ZIP must not include CHECKSUM_SHA256.txt');
 });
 
@@ -1032,9 +1032,27 @@ test('Excel export excludes Excel Toolkit worksheet and chart explainers generat
   const parsedOut = XLSX.read(await xlsxBlob.arrayBuffer(), { type: 'array' });
   assert.ok(!parsedOut.SheetNames.some((n) => /toolkit/i.test(n)), 'Excel Toolkit tab must NOT exist in exported .xlsx');
   assert.deepEqual(parsedOut.SheetNames, [
+    'Index',
+    'README',
+    'KPI_Summary',
     'Dashboard',
+    'Findings',
+    'Charts',
+    'Data_Dictionary',
+    'Data_Quality',
     'Calculations',
+    'Descriptive_Stats',
+    'Distributions',
+    'Correlations',
+    'Segments',
+    'Outliers',
+    'Issues',
     'Clean Data',
+    'Removed_Rows',
+    'Change_Log',
+    'Parameters',
+    'Glossary',
+    'Raw_Data',
   ]);
 
   // Verify Clean Data has records only (no TOTAL row)

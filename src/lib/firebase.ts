@@ -2,15 +2,18 @@ import { initializeApp } from 'firebase/app';
 import {
   getAuth,
   GoogleAuthProvider,
+  FacebookAuthProvider,
   signInWithPopup,
   signOut,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   updateProfile,
+  updatePassword,
 } from 'firebase/auth';
 import {
   initializeFirestore,
   getFirestore,
+  memoryLocalCache,
   doc,
   getDoc,
   setDoc,
@@ -40,10 +43,16 @@ import {
 } from '../types/data';
 
 const app = initializeApp(firebaseConfig);
-initializeFirestore(app, {
-  experimentalAutoDetectLongPolling: true,
-}, firebaseConfig.firestoreDatabaseId);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+let firestoreInstance;
+try {
+  firestoreInstance = initializeFirestore(app, {
+    localCache: memoryLocalCache(),
+    experimentalAutoDetectLongPolling: true,
+  }, firebaseConfig.firestoreDatabaseId);
+} catch {
+  firestoreInstance = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+}
+export const db = firestoreInstance;
 export const auth = getAuth(app);
 
 export enum OperationType {
@@ -91,6 +100,11 @@ export function handleFirestoreError(
     operationType,
     path,
   };
+  const errStr = errInfo.error;
+  if (errStr.includes('offline') || errStr.includes('backend') || errStr.includes('timeout') || errStr.includes('network')) {
+    console.warn('Firestore offline/unreachable. Operating in local mode:', errStr);
+    throw new Error('Firestore is offline. Operating in local fallback mode.');
+  }
   console.error('Firestore Error:', JSON.stringify(errInfo));
   throw new Error(JSON.stringify(errInfo));
 }
@@ -101,11 +115,11 @@ export async function testConnection(): Promise<boolean> {
     await getDocFromServer(doc(db, 'test', 'connection'));
     return true;
   } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Please check your Firebase configuration.');
+    const msg = error instanceof Error ? error.message : String(error);
+    if (msg.includes('offline') || msg.includes('timeout') || msg.includes('backend')) {
+      console.warn('Firestore backend unreachable (offline mode active).');
       return false;
     }
-    // Permission denied on catch-all is expected and proves server reachability
     return true;
   }
 }
@@ -115,6 +129,13 @@ testConnection().catch(() => undefined);
 export async function signInWithGoogle(): Promise<void> {
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
+  await signInWithPopup(auth, provider);
+}
+
+export async function signInWithFacebook(): Promise<void> {
+  const provider = new FacebookAuthProvider();
+  provider.addScope('email');
+  provider.addScope('public_profile');
   await signInWithPopup(auth, provider);
 }
 
@@ -186,7 +207,19 @@ export async function loadOrCreateUserProfile(
       role: profile.email === 'guenang4degois@gmail.com' ? 'admin' : 'user',
     };
   } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, path);
+    const errStr = error instanceof Error ? error.message : String(error);
+    console.warn('Could not reach Firestore for user profile. Falling back to local profile:', errStr);
+    return {
+      uid,
+      email: (email || '').slice(0, 254),
+      displayName: (displayName || email?.split('@')[0] || 'User').slice(0, 120),
+      role: email === 'guenang4degois@gmail.com' ? 'admin' : 'user',
+      plan: 'free',
+      billingCycle: 'monthly',
+      planStatus: 'active',
+      ageConfirmed,
+      marketingOptIn,
+    };
   }
 }
 
@@ -544,6 +577,15 @@ export async function purgeAllUserFiles(uid: string): Promise<void> {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
+
+export async function updateUserPassword(newPassword: string): Promise<void> {
+  const user = auth.currentUser;
+  if (!user) {
+    throw new Error('You must be signed in to update your password.');
+  }
+  await updatePassword(user, newPassword);
+}
+
 
 
 

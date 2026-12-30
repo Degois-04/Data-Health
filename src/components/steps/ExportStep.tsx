@@ -208,13 +208,13 @@ export function ExportStep({
             id: 'excel' as const,
             icon: FileSpreadsheet,
             title: 'Excel only',
-            desc: '10-sheet workbook (Cover, Dashboard, Insights, Pivot Analysis, Calculations, Clean Data Excel Table, Data Quality, Data Dictionary, Change Log, Raw Data).',
+            desc: '21-sheet color-coded analysis pack (Index, README, KPI_Summary, Dashboard, Findings, Charts, Data_Dictionary, Data_Quality, Calculations, Descriptive_Stats, Distributions, Correlations, Segments, Outliers, Issues, Clean Data, Removed_Rows, Change_Log, Parameters, Glossary, Raw_Data).',
           },
           {
             id: 'pdf' as const,
             icon: FileText,
             title: 'PDF only',
-            desc: 'Executive summary, KPIs with N counts, charts with interpretations, evidence-backed recommendations, quality scorecard, and final checks.',
+            desc: 'A4 report with 20mm margins, cover page, document control, hyperlinked TOC & bookmarks, 1-page executive summary, quality scorecard, 19-metric stats, correlations, outliers, findings, recommendations & appendix.',
           },
         ].map((opt) => {
           const Icon = opt.icon;
@@ -299,15 +299,15 @@ export function ExportStep({
             </strong>
           </p>
           <p>
-            • 10 Excel sheets (in order):{' '}
+            • 21 Excel sheets (color-coded by family):{' '}
             <strong className="text-[var(--text)]">
-              Cover, Dashboard, Insights, Pivot Analysis, Calculations, Clean Data, Data Quality, Data Dictionary, Change Log, Raw Data
+              Index, README, KPI_Summary, Dashboard, Findings, Charts, Data_Dictionary, Data_Quality, Calculations, Descriptive_Stats, Distributions, Correlations, Segments, Outliers, Issues, Clean Data, Removed_Rows, Change_Log, Parameters, Glossary, Raw_Data
             </strong>
           </p>
           <p>
-            • PivotTables &amp; Slicers note:{' '}
+            • Tables, formulas &amp; protection:{' '}
             <strong className="text-[var(--text)]">
-              Live COUNTIF/SUMIF/AVERAGEIF formulas + PNG chart snapshots + desktop Excel Alt+N+V steps
+              Live Excel COUNT/SUM/AVERAGE formulas, ListObject tables, dropdown validation, named ranges &amp; protected Raw_Data
             </strong>
           </p>
           <p>
