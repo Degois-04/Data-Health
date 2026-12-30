@@ -223,16 +223,24 @@ export function parseNumericValue(raw: string | undefined): number | null {
   if (trimmed.charCodeAt(0) === 35 /* '#' */) return null;
   if (trimmed.length <= 8 && FORMULA_MISSING_TOKENS.has(trimmed.toLowerCase())) return null;
 
-  // Handle accounting negatives like (123.45)
+  // Handle accounting negatives like (123.45) and leading minus signs before currency symbols (e.g. -$120, -FCFA 500)
   let negative = false;
-  let body = trimmed;
+  let body = trimmed.replace(/\u2212/g, '-');
   if (body.charCodeAt(0) === 40 && body.charCodeAt(body.length - 1) === 41) {
     negative = true;
     body = body.slice(1, -1).trim();
   }
+  if (body.charCodeAt(0) === 45 /* '-' */) {
+    negative = !negative;
+    body = body.slice(1).trim();
+  }
 
   // Strip common world currency symbols and codes (prefix or suffix)
   body = body.replace(PREFIX_CURRENCY_RE, '').replace(SUFFIX_CURRENCY_RE, '').trim();
+  if (body.charCodeAt(0) === 45 /* '-' */) {
+    negative = !negative;
+    body = body.slice(1).trim();
+  }
 
   // Handle space-separated thousands like "45 000" or "1 250 000.50"
   if (SPACE_THOUSANDS_RE.test(body)) {

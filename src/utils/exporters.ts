@@ -61,13 +61,6 @@ function triggerDownload(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function base64ToUint8Array(base64: string): Uint8Array {
-  const bin = atob(base64);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return bytes;
-}
-
 export function exportIssuesCsv(issues: DataIssue[], fileName: string) {
   const cols = ['Severity', 'Category', 'Sheet', 'Cell', 'Row', 'Column', 'Current Value', 'Explanation', 'Suggested Fix'];
   const escapeCsv = (val: string) => {
@@ -181,9 +174,6 @@ export async function generateExportZipBlob(input: ExportBundleInput): Promise<B
   ]);
   zip.file('DATA_HEALTH_PROFESSIONAL_ANALYSIS.xlsx', xlsxBlob);
   zip.file('DATA_HEALTH_PROFESSIONAL_ANALYTICAL_REPORT.pdf', pdfBlob);
-  if (input.includeOriginalInZip && input.workbook.rawBytesBase64) {
-    zip.file(`original_untouched_${input.workbook.fileName}`, base64ToUint8Array(input.workbook.rawBytesBase64));
-  }
   return zip.generateAsync({ type: 'blob' });
 }
 

@@ -854,9 +854,19 @@ test('proposeChartForColumns selects fitting ECharts types for What-vs-What comb
   assert.equal(proposeChartForColumns('Hire Date', 'Starting Salary', profiles).proposedType, 'line');
   assert.equal(proposeChartForColumns('Department Name', 'Starting Salary', profiles).proposedType, 'horizontal_bar');
   assert.equal(proposeChartForColumns('__distribution__', 'Starting Salary', profiles).proposedType, 'histogram');
+
+  const qtyPriceHeaders = ['Quantity', 'UnitPrice'];
+  const qtyPriceRows = [
+    { rowId: 'q1', originalRowNumber: 2, values: { Quantity: '1', UnitPrice: '285000' }, filledCells: {} },
+    { rowId: 'q2', originalRowNumber: 3, values: { Quantity: '15', UnitPrice: '15000' }, filledCells: {} },
+  ];
+  const qtyPriceProfiles = profileColumns(qtyPriceHeaders, qtyPriceRows);
+  const qtyPriceProposal = proposeChartForColumns('Quantity', 'UnitPrice', qtyPriceProfiles);
+  assert.equal(qtyPriceProposal.proposedType, 'bar');
+  assert.equal(qtyPriceProposal.metric, 'avg');
 });
 
-test('generateExportZipBlob excludes CHECKSUM_SHA256.txt from downloaded ZIP archive', async () => {
+test('generateExportZipBlob excludes CHECKSUM_SHA256.txt and original untouched Excel from downloaded ZIP archive', async () => {
   const JSZip = (await import('jszip')).default;
   const headers = ['Student', 'Starting Salary'];
   const rows = [
@@ -870,6 +880,7 @@ test('generateExportZipBlob excludes CHECKSUM_SHA256.txt from downloaded ZIP arc
       fileSizeBytes: 1200,
       sha256: 'deadbeef',
       uploadedAt: new Date().toISOString(),
+      rawBytesBase64: btoa('dummy-original-bytes'),
       sheets: [{ name: 'Sheet1', rawRows: [headers] }],
       selectedSheetIndex: 0,
       headerRowIndex: 0,
@@ -901,7 +912,7 @@ test('generateExportZipBlob excludes CHECKSUM_SHA256.txt from downloaded ZIP arc
     pdfTheme: 'light',
     pdfPageSize: 'a4',
     chartImages: [],
-    includeOriginalInZip: false,
+    includeOriginalInZip: true,
     countryCode: 'US',
     selectedToolkitModuleIds: [4],
   });
@@ -911,6 +922,7 @@ test('generateExportZipBlob excludes CHECKSUM_SHA256.txt from downloaded ZIP arc
   assert.ok(fileNames.some((n) => n.endsWith('DATA_HEALTH_PROFESSIONAL_ANALYSIS.xlsx')));
   assert.ok(fileNames.some((n) => n.endsWith('DATA_HEALTH_PROFESSIONAL_ANALYTICAL_REPORT.pdf')));
   assert.ok(!fileNames.some((n) => /checksum/i.test(n)), 'ZIP must not include CHECKSUM_SHA256.txt');
+  assert.ok(!fileNames.some((n) => /original_untouched/i.test(n)), 'ZIP must not include untouched original Excel file');
 });
 
 test('detects unit/year numeric columns like duration ("90 min") and release_year and evaluates LOG/POW/MARGIN/PCT_CHANGE', () => {
@@ -1031,29 +1043,7 @@ test('Excel export excludes Excel Toolkit worksheet and chart explainers generat
 
   const parsedOut = XLSX.read(await xlsxBlob.arrayBuffer(), { type: 'array' });
   assert.ok(!parsedOut.SheetNames.some((n) => /toolkit/i.test(n)), 'Excel Toolkit tab must NOT exist in exported .xlsx');
-  assert.deepEqual(parsedOut.SheetNames, [
-    'Index',
-    'README',
-    'KPI_Summary',
-    'Dashboard',
-    'Findings',
-    'Charts',
-    'Data_Dictionary',
-    'Data_Quality',
-    'Calculations',
-    'Descriptive_Stats',
-    'Distributions',
-    'Correlations',
-    'Segments',
-    'Outliers',
-    'Issues',
-    'Clean Data',
-    'Removed_Rows',
-    'Change_Log',
-    'Parameters',
-    'Glossary',
-    'Raw_Data',
-  ]);
+  assert.deepEqual(parsedOut.SheetNames, ['Dashboard', 'Clean Data']);
 
   // Verify Clean Data has records only (no TOTAL row)
   const cleanSheetRows = XLSX.utils.sheet_to_json<string[]>(parsedOut.Sheets['Clean Data'], { header: 1 });

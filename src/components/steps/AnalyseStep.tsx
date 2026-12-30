@@ -40,7 +40,6 @@ import { buildChartOption } from '../../utils/chartGenerator';
 import { formatCurrencyValue, getCountryCurrency } from '../../utils/currencies';
 import { parseNumericValue } from '../../utils/formulaSafety';
 import { EChartBox } from '../EChartBox';
-import { ToolkitSection } from '../ToolkitSection';
 
 interface AnalyseStepProps {
   fileName: string;
@@ -76,7 +75,7 @@ const TIER_OPTIONS: {
   {
     id: 'intermediate',
     label: 'Intermediate',
-    shortDesc: 'Month-by-month changes, side-by-side comparison graph & formula builder.',
+    shortDesc: 'Calculated formula columns, breakdowns & custom business metrics.',
     icon: BarChart3,
   },
   {
@@ -689,123 +688,6 @@ export function AnalyseStep({
           {/* ── INTERMEDIATE & ADVANCED SHARED CORE ──────────────────────────── */}
           {(tier === 'intermediate' || tier === 'advanced') && (
             <>
-              {/* Monthly Growth & Side-by-Side Comparison Graph */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-sm font-bold text-[var(--text)]">Month-by-month change</h2>
-                    <div className="flex flex-wrap gap-3 text-xs">
-                      <select
-                        aria-label="Date column for monthly change"
-                        value={dateCol}
-                        onChange={(e) => setDateCol(e.target.value)}
-                        className="px-2 py-1 rounded-[6px] border border-[var(--border)] bg-[var(--bg)]"
-                      >
-                        {dateCols.length === 0 ? (
-                          <option value="">No date col</option>
-                        ) : (
-                          dateCols.map((c) => <option key={c} value={c}>{c}</option>)
-                        )}
-                      </select>
-                      <select
-                        aria-label="Value column for monthly change"
-                        value={valCol}
-                        onChange={(e) => setValCol(e.target.value)}
-                        className="px-2 py-1 rounded-[6px] border border-[var(--border)] bg-[var(--bg)]"
-                      >
-                        {formulaCols.map((h) => (
-                          <option key={h} value={h}>{h}</option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-                  {growth.length === 0 ? (
-                    <p className="text-xs text-[var(--muted)]">
-                      Pick a date column and a number column above to see month-to-month changes.
-                    </p>
-                  ) : (
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left text-xs tabular-nums border-collapse">
-                        <thead className="bg-[var(--surface-subtle)] border-b border-[var(--border)] text-[var(--muted)]">
-                          <tr>
-                            <th className="py-1.5 px-2">Month</th>
-                            <th className="py-1.5 px-2 text-right">Total</th>
-                            <th className="py-1.5 px-2 text-right">Change</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-[var(--border)]/50">
-                          {growth.map((pt) => (
-                            <tr key={pt.period}>
-                              <td className="py-1.5 px-2 font-mono">{pt.period}</td>
-                              <td className="py-1.5 px-2 text-right font-mono">{fmtCol(valCol, pt.value)}</td>
-                              <td
-                                className={`py-1.5 px-2 text-right font-mono font-semibold ${
-                                  pt.growthPct === null
-                                    ? 'text-[var(--muted)]'
-                                    : pt.growthPct >= 0
-                                      ? 'text-[var(--primary)]'
-                                      : 'text-[var(--error)]'
-                                }`}
-                              >
-                                {pt.growthPct === null ? '—' : `${pt.growthPct >= 0 ? '+' : ''}${pt.growthPct.toFixed(1)}%`}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </div>
-
-                <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3 text-xs">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-sm font-bold text-[var(--text)]">How two numbers move together</h2>
-                    <div className="flex flex-wrap items-center gap-3">
-                      <select
-                        aria-label="First number column"
-                        value={corrX}
-                        onChange={(e) => setCorrX(e.target.value)}
-                        className="px-2 py-1 rounded-[6px] border border-[var(--border)] bg-[var(--bg)]"
-                      >
-                        {formulaCols.map((c) => (
-                          <option key={c} value={c}>{c}</option>
-                        ))}
-                      </select>
-                      <span className="text-[var(--muted)]">vs</span>
-                      <select
-                        aria-label="Second number column"
-                        value={corrY}
-                        onChange={(e) => setCorrY(e.target.value)}
-                        className="px-2 py-1 rounded-[6px] border border-[var(--border)] bg-[var(--bg)]"
-                      >
-                        {formulaCols.map((c) => (
-                          <option key={c} value={c}>{c}</option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-                  {correlation && (
-                    <p className="text-[var(--muted)] tabular-nums leading-relaxed">
-                      Relationship score:{' '}
-                      <strong className="text-[var(--text)] font-mono text-sm">
-                        {correlation.r === null ? '—' : correlation.r.toFixed(2)}
-                      </strong>{' '}
-                      (from -1 to +1) · {correlation.includedPairs.toLocaleString()} matching rows. Moving together does not always mean one causes the other.
-                    </p>
-                  )}
-                  {corrChartOption && correlation && correlation.includedPairs >= 2 ? (
-                    <EChartBox
-                      option={corrChartOption}
-                      title={`${corrX} vs ${corrY} comparison scatter plot`}
-                      height={260}
-                    />
-                  ) : (
-                    <p className="text-[var(--muted)] py-6 text-center rounded-[8px] border border-[var(--border)] bg-[var(--bg)]">
-                      Pick two different number columns with at least 2 rows to draw this comparison chart.
-                    </p>
-                  )}
-                </div>
-              </div>
 
               {/* Safe Formula Column Builder — Fixed to detect ALL number/unit/year columns + 21 formulas */}
               <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4 text-xs">
@@ -1151,7 +1033,7 @@ export function AnalyseStep({
                         </div>
                       </div>
                       <p className="text-[var(--muted)]">
-                        Switch the two columns above under &ldquo;How two numbers move together&rdquo; to update this line.
+                        Computed linear trend prediction across available observations.
                       </p>
                     </div>
                   ) : (
@@ -1198,13 +1080,6 @@ export function AnalyseStep({
             </div>
           )}
 
-
-          {/* Quality Checklist & In-App Excel Learning Guide */}
-          <ToolkitSection
-            checklistStatus={executiveAdvice?.checklistStatus ?? []}
-            selectedModuleIds={selectedToolkitModuleIds}
-            onChangeSelectedModuleIds={onChangeSelectedToolkitModuleIds}
-          />
         </div>
       )}
     </div>

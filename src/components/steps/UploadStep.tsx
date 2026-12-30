@@ -215,42 +215,6 @@ export function UploadStep({
         </div>
       </div>
 
-      {/* Per-file Country & Currency Selector */}
-      <section
-        aria-label="Country and automatic currency setting"
-        className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-      >
-        <div className="flex items-start gap-2.5 text-xs">
-          <Globe2 className="w-4 h-4 text-[var(--accent-blue)] shrink-0 mt-0.5" aria-hidden="true" />
-          <div>
-            <div className="font-bold text-[var(--text)]">Country &amp; currency for this file</div>
-            <p className="text-[var(--muted)]">
-              Automatically formats monetary values in analysis, dashboard charts, Excel cells, and PDF reports.
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <select
-            aria-label="Select country for automatic currency"
-            value={countryCode}
-            onChange={(e) => onChangeCountryCode(e.target.value)}
-            className="px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] text-xs font-medium min-w-[230px]"
-          >
-            {COUNTRY_CURRENCY_OPTIONS.map((opt) => (
-              <option key={opt.countryCode} value={opt.countryCode}>
-                {opt.countryName}
-                {opt.currencyCode ? ` — ${opt.currencyCode} (${opt.symbol})` : ''}
-              </option>
-            ))}
-          </select>
-          {activeCurrency.currencyCode && (
-            <span className="px-2.5 py-1.5 rounded-[6px] border border-[var(--primary)]/40 bg-[var(--primary)]/10 text-[var(--primary)] text-xs font-mono font-bold whitespace-nowrap">
-              {activeCurrency.currencyCode}
-            </span>
-          )}
-        </div>
-      </section>
-
       {/* Post-upload Goal & Desired Graphs Prompt (replaces manual deep-reasoning box) */}
       {workbook && (
         <section

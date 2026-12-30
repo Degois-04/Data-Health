@@ -642,6 +642,7 @@ export interface CustomGraphProposal {
   title: string;
   rationale: string;
   alternatives: DashboardChartConfig['type'][];
+  metric?: 'sum' | 'avg' | 'count';
 }
 
 export function proposeChartForColumns(
@@ -674,6 +675,21 @@ export function proposeChartForColumns(
   }
 
   if (xProf.type === 'number' || xProf.type === 'currency') {
+    const isDiscreteQtyVsPrice =
+      /^(quantity|qty|units|order.?qty|items?)$/i.test(xCol.trim()) &&
+      /(unit.?price|price|rate|unit.?cost|cost)/i.test(yCol.trim());
+
+    if (isDiscreteQtyVsPrice) {
+      return {
+        proposedType: 'bar',
+        proposedSeries: getEChartsSeriesDisplay('bar'),
+        title: `Average ${yCol} by ${xCol} Tier`,
+        rationale: `"${xCol}" represents discrete order sizes while "${yCol}" reflects item pricing, so grouping average ${yCol} by ${xCol} in a bar chart avoids overlapping horizontal dots and highlights bulk vs premium pricing clearly.`,
+        alternatives: ['horizontal_bar', 'scatter', 'histogram'],
+        metric: 'avg',
+      };
+    }
+
     return {
       proposedType: 'scatter',
       proposedSeries: getEChartsSeriesDisplay('scatter'),

@@ -117,38 +117,121 @@ test('buildAnalysisReportArtifact computes 5 sub-scores, >20% unreliable flag, m
   assert.equal(artifact.rawSampleRows.length, 6);
 });
 
-test('generateExcelBlob produces valid 21-sheet pack with live formulas and preserved Removed_Rows / Raw_Data', async () => {
-  const XLSX = await import('xlsx');
-  const fixture = makeFixture();
-  const blob = await generateExcelBlob(fixture);
-  const parsed = XLSX.read(await blob.arrayBuffer(), { type: 'array' });
+test('generateExcelBlob produces 2-sheet pack (Dashboard & Clean Data), strips tracking cols, keeps negatives & profit/loss colors', async () => {
+  const ExcelJSMod = await import('exceljs');
+  const ExcelJS = (ExcelJSMod as unknown as { default?: typeof ExcelJSMod }).default ?? ExcelJSMod;
+  const { generateFullExcelBlob } = await import('./excelExporter');
 
-  assert.equal(parsed.SheetNames.length, 21);
-  assert.equal(parsed.SheetNames[0], 'Index');
-  assert.equal(parsed.SheetNames[parsed.SheetNames.length - 1], 'Raw_Data');
+  const headers = ['Original Row #', '_row_id', '_flags', 'Order_ID', 'Category', 'Profit', 'Cost'];
+  const rows: DataRowRecord[] = [
+    { rowId: 'r2', originalRowNumber: 2, values: { 'Original Row #': '2', _row_id: 'r2', _flags: 'ok', Order_ID: '001', Category: 'Cloud', Profit: '1000', Cost: '400' }, filledCells: {} },
+    { rowId: 'r3', originalRowNumber: 3, values: { 'Original Row #': '3', _row_id: 'r3', _flags: 'loss', Order_ID: '002', Category: 'Hardware', Profit: '-$250', Cost: '900' }, filledCells: {} },
+  ];
+  const profiles = profileColumns(headers, rows);
+  const fixture = {
+    ...makeFixture(),
+    headers,
+    originalRows: rows,
+    cleanRows: rows,
+    excludedRows: [],
+    profiles,
+  };
 
-  // Calculations sheet contains live SUM formula for additive Revenue
-  const calcSheet = parsed.Sheets['Calculations'];
-  const formulas = Object.values(calcSheet)
-    .filter((c): c is { f?: string } => Boolean(c && typeof c === 'object' && 'f' in c))
-    .map((c) => String(c.f ?? ''));
-  assert.ok(formulas.some((f) => f.startsWith('SUM(')), 'Expected live SUM formula on Calculations sheet');
-  assert.ok(formulas.some((f) => f.startsWith('AVERAGE(')), 'Expected live AVERAGE formula on Calculations sheet');
+  const blob = await generateFullExcelBlob(fixture, []);
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(await blob.arrayBuffer());
 
-  // Removed_Rows preserves excluded row
-  const remRows = XLSX.utils.sheet_to_json<string[]>(parsed.Sheets['Removed_Rows'], { header: 1 });
-  assert.equal(remRows.length, 2, 'Removed_Rows must contain header + 1 excluded row');
+  const sheetNames = wb.worksheets.map((w) => w.name);
+  assert.deepEqual(sheetNames, ['Dashboard', 'Clean Data']);
 
-  // Raw_Data preserves all 6 original rows
-  const rawRows = XLSX.utils.sheet_to_json<string[]>(parsed.Sheets['Raw_Data'], { header: 1 });
-  assert.equal(rawRows.length, 7, 'Raw_Data must contain header + 6 original rows');
+  const cleanSheet = wb.getWorksheet('Clean Data')!;
+  const headerRowVals = (cleanSheet.getRow(1).values as unknown[]).slice(1).map(String);
+  assert.deepEqual(headerRowVals, ['Order_ID', 'Category', 'Profit', 'Cost']);
+  assert.ok(!headerRowVals.some((h) => /original row|_row_id|_flags/i.test(h)));
+
+  // Profit positive row 2 -> green fill (FFDCFCE7)
+  const profitPosCell = cleanSheet.getRow(2).getCell(3);
+  assert.equal(profitPosCell.value, 1000);
+  assert.equal((profitPosCell.fill as { fgColor?: { argb?: string } })?.fgColor?.argb, 'FFDCFCE7');
+
+  // Profit negative row 3 -> native -250 & red fill (FFFEE2E2) & minus format
+  const profitNegCell = cleanSheet.getRow(3).getCell(3);
+  assert.equal(profitNegCell.value, -250);
+  assert.equal((profitNegCell.fill as { fgColor?: { argb?: string } })?.fgColor?.argb, 'FFFEE2E2');
+  assert.ok(String(profitNegCell.numFmt).includes('-'));
 });
 
-test('generatePdfBlob produces a valid multi-section A4 PDF binary', async () => {
-  const fixture = makeFixture();
-  const pdfBlob = await generatePdfBlob(fixture);
+test('Sales 2025 Excel Dashboard uses Summary of Sales Dashboard 2025 and omits Q1-Q6 questions answered', async () => {
+  const ExcelJSMod = await import('exceljs');
+  const ExcelJS = (ExcelJSMod as unknown as { default?: typeof ExcelJSMod }).default ?? ExcelJSMod;
+  const { generateFullExcelBlob } = await import('./excelExporter');
+
+  const base = makeFixture();
+  const salesFixture = {
+    ...base,
+    workbook: { ...base.workbook, fileName: 'Sales_Data_2025.xlsx' },
+  };
+  const blob = await generateFullExcelBlob(salesFixture, []);
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(await blob.arrayBuffer());
+
+  const dash = wb.getWorksheet('Dashboard')!;
+  const allDashTexts: string[] = [];
+  dash.eachRow((row) => {
+    row.eachCell((cell) => {
+      if (cell.value !== null && cell.value !== undefined) allDashTexts.push(String(cell.value));
+    });
+  });
+  const joined = allDashTexts.join('\n');
+  assert.ok(joined.includes('Summary of Sales Dashboard 2025'));
+  assert.ok(!joined.includes('Summary of Answers'));
+  assert.ok(!/\bQ[1-6]\./.test(joined), 'Excel Dashboard must not include Q1.-Q6. questions answered');
+  assert.ok(!joined.includes('(Q1–Q6)'));
+});
+
+test('generatePdfBlob omits Data Quality Report, Cleaning Actions Taken, and (Q1-Q6) and updates Sales 2025 title with larger fonts', async () => {
+  const { inflateSync } = await import('node:zlib');
+  const { generateFullPdfBlob } = await import('./pdfExporter');
+  const base = makeFixture();
+  const salesFixture = {
+    ...base,
+    workbook: { ...base.workbook, fileName: 'Sales_Data_2025.xlsx' },
+  };
+  const samplePng =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  const pdfBlob = await generateFullPdfBlob(salesFixture, [
+    {
+      title: 'Revenue by Category',
+      dataUrl: samplePng,
+      explanation: 'Laptops lead revenue across cleaned categories.',
+    },
+  ]);
   assert.ok(pdfBlob.size > 5000, 'Expected substantial PDF report blob');
-  const headerBytes = new Uint8Array(await pdfBlob.slice(0, 5).arrayBuffer());
-  const magic = String.fromCharCode(...headerBytes);
-  assert.equal(magic, '%PDF-', 'Generated PDF must start with %PDF- magic header');
+  const rawBuf = Buffer.from(await pdfBlob.arrayBuffer());
+  const rawLatin1 = rawBuf.toString('latin1');
+  assert.ok(rawLatin1.startsWith('%PDF-'), 'Generated PDF must start with %PDF- magic header');
+
+  // Extract & inflate compressed PDF content streams so we can inspect rendered headings & font sizes
+  const streamTexts: string[] = [rawLatin1];
+  const streamRegex = /stream\r?\n([\s\S]*?)\r?\nendstream/g;
+  let match: RegExpExecArray | null;
+  while ((match = streamRegex.exec(rawLatin1)) !== null) {
+    try {
+      const startIdx = match.index + match[0].indexOf(match[1]);
+      const slice = rawBuf.subarray(startIdx, startIdx + match[1].length);
+      streamTexts.push(inflateSync(slice).toString('latin1'));
+    } catch {
+      // Non-deflate streams (e.g., images) ignored
+    }
+  }
+  const decodedPdf = streamTexts.join('\n');
+  assert.ok(decodedPdf.includes('Summary of Sales Dashboard 2025'));
+  assert.ok(!decodedPdf.includes('Sales Dashboard 2025 - Summary of Answers'));
+  assert.ok(!decodedPdf.includes('Data Quality Report'));
+  assert.ok(!decodedPdf.includes('Cleaning Actions Taken'));
+  assert.ok(decodedPdf.includes('3. Dashboard Interpretation'));
+  assert.ok(!decodedPdf.includes('(Q1-Q6)'));
+  assert.ok(decodedPdf.includes('/F2 18 Tf') || decodedPdf.includes('18 Tf'), 'Expected 18pt main title font');
+  assert.ok(decodedPdf.includes('11 Tf'), 'Expected 11pt readable body prose font');
 });
+

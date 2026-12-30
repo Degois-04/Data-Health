@@ -2,6 +2,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'rea
 import {
   ArrowRight,
   BookmarkCheck,
+  Check,
   ChevronDown,
   ChevronUp,
   ExternalLink,
@@ -357,7 +358,16 @@ export function DashboardStep({
       }
     }
     if (numCols.length >= 2) {
-      pairs.push({ x: numCols[0], y: numCols[1], label: `${numCols[0]} vs ${numCols[1]} (Correlation)` });
+      const isQtyPrice =
+        /^(quantity|qty|units|order.?qty|items?)$/i.test(numCols[0].trim()) &&
+        /(unit.?price|price|rate|unit.?cost|cost)/i.test(numCols[1].trim());
+      pairs.push({
+        x: numCols[0],
+        y: numCols[1],
+        label: isQtyPrice
+          ? `${numCols[0]} vs ${numCols[1]} (Avg Comparison)`
+          : `${numCols[0]} vs ${numCols[1]} (Correlation)`,
+      });
     }
     return pairs;
   }, [profiles, numericColumns]);
@@ -478,6 +488,7 @@ export function DashboardStep({
       categoryColumn,
       secondaryColumn: type === 'scatter' ? categoryColumn : undefined,
       valueColumn: customY,
+      metric: customProposal.metric,
       visible: true,
     };
   }, [customX, customY, customProposal, customTypeOverride, bestTypeOptions]);
@@ -958,21 +969,30 @@ export function DashboardStep({
               <div className="space-y-1.5 pt-1">
                 <span className="text-[11px] font-bold text-[var(--text)]">Logical pairings suggested by AI crawler:</span>
                 <div className="flex flex-wrap gap-1.5">
-                  {logicalPairings.map((p) => (
-                    <button
-                      key={`${p.x}:${p.y}`}
-                      type="button"
-                      onClick={() => {
-                        setCustomX(p.x);
-                        setCustomY(p.y);
-                        setCustomTypeOverride('auto');
-                        setMode('custom');
-                      }}
-                      className="px-2.5 py-1 rounded-[6px] border border-[var(--accent-blue)]/40 bg-[var(--accent-blue)]/10 text-[var(--accent-blue)] hover:bg-[var(--accent-blue)]/20 text-[11px] font-semibold transition-colors"
-                    >
-                      {p.label}
-                    </button>
-                  ))}
+                  {logicalPairings.map((p) => {
+                    const isSelected = mode === 'custom' && customX === p.x && customY === p.y;
+                    return (
+                      <button
+                        key={`${p.x}:${p.y}`}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => {
+                          setCustomX(p.x);
+                          setCustomY(p.y);
+                          setCustomTypeOverride('auto');
+                          setMode('custom');
+                        }}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] border text-[11px] font-semibold transition-colors ${
+                          isSelected
+                            ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--on-primary)] shadow-sm'
+                            : 'border-[var(--accent-blue)]/40 bg-[var(--accent-blue)]/10 text-[var(--accent-blue)] hover:bg-[var(--accent-blue)]/20'
+                        }`}
+                      >
+                        {isSelected && <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
+                        <span>{p.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
