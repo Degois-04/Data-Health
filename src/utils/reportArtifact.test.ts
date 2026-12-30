@@ -161,7 +161,7 @@ test('generateExcelBlob produces 2-sheet pack (Dashboard & Clean Data), strips t
   assert.ok(String(profitNegCell.numFmt).includes('-'));
 });
 
-test('Sales 2025 Excel Dashboard uses Summary of Sales Dashboard 2025 and omits Q1-Q6 questions answered', async () => {
+test('Sales 2025 Excel Dashboard uses Summary of Sales Dashboard 2025, removes Key Figures Explained, and increases font sizes', async () => {
   const ExcelJSMod = await import('exceljs');
   const ExcelJS = (ExcelJSMod as unknown as { default?: typeof ExcelJSMod }).default ?? ExcelJSMod;
   const { generateFullExcelBlob } = await import('./excelExporter');
@@ -176,6 +176,9 @@ test('Sales 2025 Excel Dashboard uses Summary of Sales Dashboard 2025 and omits 
   await wb.xlsx.load(await blob.arrayBuffer());
 
   const dash = wb.getWorksheet('Dashboard')!;
+  assert.ok((dash.getCell('B2').font?.size ?? 0) >= 20, 'Expected larger Dashboard title font size');
+  assert.ok((dash.getCell('B7').font?.size ?? 0) >= 18, 'Expected larger Dashboard KPI font size');
+
   const allDashTexts: string[] = [];
   dash.eachRow((row) => {
     row.eachCell((cell) => {
@@ -185,11 +188,12 @@ test('Sales 2025 Excel Dashboard uses Summary of Sales Dashboard 2025 and omits 
   const joined = allDashTexts.join('\n');
   assert.ok(joined.includes('Summary of Sales Dashboard 2025'));
   assert.ok(!joined.includes('Summary of Answers'));
+  assert.ok(!joined.includes('Key Figures Explained'), 'Excel Dashboard must remove Key Figures Explained');
   assert.ok(!/\bQ[1-6]\./.test(joined), 'Excel Dashboard must not include Q1.-Q6. questions answered');
   assert.ok(!joined.includes('(Q1–Q6)'));
 });
 
-test('generatePdfBlob omits Data Quality Report, Cleaning Actions Taken, and (Q1-Q6) and updates Sales 2025 title with larger fonts', async () => {
+test('generatePdfBlob omits Verification Status, includes Main Dashboard Values, removes Data Quality & Cleaning Actions, and uses larger fonts', async () => {
   const { inflateSync } = await import('node:zlib');
   const { generateFullPdfBlob } = await import('./pdfExporter');
   const base = makeFixture();
@@ -229,6 +233,9 @@ test('generatePdfBlob omits Data Quality Report, Cleaning Actions Taken, and (Q1
   assert.ok(!decodedPdf.includes('Sales Dashboard 2025 - Summary of Answers'));
   assert.ok(!decodedPdf.includes('Data Quality Report'));
   assert.ok(!decodedPdf.includes('Cleaning Actions Taken'));
+  assert.ok(!decodedPdf.includes('Verification Status'), 'PDF must omit Verification Status column');
+  assert.ok(decodedPdf.includes('TOTAL REVENUE') && decodedPdf.includes('363,510,200 FCFA'));
+  assert.ok(decodedPdf.includes('GROSS PROFIT') && decodedPdf.includes('72,838,000 FCFA'));
   assert.ok(decodedPdf.includes('3. Dashboard Interpretation'));
   assert.ok(!decodedPdf.includes('(Q1-Q6)'));
   assert.ok(decodedPdf.includes('/F2 18 Tf') || decodedPdf.includes('18 Tf'), 'Expected 18pt main title font');

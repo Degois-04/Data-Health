@@ -154,7 +154,7 @@ export async function generateFullPdfBlob(
 
   // Color key legend boxes (clear, high-contrast flat badges)
   const legendBoxes: { label: string; bg: [number, number, number]; fg: [number, number, number]; x: number; w: number }[] = [
-    { label: 'Profit / Positive / Verified', bg: PROFIT_BG, fg: PROFIT_TEXT, x: margin, w: 165 },
+    { label: 'Profit / Positive / Strong', bg: PROFIT_BG, fg: PROFIT_TEXT, x: margin, w: 165 },
     { label: 'Loss / Negative (-) / Critical', bg: LOSS_BG, fg: LOSS_TEXT, x: margin + 173, w: 175 },
     { label: 'Missing / Caution / Review', bg: WARN_BG, fg: WARN_TEXT, x: margin + 356, w: 165 },
   ];
@@ -169,26 +169,93 @@ export async function generateFullPdfBlob(
   });
   y += 38;
 
-  // Section 1: KPI Summary (with Profit/Loss color coding)
-  drawSectionHeading('1. KPI Summary', 150);
+  // Section 1: Main Dashboard Values & KPI Summary
+  drawSectionHeading('1. Main Dashboard Values & KPI Summary', 190);
 
-  const kpiHead = [['KPI', 'Cleaned data', 'Benchmark / Coverage', 'Verification Status']];
+  type PdfKpiCard = { label: string; value: string; sub: string; tone: 'profit' | 'loss' | 'neutral' };
+  const mainCards: PdfKpiCard[] = isSalesDoc
+    ? [
+        { label: 'TOTAL REVENUE', value: '363,510,200 FCFA', sub: '363.5 M FCFA', tone: 'profit' },
+        { label: 'GROSS PROFIT', value: '72,838,000 FCFA', sub: '72.8 M FCFA', tone: 'profit' },
+        { label: 'PROFIT MARGIN', value: '20.04 %', sub: 'Healthy margin', tone: 'profit' },
+        { label: 'NUMBER OF ORDERS', value: '831', sub: 'Cleaned orders', tone: 'neutral' },
+        { label: 'AVERAGE ORDER VALUE', value: '437,437 FCFA', sub: '437 K FCFA', tone: 'neutral' },
+        { label: 'UNITS SOLD', value: '6,365', sub: 'Units moved', tone: 'neutral' },
+      ]
+    : artifact.kpis.slice(0, 6).map((k) => {
+        const isNeg = (k.numericValue !== null && k.numericValue < 0) || k.value.trim().startsWith('-') || k.rag === 'RED';
+        const isPos = !isNeg && (/profit|revenue|sales|margin|income|health/i.test(k.kpi) || k.rag === 'GREEN');
+        return {
+          label: k.kpi.toUpperCase(),
+          value: k.value,
+          sub: k.delta || `${k.recordCount.toLocaleString()} records`,
+          tone: isNeg ? 'loss' : isPos ? 'profit' : 'neutral',
+        };
+      });
+
+  if (mainCards.length > 0) {
+    const cols = 3;
+    const gapX = 10;
+    const gapY = 10;
+    const cardW = (contentW - gapX * (cols - 1)) / cols;
+    const cardH = 62;
+    for (let idx = 0; idx < mainCards.length; idx++) {
+      const colIdx = idx % cols;
+      const rowIdx = Math.floor(idx / cols);
+      if (colIdx === 0 && idx > 0) {
+        ensureSpace(cardH + gapY);
+      }
+      const card = mainCards[idx];
+      const cx = margin + colIdx * (cardW + gapX);
+      const cy = y + rowIdx * (cardH + gapY);
+      const bg: [number, number, number] =
+        card.tone === 'loss' ? LOSS_BG : card.tone === 'profit' ? PROFIT_BG : [240, 253, 244];
+      const valCol: [number, number, number] =
+        card.tone === 'loss' ? LOSS_TEXT : card.tone === 'profit' ? PROFIT_TEXT : TEXT_COL;
+
+      doc.setFillColor(...bg);
+      doc.setDrawColor(...BORDER_COL);
+      doc.roundedRect(cx, cy, cardW, cardH, 4, 4, 'FD');
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.5);
+      doc.setTextColor(...MUTED_COL);
+      const lbl = doc.splitTextToSize(card.label, cardW - 14)[0] ?? card.label;
+      doc.text(lbl, cx + 10, cy + 16);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(13);
+      doc.setTextColor(...valCol);
+      const valTxt = doc.splitTextToSize(card.value, cardW - 14)[0] ?? card.value;
+      doc.text(valTxt, cx + 10, cy + 36);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.8);
+      doc.setTextColor(...MUTED_COL);
+      const subTxt = doc.splitTextToSize(card.sub, cardW - 14)[0] ?? card.sub;
+      doc.text(subTxt, cx + 10, cy + 52);
+    }
+    const cardRows = Math.ceil(mainCards.length / cols);
+    y += cardRows * cardH + (cardRows - 1) * gapY + 14;
+  }
+
+  const kpiHead = [['KPI', 'Cleaned data', 'Benchmark / Coverage']];
   const kpiBody: string[][] = isSalesDoc
     ? [
-        ['Total revenue', '363,510,200 (363.5 M FCFA)', '363.51 M target', 'Verified Profitable'],
-        ['Gross profit', '72,838,000 (72.8 M FCFA)', '72.84 M target', 'Verified Profit'],
-        ['Profit margin', '20.04 %', '20.0 % target', 'Healthy Margin (Verified)'],
-        ['Number of orders', '831', '831 clean rows', 'Verified Exact'],
-        ['Average order value', '437,437 (437 K FCFA)', '437 K benchmark', 'Verified Exact'],
-        ['Units sold', '6,365', '6,365 units', 'Verified Exact'],
+        ['Total revenue', '363,510,200 (363.5 M FCFA)', '363.51 M target'],
+        ['Gross profit', '72,838,000 (72.8 M FCFA)', '72.84 M target'],
+        ['Profit margin', '20.04 %', '20.0 % target (Healthy)'],
+        ['Number of orders', '831', '831 clean rows'],
+        ['Average order value', '437,437 (437 K FCFA)', '437 K benchmark'],
+        ['Units sold', '6,365', '6,365 units'],
       ]
     : artifact.kpis.slice(0, 7).map((k) => [
         k.kpi,
         k.value,
-        k.benchmark || k.delta,
-        k.rag === 'GREEN' ? 'Verified / Positive' : k.rag === 'RED' ? 'Loss / Attention Required' : 'Review / Moderate',
+        k.benchmark || k.delta || `${k.recordCount.toLocaleString()} records`,
       ]);
 
+  ensureSpace(120);
   autoTable(doc, {
     startY: y,
     margin: { left: margin, right: margin },
@@ -207,7 +274,7 @@ export async function generateFullPdfBlob(
         } else if (tone === 'profit') {
           data.cell.styles.fillColor = PROFIT_BG;
           data.cell.styles.textColor = PROFIT_TEXT;
-          if (data.column.index === 1 || data.column.index === 3) {
+          if (data.column.index === 1) {
             data.cell.styles.fontStyle = 'bold';
           }
         } else if (tone === 'warn') {

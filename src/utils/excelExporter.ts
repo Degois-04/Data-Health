@@ -82,19 +82,21 @@ const THIN_BORDER = {
 };
 
 const FONT_NAME = 'Calibri';
-const HEADER_FONT = { bold: true, color: { argb: 'FFFFFFFF' }, name: FONT_NAME, size: 10 };
-const TITLE_FONT = { bold: true, color: { argb: 'FF065F46' }, name: FONT_NAME, size: 16 };
-const SECTION_FONT = { bold: true, color: { argb: 'FF065F46' }, name: FONT_NAME, size: 12 };
-const KPI_NUM_GREEN_FONT = { bold: true, color: { argb: 'FF065F46' }, name: FONT_NAME, size: 15 };
-const KPI_NUM_RED_FONT = { bold: true, color: { argb: 'FF991B1B' }, name: FONT_NAME, size: 15 };
-const KPI_NUM_NEUTRAL_FONT = { bold: true, color: { argb: 'FF0F1F21' }, name: FONT_NAME, size: 15 };
-const KPI_LABEL_FONT = { bold: true, color: { argb: 'FF475569' }, name: FONT_NAME, size: 9 };
+const HEADER_FONT = { bold: true, color: { argb: 'FFFFFFFF' }, name: FONT_NAME, size: 11 };
+const TITLE_FONT = { bold: true, color: { argb: 'FF065F46' }, name: FONT_NAME, size: 20 };
+const SECTION_FONT = { bold: true, color: { argb: 'FF065F46' }, name: FONT_NAME, size: 15 };
+const KPI_NUM_GREEN_FONT = { bold: true, color: { argb: 'FF065F46' }, name: FONT_NAME, size: 18 };
+const KPI_NUM_RED_FONT = { bold: true, color: { argb: 'FF991B1B' }, name: FONT_NAME, size: 18 };
+const KPI_NUM_NEUTRAL_FONT = { bold: true, color: { argb: 'FF0F1F21' }, name: FONT_NAME, size: 18 };
+const KPI_LABEL_FONT = { bold: true, color: { argb: 'FF475569' }, name: FONT_NAME, size: 11 };
+const DASH_SUB_FONT = { name: FONT_NAME, size: 11, color: { argb: 'FF475569' } };
+const DASH_FIG_TITLE_FONT = { name: FONT_NAME, size: 13, bold: true, color: { argb: 'FF065F46' } };
+const DASH_FIG_BODY_FONT = { name: FONT_NAME, size: 12, color: { argb: 'FF0F1F21' } };
 const BODY_FONT = { name: FONT_NAME, size: 10, color: { argb: 'FF0F1F21' } };
 const PROFIT_FONT = { name: FONT_NAME, size: 10, bold: true, color: { argb: 'FF065F46' } };
 const LOSS_FONT = { name: FONT_NAME, size: 10, bold: true, color: { argb: 'FF991B1B' } };
 const COST_FONT = { name: FONT_NAME, size: 10, color: { argb: 'FF9A3412' } };
 const WARNING_FONT = { name: FONT_NAME, size: 10, italic: true, color: { argb: 'FF92400E' } };
-const BOLD_FONT = { name: FONT_NAME, size: 10, bold: true, color: { argb: 'FF0F1F21' } };
 const MUTED_FONT = { name: FONT_NAME, size: 9, color: { argb: 'FF475569' } };
 
 type SemanticColumnKind = 'profit' | 'revenue' | 'cost' | 'neutral_num' | 'other';
@@ -141,64 +143,6 @@ function applyPrintSetup(ws: Worksheet, title: string) {
     oddHeader: `&L${sanitizeTextCellForExport(title)}&RData Health Analytics Pack`,
     oddFooter: '&LCONFIDENTIAL — Internal Analytics Use&RPage &P of &N',
   };
-}
-
-function buildDynamicExplanations(artifact: AnalysisReportArtifact): { q: string; ans: string; tone?: 'profit' | 'loss' | 'neutral' }[] {
-  const items: { q: string; ans: string; tone?: 'profit' | 'loss' | 'neutral' }[] = [];
-
-  if (artifact.kpis.length > 0) {
-    const kpiSummary = artifact.kpis
-      .slice(0, 6)
-      .map((k) => `${k.kpi}: ${k.value}`)
-      .join(' | ');
-    const hasNeg = artifact.kpis.some((k) => (k.numericValue !== null && k.numericValue < 0) || k.rag === 'RED');
-    items.push({
-      q: 'Headline KPI Figures Explained',
-      ans: `Across ${artifact.rowCountClean.toLocaleString()} verified clean rows (${artifact.periodCovered}), the primary figures are: ${kpiSummary}.`,
-      tone: hasNeg ? 'loss' : 'profit',
-    });
-  }
-
-  if (artifact.growthSeries.length >= 2) {
-    const peak = artifact.growthSeries.reduce((a, b) => (b.value > a.value ? b : a), artifact.growthSeries[0]);
-    const low = artifact.growthSeries.reduce((a, b) => (b.value < a.value ? b : a), artifact.growthSeries[0]);
-    items.push({
-      q: 'Period & Seasonality Figure Summary',
-      ans: `Performance peaks in ${peak.period} (${peak.value.toLocaleString()}) and reaches its lowest point in ${low.period} (${low.value.toLocaleString()}) across ${artifact.growthSeries.length} observed time periods.`,
-      tone: low.value < 0 ? 'loss' : 'neutral',
-    });
-  }
-
-  if (artifact.segments.length > 0) {
-    const byDim = new Map<string, typeof artifact.segments>();
-    for (const s of artifact.segments) {
-      const arr = byDim.get(s.dimension) ?? [];
-      arr.push(s);
-      byDim.set(s.dimension, arr);
-    }
-    for (const [dim, rows] of Array.from(byDim.entries()).slice(0, 2)) {
-      const top = rows[0];
-      const bottom = rows[rows.length - 1];
-      items.push({
-        q: `${dim} Segment Breakdown`,
-        ans: `"${top.segment}" leads ${dim} with ${top.count.toLocaleString()} records (${top.pctOfTotal}% share${top.sum !== null ? `, total ${top.sum.toLocaleString()}` : ''})${bottom && bottom.segment !== top.segment ? `, while "${bottom.segment}" has the smallest contribution (${bottom.pctOfTotal}%${bottom.sum !== null ? `, ${bottom.sum.toLocaleString()}` : ''})` : ''}.`,
-        tone: (bottom?.sum ?? 0) < 0 ? 'loss' : 'profit',
-      });
-    }
-  }
-
-  if (artifact.recommendations.length > 0) {
-    items.push({
-      q: 'Strategic Recommendations',
-      ans: artifact.recommendations
-        .slice(0, 4)
-        .map((r, i) => `${i + 1}) ${r.action} — ${r.rationale}`)
-        .join(' '),
-      tone: 'profit',
-    });
-  }
-
-  return items;
 }
 
 export async function generateFullExcelBlob(
@@ -261,12 +205,12 @@ export async function generateFullExcelBlob(
   applyPrintSetup(dashWs, `${artifact.workbookFileName} — Dashboard`);
 
   dashWs.getColumn(1).width = 3;
-  dashWs.getColumn(2).width = 24;
-  dashWs.getColumn(3).width = 24;
-  dashWs.getColumn(4).width = 24;
-  dashWs.getColumn(5).width = 24;
-  dashWs.getColumn(6).width = 24;
-  dashWs.getColumn(7).width = 24;
+  dashWs.getColumn(2).width = 28;
+  dashWs.getColumn(3).width = 28;
+  dashWs.getColumn(4).width = 28;
+  dashWs.getColumn(5).width = 28;
+  dashWs.getColumn(6).width = 28;
+  dashWs.getColumn(7).width = 28;
 
   // Title & Subtitle
   const cleanTitle = isSalesDoc
@@ -274,19 +218,21 @@ export async function generateFullExcelBlob(
     : `${artifact.workbookFileName.replace(/\.[^.]+$/, '')} — Executive Dashboard`;
   dashWs.getCell('B2').value = cleanTitle;
   dashWs.getCell('B2').font = TITLE_FONT;
+  dashWs.getRow(2).height = 30;
 
   const subtitle = isSalesDoc
     ? 'Mboa Tech Distributors Ltd | 1 Jan - 31 Dec 2025 | Amounts in FCFA | Cleaned data: 831 orders'
     : `Period: ${artifact.periodCovered} · Currency: ${currency.countryName}${currency.currencyCode ? ` (${currency.currencyCode})` : ''} · Cleaned data: ${artifact.rowCountClean.toLocaleString()} rows`;
   dashWs.getCell('B3').value = subtitle;
-  dashWs.getCell('B3').font = MUTED_FONT;
+  dashWs.getCell('B3').font = DASH_SUB_FONT;
+  dashWs.getRow(3).height = 20;
 
   // Compact Color Coding Key Row (Row 4)
   const legendItems = [
-    { col: 2, text: 'Green = Profit / Positive', fill: FILLS.profit, font: { name: FONT_NAME, size: 9, bold: true, color: { argb: 'FF065F46' } } },
-    { col: 3, text: 'Red = Loss / Negative (-)', fill: FILLS.loss, font: { name: FONT_NAME, size: 9, bold: true, color: { argb: 'FF991B1B' } } },
-    { col: 4, text: 'Orange = Cost / Outflow', fill: FILLS.cost, font: { name: FONT_NAME, size: 9, bold: true, color: { argb: 'FF9A3412' } } },
-    { col: 5, text: 'Amber = Missing / Caution', fill: FILLS.warning, font: { name: FONT_NAME, size: 9, bold: true, color: { argb: 'FF92400E' } } },
+    { col: 2, text: 'Green = Profit / Positive', fill: FILLS.profit, font: { name: FONT_NAME, size: 11, bold: true, color: { argb: 'FF065F46' } } },
+    { col: 3, text: 'Red = Loss / Negative (-)', fill: FILLS.loss, font: { name: FONT_NAME, size: 11, bold: true, color: { argb: 'FF991B1B' } } },
+    { col: 4, text: 'Orange = Cost / Outflow', fill: FILLS.cost, font: { name: FONT_NAME, size: 11, bold: true, color: { argb: 'FF9A3412' } } },
+    { col: 5, text: 'Amber = Missing / Caution', fill: FILLS.warning, font: { name: FONT_NAME, size: 11, bold: true, color: { argb: 'FF92400E' } } },
   ];
   legendItems.forEach((leg) => {
     const c = dashWs.getCell(4, leg.col);
@@ -296,9 +242,9 @@ export async function generateFullExcelBlob(
     c.border = THIN_BORDER;
     c.alignment = { horizontal: 'center', vertical: 'middle' };
   });
-  dashWs.getRow(4).height = 18;
+  dashWs.getRow(4).height = 24;
 
-  // KPI Figures Cards (Rows 6 - 8)
+  // Main KPI Summary Cards (Rows 6 - 8)
   type KpiCardItem = { label: string; value: string; sub: string; sentiment: 'profit' | 'loss' | 'neutral' };
   const kpiData: KpiCardItem[] = isSalesDoc
     ? [
@@ -343,92 +289,41 @@ export async function generateFullExcelBlob(
 
     const subCell = dashWs.getCell(8, colNum);
     subCell.value = kpi.sub;
-    subCell.font = MUTED_FONT;
+    subCell.font = DASH_SUB_FONT;
     subCell.fill = cardFill;
     subCell.border = THIN_BORDER;
     subCell.alignment = { horizontal: 'center', vertical: 'middle' };
   });
-  dashWs.getRow(6).height = 20;
-  dashWs.getRow(7).height = 26;
-  dashWs.getRow(8).height = 18;
+  dashWs.getRow(6).height = 24;
+  dashWs.getRow(7).height = 34;
+  dashWs.getRow(8).height = 22;
 
-  // Explanations Section (Row 10+)
+  // Embed Visual Graphs & Explanations directly below KPI Summary
   let rowCursor = 10;
-  dashWs.getCell(rowCursor, 2).value = 'Key Figures Explained';
-  dashWs.getCell(rowCursor, 2).font = SECTION_FONT;
-  rowCursor += 2;
-
-  const explanations: { q: string; ans: string; tone?: 'profit' | 'loss' | 'neutral' }[] = isSalesDoc
-    ? [
-        {
-          q: 'Total Revenue & Gross Profit Figures',
-          ans: 'Total sales reached 363,510,200 FCFA (363.5 M) generating 72,838,000 FCFA (72.8 M) in gross profit, representing a healthy 20.04% overall profit margin across 831 cleaned orders.',
-          tone: 'profit',
-        },
-        {
-          q: 'Order Volume, Average Order Value & Units Sold',
-          ans: 'Across 831 orders and 6,365 units sold, the average order value stands at 437,437 FCFA. Monthly revenue averaged 30.3 M FCFA, peaking in December (47.7 M FCFA) and September (43.8 M FCFA), while dipping in July (15.0 M FCFA).',
-          tone: 'neutral',
-        },
-        {
-          q: 'Branch, Category & Channel Contribution',
-          ans: 'Douala led regions (121.4 M FCFA, 20.4% margin) ahead of Buea (87.8 M) and Limbe (85.6 M), while Kumba trailed (68.8 M, 19.3%). Laptops generated the highest revenue (174.6 M FCFA) and gross profit (26.5 M FCFA, 15.2% margin), while Accessories achieved the highest profit margin (39.7%, 14.3 M FCFA profit). Retail led customer channels (124.3 M FCFA) and Mobile Money led payments (161.6 M FCFA).',
-          tone: 'profit',
-        },
-        {
-          q: 'Strategic Recommendations',
-          ans: '1) Support Kumba branch: review pricing, discounts and targets. 2) Bundle high-margin accessories with laptop purchases to grow profit dollars. 3) Plan ahead for the July seasonal dip with targeted school/business campaigns.',
-          tone: 'profit',
-        },
-      ]
-    : buildDynamicExplanations(artifact);
-
-  explanations.forEach((item) => {
-    dashWs.mergeCells(rowCursor, 2, rowCursor, 7);
-    const qCell = dashWs.getCell(rowCursor, 2);
-    qCell.value = item.q;
-    qCell.font = item.tone === 'loss' ? LOSS_FONT : item.tone === 'profit' ? PROFIT_FONT : BOLD_FONT;
-    qCell.fill = item.tone === 'loss' ? FILLS.loss : item.tone === 'profit' ? FILLS.kpiBg : FILLS.zebra;
-    qCell.border = THIN_BORDER;
-    dashWs.getRow(rowCursor).height = 20;
-    rowCursor++;
-
-    dashWs.mergeCells(rowCursor, 2, rowCursor, 7);
-    const aCell = dashWs.getCell(rowCursor, 2);
-    aCell.value = item.ans;
-    aCell.font = BODY_FONT;
-    aCell.fill = FILLS.white;
-    aCell.border = THIN_BORDER;
-    aCell.alignment = { wrapText: true, vertical: 'top' };
-    dashWs.getRow(rowCursor).height = item.ans.length > 220 ? 44 : 34;
-    rowCursor += 2;
-  });
-
-  // Embed charts directly below explanations
   if (charts && charts.length > 0) {
-    rowCursor += 1;
     dashWs.getCell(rowCursor, 2).value = 'Visual Graphs & Chart Explanations';
     dashWs.getCell(rowCursor, 2).font = SECTION_FONT;
+    dashWs.getRow(rowCursor).height = 26;
     rowCursor += 2;
 
     charts.slice(0, 6).forEach((chartItem, idx) => {
       dashWs.mergeCells(rowCursor, 2, rowCursor, 7);
       const titleCell = dashWs.getCell(rowCursor, 2);
       titleCell.value = `Figure ${idx + 1}: ${chartItem.title}`;
-      titleCell.font = PROFIT_FONT;
+      titleCell.font = DASH_FIG_TITLE_FONT;
       titleCell.fill = FILLS.kpiBg;
       titleCell.border = THIN_BORDER;
-      dashWs.getRow(rowCursor).height = 20;
+      dashWs.getRow(rowCursor).height = 24;
       rowCursor++;
 
       if (chartItem.explanation) {
         dashWs.mergeCells(rowCursor, 2, rowCursor, 7);
         const expCell = dashWs.getCell(rowCursor, 2);
         expCell.value = `What this shows: ${chartItem.explanation}`;
-        expCell.font = BODY_FONT;
+        expCell.font = DASH_FIG_BODY_FONT;
         expCell.border = THIN_BORDER;
         expCell.alignment = { wrapText: true, vertical: 'top' };
-        dashWs.getRow(rowCursor).height = 34;
+        dashWs.getRow(rowCursor).height = chartItem.explanation.length > 140 ? 48 : 36;
         rowCursor++;
       }
 
@@ -438,9 +333,9 @@ export async function generateFullExcelBlob(
           const imageId = wb.addImage({ base64: rawBase64, extension: 'png' });
           dashWs.addImage(imageId, {
             tl: { col: 1, row: rowCursor },
-            ext: { width: 720, height: 320 },
+            ext: { width: 760, height: 340 },
           });
-          rowCursor += 18;
+          rowCursor += 19;
         } catch {
           // ignore invalid image
         }

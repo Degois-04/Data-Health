@@ -799,23 +799,23 @@ export function DashboardStep({
               className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-4 flex flex-col justify-between gap-2.5"
             >
               <div className="space-y-1">
-                <div className="text-[11px] font-semibold text-[var(--muted)] truncate" title={kpi.title}>
+                <div className="text-xs font-semibold text-[var(--muted)] truncate" title={kpi.title}>
                   {kpi.title}
                 </div>
-                <div className="text-xl font-extrabold font-mono tabular-nums text-[var(--text)] leading-tight break-words">
+                <div className="text-2xl font-extrabold font-mono tabular-nums text-[var(--text)] leading-tight break-words">
                   {kpi.value}
                 </div>
                 {kpi.comparison && (
-                  <div className="text-[11px] font-medium font-mono tabular-nums text-[#2A78D6] dark:text-[#5BA0F2]">
+                  <div className="text-xs font-medium font-mono tabular-nums text-[#2A78D6] dark:text-[#5BA0F2]">
                     {kpi.comparison}
                   </div>
                 )}
               </div>
               <div className="space-y-0.5 pt-1.5 border-t border-[var(--border)]/60">
-                <p className="text-[10px] text-[var(--muted)] leading-snug line-clamp-2" title={kpi.definition}>
+                <p className="text-xs text-[var(--muted)] leading-snug line-clamp-2" title={kpi.definition}>
                   {kpi.definition}
                 </p>
-                <div className="text-[10px] font-mono text-[var(--muted)] tabular-nums">
+                <div className="text-[11px] font-mono text-[var(--muted)] tabular-nums">
                   N = {kpi.recordCount.toLocaleString()} / {kpi.totalRows.toLocaleString()}
                 </div>
               </div>
@@ -829,10 +829,10 @@ export function DashboardStep({
         <section aria-label="Executive Portfolio Charts" className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-bold text-[var(--text)]">
+              <h2 className="text-lg font-bold text-[var(--text)]">
                 Key Charts at a Glance
               </h2>
-              <p className="text-xs text-[var(--muted)]">
+              <p className="text-sm text-[var(--muted)]">
                 Main findings are highlighted in blue, top categories appear first, and every chart updates live with your filters.
               </p>
             </div>
@@ -848,14 +848,14 @@ export function DashboardStep({
                     : ''
                 }`}
               >
-                <h3 className="text-sm font-bold text-[var(--text)] leading-snug">{cfg.title}</h3>
+                <h3 className="text-base font-bold text-[var(--text)] leading-snug">{cfg.title}</h3>
                 <EChartBox
                   option={option}
                   title={cfg.title}
                   height={300}
                   onImageReady={(url) => onChartImageCaptured(cfg.id, cfg.title, url, story)}
                 />
-                <p className="text-[11px] text-[var(--muted)] leading-relaxed">
+                <p className="text-[13px] text-[var(--muted)] leading-relaxed">
                   <strong className="text-[var(--text)]">What this means:</strong> {story}
                 </p>
               </article>
