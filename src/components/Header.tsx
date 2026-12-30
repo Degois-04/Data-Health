@@ -20,7 +20,6 @@ import {
 } from 'lucide-react';
 import { UserProfile, WorkflowStep } from '../types/data';
 import { BrandLogoIcon } from './BrandLogoIcon';
-import { ThemeToggle } from './ThemeToggle';
 
 interface HeaderProps {
   step: WorkflowStep;
@@ -71,7 +70,6 @@ export function Header({
             <span className="truncate">Data <span className="text-[var(--primary)]">Health</span> <span className="text-[11px] sm:text-xs font-semibold px-1.5 sm:px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--on-primary)] ml-0.5 sm:ml-1">Admin</span></span>
           </button>
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <ThemeToggle />
             <button
               type="button"
               onClick={() => onNavigateStep('landing')}
@@ -214,7 +212,6 @@ export function Header({
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
-            <ThemeToggle />
             <button
               type="button"
               onClick={onOpenSupport}

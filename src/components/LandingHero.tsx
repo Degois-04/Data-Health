@@ -58,13 +58,13 @@ export function LandingHero({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
           <div className="lg:col-span-5 flex flex-col justify-center space-y-6">
             <p className="text-xs font-semibold tracking-wider text-[var(--accent-blue)]">
-              Original file protected · Smart charts & advice · Machine-learning ready
+              Original file protected · Smart charts & advice · Executive PDF reports
             </p>
             <h1 className="text-3xl sm:text-5xl font-bold tracking-[-0.025em] leading-[1.12] text-[var(--text)] text-balance">
               Turn messy spreadsheets into clear answers you can trust.
             </h1>
             <p className="text-base text-[var(--muted)] leading-relaxed max-w-[54ch]">
-              Check any Excel or CSV file for mistakes, pick only the fixes you want, explore patterns and machine-learning readiness, and download crisp graphs and plain-English PDF reports.
+              Check any Excel or CSV file for mistakes, pick only the fixes you want, explore patterns and insights, and download crisp graphs and plain-English PDF reports.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -299,7 +299,7 @@ export function LandingHero({
             { num: '01', title: 'Upload', desc: 'Open any .xlsx, .xls, or .csv file, pick your country currency, and check what is inside first.' },
             { num: '02', title: 'Check', desc: 'See a clear health score out of 100 and spot blank cells, wrong dates, and spelling typos.' },
             { num: '03', title: 'Clean', desc: 'Look at before-and-after previews, click Apply only on fixes you want, and undo anytime.' },
-            { num: '04', title: 'Analyse', desc: 'Watch step-by-step smart thinking, add new calculated columns, and prep Python & R for machine learning.' },
+            { num: '04', title: 'Analyse', desc: 'Watch step-by-step smart thinking, add new calculated columns, and explore statistical summaries.' },
             { num: '05', title: 'Dashboard', desc: 'Build multiple colorful graphs, get clear web-guided chart titles, and save them with full stories.' },
             { num: '06', title: 'Export', desc: 'Download a colorful Excel workbook and a plain-English PDF report with your charts and company advice.' },
           ].map((s, idx) => (

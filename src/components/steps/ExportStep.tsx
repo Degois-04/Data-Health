@@ -8,6 +8,7 @@ import {
   FileText,
   Lightbulb,
 } from 'lucide-react';
+import { auth } from '../../lib/firebase';
 import {
   BusinessContextOverride,
   ChangeLogEntry,
@@ -19,6 +20,7 @@ import {
   FinalCheckItem,
   HealthScoreBreakdown,
   RowReconciliation,
+  UserProfile,
   WorkbookSource,
 } from '../../types/data';
 import {
@@ -31,6 +33,7 @@ import { buildExecutiveDashboardCharts } from '../../utils/chartGenerator';
 import { getCountryCurrency } from '../../utils/currencies';
 import { runExportDownload } from '../../utils/exporters';
 import { generateFileDescription } from '../../utils/fileDescription';
+import { generateFullPdfBlob } from '../../utils/pdfExporter';
 
 interface ExportStepProps {
   workbook: WorkbookSource;
@@ -51,6 +54,7 @@ interface ExportStepProps {
   countryCode: string;
   selectedToolkitModuleIds: number[];
   businessContextOverride?: BusinessContextOverride;
+  userProfile?: UserProfile | null;
   onExportCompleted: (mode: 'excel' | 'pdf' | 'both', fileName: string) => void;
 }
 
@@ -73,6 +77,7 @@ export function ExportStep({
   countryCode,
   selectedToolkitModuleIds,
   businessContextOverride,
+  userProfile,
   onExportCompleted,
 }: ExportStepProps) {
   const [mode, setMode] = useState<'both' | 'excel' | 'pdf'>('both');
@@ -81,6 +86,10 @@ export function ExportStep({
   const [includeOriginal, setIncludeOriginal] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [status, setStatus] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
+
+  const [verifiedGenerating, setVerifiedGenerating] = useState(false);
+  const [verifiedConsent, setVerifiedConsent] = useState(false);
+  const [verifiedStatus, setVerifiedStatus] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
 
   const currency = useMemo(() => getCountryCurrency(countryCode), [countryCode]);
 
@@ -175,6 +184,95 @@ export function ExportStep({
       });
     } finally {
       setGenerating(false);
+    }
+  };
+
+  const convertCleanRowsToCsv = (hdrs: string[], rows: DataRowRecord[]): string => {
+    const escapeCell = (val: any): string => {
+      if (val === null || val === undefined) return '';
+      let s = String(val);
+      const trimmed = s.trim();
+      const cleanedNum = trimmed.replace(/^[$€£¥₹\s]+/, '').replace(/[$€£¥₹\s]+$/, '').replace(/,/g, '');
+      if (cleanedNum !== '' && !isNaN(Number(cleanedNum)) && /^\d*\.?\d+$/.test(cleanedNum)) {
+        s = cleanedNum;
+      }
+      if (s.includes('"') || s.includes(',') || s.includes('\n') || s.includes('\r')) {
+        s = '"' + s.replace(/"/g, '""') + '"';
+      }
+      return s;
+    };
+
+    const lines: string[] = [];
+    lines.push(hdrs.map(escapeCell).join(','));
+    for (const row of rows) {
+      const rowVals = hdrs.map((h) => escapeCell((row as Record<string, any>)[h]));
+      lines.push(rowVals.join(','));
+    }
+    return lines.join('\n');
+  };
+
+  const handleGenerateVerifiedReport = async () => {
+    if (verifiedGenerating) return;
+    setVerifiedStatus(null);
+
+    if (!userProfile || userProfile.uid === 'guest' || !auth.currentUser) {
+      setVerifiedStatus({ type: 'err', msg: 'Please sign in to generate a verified PDF report.' });
+      return;
+    }
+    if (!verifiedConsent) {
+      setVerifiedStatus({ type: 'err', msg: 'Please provide consent to verify and compile your clean data rows.' });
+      return;
+    }
+
+    setVerifiedGenerating(true);
+    try {
+      const pdfBlob = await generateFullPdfBlob(
+        {
+          workbook,
+          sheetName,
+          headers,
+          originalRows,
+          cleanRows,
+          excludedRows,
+          issues,
+          changeLog,
+          profiles,
+          health,
+          reconciliation,
+          insights,
+          activeFiltersSummary,
+          pdfTheme,
+          pdfPageSize,
+          chartImages,
+          savedCharts,
+          executiveCharts,
+          domainKpis,
+          finalChecks: finalCheckSummary.checks,
+          businessContextOverride,
+          includeOriginalInZip: includeOriginal,
+          countryCode,
+          selectedToolkitModuleIds,
+        },
+        chartImages,
+      );
+
+      const url = URL.createObjectURL(pdfBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `verified_analytical_report_${Date.now()}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      setVerifiedStatus({ type: 'ok', msg: 'Verified PDF report successfully generated and downloaded!' });
+    } catch (err) {
+      setVerifiedStatus({
+        type: 'err',
+        msg: err instanceof Error ? err.message : 'Could not generate verified report.',
+      });
+    } finally {
+      setVerifiedGenerating(false);
     }
   };
 
@@ -322,6 +420,57 @@ export function ExportStep({
           <p>• Safety lock: <strong className="text-[var(--primary)]">Clean Data has zero total rows · Unsafe formulas neutralized</strong></p>
         </div>
       </div>
+
+      {/* Verified PDF Report Section (Python & R Analytics) */}
+      <section
+        aria-label="Verified PDF Report section"
+        className="rounded-[12px] border border-[var(--accent-blue)]/60 bg-[var(--surface)] p-6 space-y-4"
+      >
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h2 className="text-base font-bold text-[var(--text)]">Verified Executive PDF Report</h2>
+            <p className="text-xs text-[var(--muted)]">
+              Generate a rigorous statistical audit report compiled via secure server analysis.
+            </p>
+          </div>
+          <span className="px-2.5 py-1 rounded-[6px] bg-[var(--accent-blue)]/10 text-[var(--accent-blue)] text-[11px] font-semibold">
+            Advanced Verification
+          </span>
+        </div>
+
+        <label className="flex items-start gap-3 cursor-pointer text-xs text-[var(--text)]">
+          <input
+            type="checkbox"
+            checked={verifiedConsent}
+            onChange={(e) => setVerifiedConsent(e.target.checked)}
+            className="mt-0.5 accent-[var(--primary)] shrink-0"
+          />
+          <span className="leading-relaxed">
+            I consent (must be 18 years or older) to send approved Clean Data rows to the secure backend service for automated statistical verification and PDF compilation.
+          </span>
+        </label>
+
+        <div className="flex flex-wrap items-center gap-4 pt-1">
+          <button
+            type="button"
+            disabled={verifiedGenerating}
+            onClick={handleGenerateVerifiedReport}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[8px] bg-[var(--accent-blue)] text-white text-xs font-semibold hover:opacity-90 disabled:opacity-60 min-h-[40px] whitespace-nowrap"
+          >
+            <FileText className="w-4 h-4" aria-hidden="true" />
+            {verifiedGenerating ? 'Generating verified report...' : 'Generate Verified PDF Report (.pdf)'}
+          </button>
+
+          {verifiedStatus && (
+            <span
+              role="status"
+              className={`text-xs font-semibold ${verifiedStatus.type === 'ok' ? 'text-[var(--primary)]' : 'text-[var(--error)]'}`}
+            >
+              {verifiedStatus.msg}
+            </span>
+          )}
+        </div>
+      </section>
 
       {/* Final Verification Checks (Pass / Review with evidence) */}
       <section

@@ -1,0 +1,832 @@
+OrderID,OrderDate,Region,SalesRep,CustomerType,Category,Product,Quantity,UnitPrice,UnitCost,DiscountPct,PaymentMethod,Revenue,Cost,GrossProfit,ProfitMarginPct,Month
+ORD-1001,2025-01-01,Limbe,Ewane Grace,Business,Accessories,Laptop Bag,23,15000.0,9000,0,Bank Transfer,345000.0,207000,138000.0,40.0,1
+ORD-1002,2025-01-01,Douala,Nkeng Linda,Business,Accessories,Laptop Bag,18,15000.0,9000,10,Cash,243000.0,162000,81000.0,33.33,1
+ORD-1003,2025-01-02,Limbe,Mbua Peter,Business,Printers,HP LaserJet M111w,1,98000.0,79000,0,Mobile Money,98000.0,79000,19000.0,19.39,1
+ORD-1004,2025-01-02,Buea,Tabi Eric,Government,Phones,Samsung Galaxy A15,10,115000.0,93000,0,Cash,1150000.0,930000,220000.0,19.13,1
+ORD-1005,2025-01-02,Douala,Nkeng Linda,Retail,Phones,Tecno Spark 20,3,78000.0,61000,0,Mobile Money,234000.0,183000,51000.0,21.79,1
+ORD-1006,2025-01-03,Limbe,Mbua Peter,Retail,Accessories,Wireless Mouse,6,7500.0,4200,10,Mobile Money,40500.0,25200,15300.0,37.78,1
+ORD-1007,2025-01-06,Douala,Nkeng Linda,School,Laptops,HP 250 G9 Laptop,6,285000.0,236000,5,Mobile Money,1624500.0,1416000,208500.0,12.83,1
+ORD-1008,2025-01-07,Limbe,Mbua Peter,Retail,Printers,HP LaserJet M111w,4,98000.0,79000,0,Bank Transfer,392000.0,316000,76000.0,19.39,1
+ORD-1009,2025-01-07,Buea,Ngalle Joy,Retail,Laptops,Dell Latitude 3440,4,395000.0,330000,0,Cash,1580000.0,1320000,260000.0,16.46,1
+ORD-1010,2025-01-07,Douala,Nkeng Linda,School,Accessories,Wireless Mouse,16,7500.0,4200,0,Mobile Money,120000.0,67200,52800.0,44.0,1
+ORD-1011,2025-01-08,Limbe,Mbua Peter,Retail,Accessories,Laptop Bag,11,15000.0,9000,0,Bank Transfer,165000.0,99000,66000.0,40.0,1
+ORD-1012,2025-01-08,Douala,Nkeng Linda,Retail,Phones,Samsung Galaxy A15,3,115000.0,93000,0,Cash,345000.0,279000,66000.0,19.13,1
+ORD-1013,2025-01-09,Limbe,Ewane Grace,School,Accessories,Laptop Bag,5,15000.0,9000,0,Cash,75000.0,45000,30000.0,40.0,1
+ORD-1014,2025-01-09,Buea,Ngalle Joy,Business,Accessories,Wireless Mouse,24,7500.0,4200,0,Cash,180000.0,100800,79200.0,44.0,1
+ORD-1015,2025-01-11,Douala,Ekane Paul,Retail,Accessories,Laptop Bag,19,15000.0,9000,5,Bank Transfer,270750.0,171000,99750.0,36.84,1
+ORD-1016,2025-01-12,Buea,Ngalle Joy,Retail,Phones,Tecno Spark 20,2,78000.0,61000,0,Mobile Money,156000.0,122000,34000.0,21.79,1
+ORD-1017,2025-01-12,Douala,Nkeng Linda,Retail,Printers,HP LaserJet M111w,1,98000.0,79000,0,Mobile Money,98000.0,79000,19000.0,19.39,1
+ORD-1018,2025-01-12,Kumba,Ashu Divine,Government,Phones,Tecno Spark 20,10,78000.0,61000,10,Cash,702000.0,610000,92000.0,13.11,1
+ORD-1019,2025-01-13,Douala,Ekane Paul,Retail,Accessories,Laptop Bag,25,15000.0,9000,5,Cash,356250.0,225000,131250.0,36.84,1
+ORD-1020,2025-01-14,Limbe,Mbua Peter,Business,Accessories,USB Flash 64GB,17,6500.0,3800,0,Mobile Money,110500.0,64600,45900.0,41.54,1
+ORD-1021,2025-01-14,Douala,Nkeng Linda,Retail,Accessories,Laptop Bag,7,15000.0,9000,0,Cash,105000.0,63000,42000.0,40.0,1
+ORD-1022,2025-01-15,Buea,Tabi Eric,School,Phones,Tecno Spark 20,8,78000.0,61000,0,Cash,624000.0,488000,136000.0,21.79,1
+ORD-1023,2025-01-15,Douala,Ekane Paul,Business,Accessories,Laptop Bag,19,15000.0,9000,0,Cash,285000.0,171000,114000.0,40.0,1
+ORD-1024,2025-01-16,Douala,Ekane Paul,Retail,Printers,Canon PIXMA G3410,1,125000.0,101000,0,Mobile Money,125000.0,101000,24000.0,19.2,1
+ORD-1025,2025-01-17,Buea,Tabi Eric,Business,Accessories,Wireless Mouse,20,7500.0,4200,0,Mobile Money,150000.0,84000,66000.0,44.0,1
+ORD-1026,2025-01-17,Kumba,Ashu Divine,Retail,Printers,Canon PIXMA G3410,4,125000.0,101000,0,Mobile Money,500000.0,404000,96000.0,19.2,1
+ORD-1027,2025-01-18,Buea,Tabi Eric,Retail,Accessories,Laptop Bag,13,15000.0,9000,0,Bank Transfer,195000.0,117000,78000.0,40.0,1
+ORD-1028,2025-01-18,Douala,Nkeng Linda,Business,Phones,Tecno Spark 20,4,78000.0,61000,0,Mobile Money,312000.0,244000,68000.0,21.79,1
+ORD-1029,2025-01-18,Kumba,Fon Brenda,Retail,Laptops,HP 250 G9 Laptop,3,285000.0,236000,0,Mobile Money,855000.0,708000,147000.0,17.19,1
+ORD-1030,2025-01-19,Kumba,Ashu Divine,Retail,Phones,Tecno Spark 20,4,78000.0,61000,0,Mobile Money,312000.0,244000,68000.0,21.79,1
+ORD-1031,2025-01-21,Buea,Tabi Eric,Retail,Accessories,Wireless Mouse,3,7500.0,4200,0,Cash,22500.0,12600,9900.0,44.0,1
+ORD-1032,2025-01-22,Limbe,Mbua Peter,Business,Accessories,Wireless Mouse,21,7500.0,4200,10,Cash,141750.0,88200,53550.0,37.78,1
+ORD-1033,2025-01-22,Buea,Ngalle Joy,Retail,Networking,TP-Link Router AX1500,22,42000.0,30000,0,Mobile Money,924000.0,660000,264000.0,28.57,1
+ORD-1034,2025-01-22,Douala,Ekane Paul,Retail,Networking,Cat6 Cable 305m,1,65000.0,47000,0,Mobile Money,65000.0,47000,18000.0,27.69,1
+ORD-1035,2025-01-23,Limbe,Ewane Grace,Retail,Phones,Tecno Spark 20,2,78000.0,61000,0,Mobile Money,156000.0,122000,34000.0,21.79,1
+ORD-1036,2025-01-24,Limbe,Mbua Peter,Retail,Laptops,HP 250 G9 Laptop,1,285000.0,236000,0,Mobile Money,285000.0,236000,49000.0,17.19,1
+ORD-1037,2025-01-24,Douala,Nkeng Linda,School,Accessories,USB Flash 64GB,8,6500.0,3800,10,Mobile Money,46800.0,30400,16400.0,35.04,1
+ORD-1038,2025-01-25,Buea,Ngalle Joy,Retail,Printers,Canon PIXMA G3410,4,125000.0,101000,0,Mobile Money,500000.0,404000,96000.0,19.2,1
+ORD-1039,2025-01-27,Limbe,Mbua Peter,Retail,Printers,HP LaserJet M111w,2,98000.0,79000,0,Mobile Money,196000.0,158000,38000.0,19.39,1
+ORD-1040,2025-01-27,Douala,Nkeng Linda,Retail,Printers,HP LaserJet M111w,2,98000.0,79000,0,Cash,196000.0,158000,38000.0,19.39,1
+ORD-1041,2025-01-29,Douala,Ekane Paul,Business,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Bank Transfer,230000.0,186000,44000.0,19.13,1
+ORD-1042,2025-01-29,Kumba,Ashu Divine,Government,Phones,Samsung Galaxy A15,6,115000.0,93000,10,Bank Transfer,621000.0,558000,63000.0,10.14,1
+ORD-1043,2025-01-30,Limbe,Ewane Grace,School,Laptops,Dell Latitude 3440,7,395000.0,330000,0,Cash,2765000.0,2310000,455000.0,16.46,1
+ORD-1044,2025-01-30,Buea,Ngalle Joy,Government,Accessories,Wireless Mouse,7,7500.0,4200,0,Bank Transfer,52500.0,29400,23100.0,44.0,1
+ORD-1045,2025-01-30,Douala,Ekane Paul,Business,Networking,Cat6 Cable 305m,2,65000.0,47000,0,Cash,130000.0,94000,36000.0,27.69,1
+ORD-1046,2025-01-31,Limbe,Ewane Grace,Retail,Networking,TP-Link Router AX1500,14,42000.0,30000,0,Mobile Money,588000.0,420000,168000.0,28.57,1
+ORD-1047,2025-01-31,Douala,Ekane Paul,Retail,Laptops,Dell Latitude 3440,4,395000.0,330000,0,Mobile Money,1580000.0,1320000,260000.0,16.46,1
+ORD-1048,2025-02-01,Buea,Tabi Eric,School,Networking,TP-Link Router AX1500,20,42000.0,30000,0,Bank Transfer,840000.0,600000,240000.0,28.57,2
+ORD-1049,2025-02-01,Douala,Nkeng Linda,Business,Laptops,HP 250 G9 Laptop,4,285000.0,236000,0,Mobile Money,1140000.0,944000,196000.0,17.19,2
+ORD-1050,2025-02-01,Kumba,Fon Brenda,Business,Phones,Samsung Galaxy A15,3,115000.0,93000,0,Mobile Money,345000.0,279000,66000.0,19.13,2
+ORD-1051,2025-02-02,Limbe,Mbua Peter,Business,Printers,Canon PIXMA G3410,3,125000.0,101000,0,Mobile Money,375000.0,303000,72000.0,19.2,2
+ORD-1052,2025-02-02,Douala,Ekane Paul,Retail,Laptops,HP 250 G9 Laptop,4,285000.0,236000,0,Mobile Money,1140000.0,944000,196000.0,17.19,2
+ORD-1053,2025-02-03,Buea,Ngalle Joy,Government,Accessories,USB Flash 64GB,13,6500.0,3800,10,Cash,76050.0,49400,26650.0,35.04,2
+ORD-1054,2025-02-03,Douala,Nkeng Linda,School,Accessories,Wireless Mouse,3,7500.0,4200,0,Mobile Money,22500.0,12600,9900.0,44.0,2
+ORD-1055,2025-02-05,Douala,Nkeng Linda,Retail,Phones,Samsung Galaxy A15,3,115000.0,93000,0,Mobile Money,345000.0,279000,66000.0,19.13,2
+ORD-1056,2025-02-05,Kumba,Fon Brenda,Retail,Accessories,Wireless Mouse,7,7500.0,4200,10,Bank Transfer,47250.0,29400,17850.0,37.78,2
+ORD-1057,2025-02-06,Douala,Nkeng Linda,Business,Laptops,HP 250 G9 Laptop,1,285000.0,236000,0,Mobile Money,285000.0,236000,49000.0,17.19,2
+ORD-1058,2025-02-08,Buea,Tabi Eric,Retail,Accessories,USB Flash 64GB,7,6500.0,3800,0,Cash,45500.0,26600,18900.0,41.54,2
+ORD-1059,2025-02-09,Limbe,Mbua Peter,Retail,Phones,Tecno Spark 20,1,78000.0,61000,0,Cash,78000.0,61000,17000.0,21.79,2
+ORD-1060,2025-02-09,Douala,Nkeng Linda,Retail,Phones,Samsung Galaxy A15,3,115000.0,93000,0,Mobile Money,345000.0,279000,66000.0,19.13,2
+ORD-1061,2025-02-09,Kumba,Ashu Divine,Business,Networking,Cat6 Cable 305m,1,65000.0,47000,0,Cash,65000.0,47000,18000.0,27.69,2
+ORD-1062,2025-02-10,Buea,Tabi Eric,Retail,Accessories,USB Flash 64GB,14,6500.0,3800,5,Cash,86450.0,53200,33250.0,38.46,2
+ORD-1063,2025-02-10,Douala,Nkeng Linda,Government,Phones,Tecno Spark 20,9,78000.0,61000,0,Mobile Money,702000.0,549000,153000.0,21.79,2
+ORD-1064,2025-02-11,Limbe,Mbua Peter,Government,Laptops,HP 250 G9 Laptop,9,285000.0,236000,10,Mobile Money,2308500.0,2124000,184500.0,7.99,2
+ORD-1065,2025-02-11,Kumba,Ashu Divine,School,Phones,Samsung Galaxy A15,6,115000.0,93000,5,Mobile Money,655500.0,558000,97500.0,14.87,2
+ORD-1066,2025-02-12,Buea,Ngalle Joy,Retail,Networking,Cat6 Cable 305m,2,65000.0,47000,0,Mobile Money,130000.0,94000,36000.0,27.69,2
+ORD-1067,2025-02-12,Douala,Nkeng Linda,Retail,Printers,Canon PIXMA G3410,1,125000.0,101000,0,Bank Transfer,125000.0,101000,24000.0,19.2,2
+ORD-1068,2025-02-12,Kumba,Ashu Divine,School,Phones,Samsung Galaxy A15,5,115000.0,93000,0,Mobile Money,575000.0,465000,110000.0,19.13,2
+ORD-1069,2025-02-14,Limbe,Ewane Grace,School,Accessories,Laptop Bag,5,15000.0,9000,5,Bank Transfer,71250.0,45000,26250.0,36.84,2
+ORD-1070,2025-02-14,Buea,Tabi Eric,Retail,Accessories,Wireless Mouse,3,7500.0,4200,0,Mobile Money,22500.0,12600,9900.0,44.0,2
+ORD-1071,2025-02-15,Limbe,Mbua Peter,Retail,Accessories,USB Flash 64GB,19,6500.0,3800,0,Mobile Money,123500.0,72200,51300.0,41.54,2
+ORD-1072,2025-02-15,Buea,Tabi Eric,Business,Printers,Canon PIXMA G3410,2,125000.0,101000,0,Cash,250000.0,202000,48000.0,19.2,2
+ORD-1073,2025-02-15,Douala,Nkeng Linda,School,Networking,Cat6 Cable 305m,8,65000.0,47000,0,Mobile Money,520000.0,376000,144000.0,27.69,2
+ORD-1074,2025-02-16,Douala,Ekane Paul,Business,Networking,TP-Link Router AX1500,6,42000.0,30000,0,Cash,252000.0,180000,72000.0,28.57,2
+ORD-1075,2025-02-16,Kumba,Ashu Divine,School,Accessories,Wireless Mouse,3,7500.0,4200,0,Mobile Money,22500.0,12600,9900.0,44.0,2
+ORD-1076,2025-02-17,Douala,Nkeng Linda,School,Phones,Tecno Spark 20,8,78000.0,61000,0,Bank Transfer,624000.0,488000,136000.0,21.79,2
+ORD-1077,2025-02-17,Kumba,Ashu Divine,School,Laptops,HP 250 G9 Laptop,9,285000.0,236000,10,Bank Transfer,2308500.0,2124000,184500.0,7.99,2
+ORD-1078,2025-02-18,Buea,Ngalle Joy,School,Phones,Tecno Spark 20,10,78000.0,61000,10,Bank Transfer,702000.0,610000,92000.0,13.11,2
+ORD-1079,2025-02-18,Douala,Ekane Paul,School,Laptops,HP 250 G9 Laptop,6,285000.0,236000,10,Mobile Money,1539000.0,1416000,123000.0,7.99,2
+ORD-1080,2025-02-19,Douala,Nkeng Linda,Retail,Laptops,Dell Latitude 3440,2,395000.0,330000,0,Cash,790000.0,660000,130000.0,16.46,2
+ORD-1081,2025-02-20,Limbe,Ewane Grace,School,Networking,TP-Link Router AX1500,22,42000.0,30000,0,Mobile Money,924000.0,660000,264000.0,28.57,2
+ORD-1082,2025-02-20,Douala,Nkeng Linda,Retail,Networking,TP-Link Router AX1500,15,42000.0,30000,0,Cash,630000.0,450000,180000.0,28.57,2
+ORD-1083,2025-02-20,Kumba,Fon Brenda,School,Phones,Tecno Spark 20,7,78000.0,61000,5,Mobile Money,518700.0,427000,91700.0,17.68,2
+ORD-1084,2025-02-21,Buea,Ngalle Joy,Business,Accessories,Laptop Bag,17,15000.0,9000,0,Bank Transfer,255000.0,153000,102000.0,40.0,2
+ORD-1085,2025-02-21,Douala,Ekane Paul,Retail,Accessories,Laptop Bag,21,15000.0,9000,10,Bank Transfer,283500.0,189000,94500.0,33.33,2
+ORD-1086,2025-02-21,Kumba,Ashu Divine,School,Phones,Tecno Spark 20,6,78000.0,61000,5,Bank Transfer,444600.0,366000,78600.0,17.68,2
+ORD-1087,2025-02-22,Kumba,Ashu Divine,Government,Laptops,HP 250 G9 Laptop,5,285000.0,236000,0,Bank Transfer,1425000.0,1180000,245000.0,17.19,2
+ORD-1088,2025-02-23,Limbe,Ewane Grace,School,Accessories,Laptop Bag,25,15000.0,9000,5,Mobile Money,356250.0,225000,131250.0,36.84,2
+ORD-1089,2025-02-24,Douala,Ekane Paul,Business,Networking,TP-Link Router AX1500,23,42000.0,30000,5,Cash,917700.0,690000,227700.0,24.81,2
+ORD-1090,2025-02-24,Kumba,Ashu Divine,Retail,Laptops,HP 250 G9 Laptop,1,285000.0,236000,0,Mobile Money,285000.0,236000,49000.0,17.19,2
+ORD-1091,2025-02-25,Limbe,Ewane Grace,School,Networking,TP-Link Router AX1500,20,42000.0,30000,10,Mobile Money,756000.0,600000,156000.0,20.63,2
+ORD-1092,2025-02-25,Buea,Ngalle Joy,Retail,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Cash,460000.0,372000,88000.0,19.13,2
+ORD-1093,2025-02-25,Douala,Ekane Paul,Retail,Laptops,HP 250 G9 Laptop,2,285000.0,236000,0,Mobile Money,570000.0,472000,98000.0,17.19,2
+ORD-1094,2025-02-26,Limbe,Ewane Grace,Retail,Accessories,USB Flash 64GB,17,6500.0,3800,0,Mobile Money,110500.0,64600,45900.0,41.54,2
+ORD-1095,2025-02-26,Buea,Tabi Eric,Business,Networking,TP-Link Router AX1500,18,42000.0,30000,0,Cash,756000.0,540000,216000.0,28.57,2
+ORD-1096,2025-02-26,Douala,Nkeng Linda,Government,Laptops,Dell Latitude 3440,6,395000.0,330000,5,Mobile Money,2251500.0,1980000,271500.0,12.06,2
+ORD-1097,2025-02-27,Kumba,Ashu Divine,School,Phones,Tecno Spark 20,9,78000.0,61000,10,Mobile Money,631800.0,549000,82800.0,13.11,2
+ORD-1098,2025-02-28,Douala,Nkeng Linda,School,Accessories,Laptop Bag,17,15000.0,9000,0,Mobile Money,255000.0,153000,102000.0,40.0,2
+ORD-1099,2025-02-28,Kumba,Ashu Divine,Retail,Networking,Cat6 Cable 305m,1,65000.0,47000,0,Mobile Money,65000.0,47000,18000.0,27.69,2
+ORD-1100,2025-03-01,Limbe,Mbua Peter,Retail,Phones,Samsung Galaxy A15,1,115000.0,93000,0,Bank Transfer,115000.0,93000,22000.0,19.13,3
+ORD-1101,2025-03-01,Buea,Tabi Eric,Retail,Accessories,Wireless Mouse,21,7500.0,4200,0,Mobile Money,157500.0,88200,69300.0,44.0,3
+ORD-1102,2025-03-01,Douala,Nkeng Linda,Business,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Cash,460000.0,372000,88000.0,19.13,3
+ORD-1103,2025-03-02,Limbe,Ewane Grace,Retail,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Cash,230000.0,186000,44000.0,19.13,3
+ORD-1104,2025-03-02,Douala,Nkeng Linda,Business,Networking,Cat6 Cable 305m,2,65000.0,47000,0,Cash,130000.0,94000,36000.0,27.69,3
+ORD-1105,2025-03-02,Kumba,Fon Brenda,Retail,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Bank Transfer,460000.0,372000,88000.0,19.13,3
+ORD-1106,2025-03-03,Buea,Tabi Eric,Retail,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Cash,230000.0,186000,44000.0,19.13,3
+ORD-1107,2025-03-03,Douala,Ekane Paul,Business,Phones,Tecno Spark 20,4,78000.0,61000,0,Mobile Money,312000.0,244000,68000.0,21.79,3
+ORD-1108,2025-03-04,Buea,Tabi Eric,School,Phones,Tecno Spark 20,8,78000.0,61000,0,Bank Transfer,624000.0,488000,136000.0,21.79,3
+ORD-1109,2025-03-05,Limbe,Mbua Peter,Retail,Networking,Cat6 Cable 305m,2,65000.0,47000,0,Mobile Money,130000.0,94000,36000.0,27.69,3
+ORD-1110,2025-03-05,Douala,Ekane Paul,School,Networking,TP-Link Router AX1500,20,42000.0,30000,0,Cash,840000.0,600000,240000.0,28.57,3
+ORD-1111,2025-03-05,Kumba,Fon Brenda,Government,Accessories,Wireless Mouse,18,7500.0,4200,0,Mobile Money,135000.0,75600,59400.0,44.0,3
+ORD-1112,2025-03-06,Limbe,Mbua Peter,Retail,Accessories,USB Flash 64GB,6,6500.0,3800,0,Mobile Money,39000.0,22800,16200.0,41.54,3
+ORD-1113,2025-03-07,Limbe,Mbua Peter,Business,Phones,Tecno Spark 20,1,78000.0,61000,0,Mobile Money,78000.0,61000,17000.0,21.79,3
+ORD-1114,2025-03-07,Douala,Ekane Paul,Business,Accessories,USB Flash 64GB,20,6500.0,3800,0,Cash,130000.0,76000,54000.0,41.54,3
+ORD-1115,2025-03-07,Kumba,Ashu Divine,Government,Laptops,Dell Latitude 3440,7,395000.0,330000,5,Cash,2626750.0,2310000,316750.0,12.06,3
+ORD-1116,2025-03-08,Buea,Tabi Eric,Retail,Networking,Cat6 Cable 305m,4,65000.0,47000,0,Mobile Money,260000.0,188000,72000.0,27.69,3
+ORD-1117,2025-03-08,Douala,Nkeng Linda,Business,Laptops,HP 250 G9 Laptop,4,285000.0,236000,0,Mobile Money,1140000.0,944000,196000.0,17.19,3
+ORD-1118,2025-03-09,Limbe,Mbua Peter,Business,Phones,Tecno Spark 20,1,78000.0,61000,0,Cash,78000.0,61000,17000.0,21.79,3
+ORD-1119,2025-03-10,Limbe,Mbua Peter,Retail,Accessories,Wireless Mouse,23,7500.0,4200,10,Mobile Money,155250.0,96600,58650.0,37.78,3
+ORD-1120,2025-03-10,Kumba,Fon Brenda,Retail,Accessories,Laptop Bag,19,15000.0,9000,5,Cash,270750.0,171000,99750.0,36.84,3
+ORD-1121,2025-03-11,Douala,Nkeng Linda,Business,Accessories,Wireless Mouse,9,7500.0,4200,10,Cash,60750.0,37800,22950.0,37.78,3
+ORD-1122,2025-03-12,Limbe,Ewane Grace,Retail,Phones,Tecno Spark 20,2,78000.0,61000,0,Mobile Money,156000.0,122000,34000.0,21.79,3
+ORD-1123,2025-03-12,Buea,Tabi Eric,Retail,Phones,Tecno Spark 20,3,78000.0,61000,0,Mobile Money,234000.0,183000,51000.0,21.79,3
+ORD-1124,2025-03-12,Douala,Nkeng Linda,Business,Accessories,Wireless Mouse,16,7500.0,4200,5,Mobile Money,114000.0,67200,46800.0,41.05,3
+ORD-1125,2025-03-13,Buea,Tabi Eric,Retail,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Mobile Money,460000.0,372000,88000.0,19.13,3
+ORD-1126,2025-03-13,Douala,Nkeng Linda,Retail,Printers,HP LaserJet M111w,1,98000.0,79000,0,Mobile Money,98000.0,79000,19000.0,19.39,3
+ORD-1127,2025-03-14,Douala,Ekane Paul,Retail,Phones,Tecno Spark 20,1,78000.0,61000,0,Mobile Money,78000.0,61000,17000.0,21.79,3
+ORD-1128,2025-03-15,Douala,Ekane Paul,School,Accessories,Laptop Bag,23,15000.0,9000,0,Cash,345000.0,207000,138000.0,40.0,3
+ORD-1129,2025-03-16,Limbe,Ewane Grace,Government,Networking,TP-Link Router AX1500,5,42000.0,30000,5,Cash,199500.0,150000,49500.0,24.81,3
+ORD-1130,2025-03-16,Douala,Ekane Paul,Government,Laptops,Dell Latitude 3440,10,395000.0,330000,5,Bank Transfer,3752500.0,3300000,452500.0,12.06,3
+ORD-1131,2025-03-17,Limbe,Ewane Grace,School,Accessories,Laptop Bag,8,15000.0,9000,0,Mobile Money,120000.0,72000,48000.0,40.0,3
+ORD-1132,2025-03-18,Douala,Nkeng Linda,Retail,Printers,Canon PIXMA G3410,4,125000.0,101000,0,Mobile Money,500000.0,404000,96000.0,19.2,3
+ORD-1133,2025-03-18,Kumba,Ashu Divine,Business,Phones,Samsung Galaxy A15,1,115000.0,93000,0,Mobile Money,115000.0,93000,22000.0,19.13,3
+ORD-1134,2025-03-19,Limbe,Ewane Grace,Retail,Phones,Tecno Spark 20,1,78000.0,61000,0,Cash,78000.0,61000,17000.0,21.79,3
+ORD-1135,2025-03-19,Buea,Ngalle Joy,School,Phones,Tecno Spark 20,5,78000.0,61000,10,Mobile Money,351000.0,305000,46000.0,13.11,3
+ORD-1136,2025-03-19,Douala,Nkeng Linda,Retail,Phones,Tecno Spark 20,2,78000.0,61000,0,Mobile Money,156000.0,122000,34000.0,21.79,3
+ORD-1137,2025-03-20,Douala,Ekane Paul,Retail,Accessories,Wireless Mouse,18,7500.0,4200,10,Mobile Money,121500.0,75600,45900.0,37.78,3
+ORD-1138,2025-03-20,Kumba,Fon Brenda,Retail,Networking,TP-Link Router AX1500,20,42000.0,30000,0,Mobile Money,840000.0,600000,240000.0,28.57,3
+ORD-1139,2025-03-21,Douala,Nkeng Linda,Retail,Accessories,Laptop Bag,6,15000.0,9000,0,Bank Transfer,90000.0,54000,36000.0,40.0,3
+ORD-1140,2025-03-22,Limbe,Ewane Grace,Government,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Cash,460000.0,372000,88000.0,19.13,3
+ORD-1141,2025-03-22,Buea,Ngalle Joy,Retail,Networking,TP-Link Router AX1500,20,42000.0,30000,0,Cash,840000.0,600000,240000.0,28.57,3
+ORD-1142,2025-03-22,Kumba,Ashu Divine,Business,Accessories,Laptop Bag,16,15000.0,9000,10,Cash,216000.0,144000,72000.0,33.33,3
+ORD-1143,2025-03-23,Douala,Nkeng Linda,Retail,Accessories,Laptop Bag,16,15000.0,9000,0,Cash,240000.0,144000,96000.0,40.0,3
+ORD-1144,2025-03-26,Limbe,Ewane Grace,School,Networking,TP-Link Router AX1500,23,42000.0,30000,5,Bank Transfer,917700.0,690000,227700.0,24.81,3
+ORD-1145,2025-03-26,Douala,Ekane Paul,Retail,Networking,Cat6 Cable 305m,1,65000.0,47000,0,Mobile Money,65000.0,47000,18000.0,27.69,3
+ORD-1146,2025-03-27,Limbe,Mbua Peter,Retail,Phones,Tecno Spark 20,1,78000.0,61000,0,Mobile Money,78000.0,61000,17000.0,21.79,3
+ORD-1147,2025-03-27,Buea,Tabi Eric,Business,Printers,Canon PIXMA G3410,2,125000.0,101000,0,Cash,250000.0,202000,48000.0,19.2,3
+ORD-1148,2025-03-27,Kumba,Fon Brenda,Retail,Printers,HP LaserJet M111w,2,98000.0,79000,0,Bank Transfer,196000.0,158000,38000.0,19.39,3
+ORD-1149,2025-03-28,Douala,Ekane Paul,Retail,Accessories,Laptop Bag,18,15000.0,9000,0,Mobile Money,270000.0,162000,108000.0,40.0,3
+ORD-1150,2025-03-29,Buea,Tabi Eric,Retail,Laptops,HP 250 G9 Laptop,3,285000.0,236000,0,Cash,855000.0,708000,147000.0,17.19,3
+ORD-1151,2025-03-29,Douala,Nkeng Linda,School,Phones,Samsung Galaxy A15,9,115000.0,93000,0,Bank Transfer,1035000.0,837000,198000.0,19.13,3
+ORD-1152,2025-03-30,Douala,Ekane Paul,Business,Phones,Samsung Galaxy A15,3,115000.0,93000,0,Mobile Money,345000.0,279000,66000.0,19.13,3
+ORD-1153,2025-03-31,Douala,Ekane Paul,Business,Laptops,Dell Latitude 3440,1,395000.0,330000,0,Cash,395000.0,330000,65000.0,16.46,3
+ORD-1154,2025-03-31,Kumba,Ashu Divine,Retail,Accessories,Wireless Mouse,10,7500.0,4200,0,Mobile Money,75000.0,42000,33000.0,44.0,3
+ORD-1155,2025-04-01,Douala,Ekane Paul,Business,Accessories,Wireless Mouse,19,7500.0,4200,0,Cash,142500.0,79800,62700.0,44.0,4
+ORD-1156,2025-04-01,Kumba,Ashu Divine,School,Laptops,Dell Latitude 3440,6,395000.0,330000,10,Mobile Money,2133000.0,1980000,153000.0,7.17,4
+ORD-1157,2025-04-02,Limbe,Ewane Grace,School,Laptops,HP 250 G9 Laptop,4,285000.0,236000,0,Cash,1140000.0,944000,196000.0,17.19,4
+ORD-1158,2025-04-02,Buea,Ngalle Joy,Business,Laptops,HP 250 G9 Laptop,4,285000.0,236000,0,Mobile Money,1140000.0,944000,196000.0,17.19,4
+ORD-1159,2025-04-02,Douala,Ekane Paul,Retail,Accessories,USB Flash 64GB,4,6500.0,3800,0,Cash,26000.0,15200,10800.0,41.54,4
+ORD-1160,2025-04-02,Kumba,Ashu Divine,Business,Networking,Cat6 Cable 305m,4,65000.0,47000,0,Bank Transfer,260000.0,188000,72000.0,27.69,4
+ORD-1161,2025-04-03,Buea,Tabi Eric,Retail,Laptops,HP 250 G9 Laptop,3,285000.0,236000,0,Cash,855000.0,708000,147000.0,17.19,4
+ORD-1162,2025-04-03,Douala,Nkeng Linda,Retail,Laptops,HP 250 G9 Laptop,1,285000.0,236000,0,Cash,285000.0,236000,49000.0,17.19,4
+ORD-1163,2025-04-03,Kumba,Fon Brenda,Retail,Networking,Cat6 Cable 305m,2,65000.0,47000,0,Bank Transfer,130000.0,94000,36000.0,27.69,4
+ORD-1164,2025-04-04,Douala,Ekane Paul,Retail,Phones,Tecno Spark 20,1,78000.0,61000,0,Mobile Money,78000.0,61000,17000.0,21.79,4
+ORD-1165,2025-04-04,Kumba,Fon Brenda,Business,Accessories,USB Flash 64GB,22,6500.0,3800,5,Cash,135850.0,83600,52250.0,38.46,4
+ORD-1166,2025-04-05,Limbe,Ewane Grace,School,Accessories,Laptop Bag,8,15000.0,9000,10,Cash,108000.0,72000,36000.0,33.33,4
+ORD-1167,2025-04-05,Douala,Nkeng Linda,School,Networking,TP-Link Router AX1500,9,42000.0,30000,0,Mobile Money,378000.0,270000,108000.0,28.57,4
+ORD-1168,2025-04-05,Kumba,Ashu Divine,Retail,Phones,Samsung Galaxy A15,1,115000.0,93000,0,Bank Transfer,115000.0,93000,22000.0,19.13,4
+ORD-1169,2025-04-06,Douala,Ekane Paul,Retail,Accessories,Wireless Mouse,13,7500.0,4200,0,Mobile Money,97500.0,54600,42900.0,44.0,4
+ORD-1170,2025-04-07,Limbe,Ewane Grace,Retail,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Bank Transfer,460000.0,372000,88000.0,19.13,4
+ORD-1171,2025-04-07,Douala,Nkeng Linda,Retail,Phones,Tecno Spark 20,2,78000.0,61000,0,Bank Transfer,156000.0,122000,34000.0,21.79,4
+ORD-1172,2025-04-08,Douala,Ekane Paul,Business,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Mobile Money,460000.0,372000,88000.0,19.13,4
+ORD-1173,2025-04-09,Douala,Ekane Paul,Business,Accessories,Laptop Bag,7,15000.0,9000,0,Mobile Money,105000.0,63000,42000.0,40.0,4
+ORD-1174,2025-04-09,Kumba,Fon Brenda,School,Phones,Samsung Galaxy A15,7,115000.0,93000,0,Cash,805000.0,651000,154000.0,19.13,4
+ORD-1175,2025-04-10,Limbe,Mbua Peter,Government,Networking,TP-Link Router AX1500,20,42000.0,30000,10,Cash,756000.0,600000,156000.0,20.63,4
+ORD-1176,2025-04-10,Buea,Ngalle Joy,Retail,Laptops,HP 250 G9 Laptop,1,285000.0,236000,0,Mobile Money,285000.0,236000,49000.0,17.19,4
+ORD-1177,2025-04-10,Douala,Nkeng Linda,Business,Accessories,Laptop Bag,16,15000.0,9000,0,Mobile Money,240000.0,144000,96000.0,40.0,4
+ORD-1178,2025-04-11,Limbe,Ewane Grace,Business,Accessories,Laptop Bag,4,15000.0,9000,0,Cash,60000.0,36000,24000.0,40.0,4
+ORD-1179,2025-04-11,Douala,Ekane Paul,School,Laptops,HP 250 G9 Laptop,6,285000.0,236000,5,Mobile Money,1624500.0,1416000,208500.0,12.83,4
+ORD-1180,2025-04-11,Kumba,Fon Brenda,School,Laptops,Dell Latitude 3440,8,395000.0,330000,0,Cash,3160000.0,2640000,520000.0,16.46,4
+ORD-1181,2025-04-12,Limbe,Ewane Grace,Retail,Printers,HP LaserJet M111w,3,98000.0,79000,0,Bank Transfer,294000.0,237000,57000.0,19.39,4
+ORD-1182,2025-04-12,Douala,Ekane Paul,Retail,Accessories,USB Flash 64GB,16,6500.0,3800,5,Mobile Money,98800.0,60800,38000.0,38.46,4
+ORD-1183,2025-04-13,Buea,Ngalle Joy,Retail,Accessories,USB Flash 64GB,11,6500.0,3800,0,Mobile Money,71500.0,41800,29700.0,41.54,4
+ORD-1184,2025-04-13,Douala,Nkeng Linda,Business,Laptops,Dell Latitude 3440,1,395000.0,330000,0,Cash,395000.0,330000,65000.0,16.46,4
+ORD-1185,2025-04-13,Kumba,Fon Brenda,Retail,Laptops,HP 250 G9 Laptop,1,285000.0,236000,0,Cash,285000.0,236000,49000.0,17.19,4
+ORD-1186,2025-04-14,Limbe,Mbua Peter,Government,Printers,Canon PIXMA G3410,5,125000.0,101000,0,Mobile Money,625000.0,505000,120000.0,19.2,4
+ORD-1187,2025-04-14,Buea,Ngalle Joy,Government,Accessories,USB Flash 64GB,19,6500.0,3800,0,Mobile Money,123500.0,72200,51300.0,41.54,4
+ORD-1188,2025-04-14,Kumba,Fon Brenda,Business,Phones,Samsung Galaxy A15,1,115000.0,93000,0,Mobile Money,115000.0,93000,22000.0,19.13,4
+ORD-1189,2025-04-15,Douala,Nkeng Linda,Retail,Phones,Tecno Spark 20,4,78000.0,61000,0,Mobile Money,312000.0,244000,68000.0,21.79,4
+ORD-1190,2025-04-15,Kumba,Fon Brenda,Government,Accessories,Wireless Mouse,12,7500.0,4200,0,Mobile Money,90000.0,50400,39600.0,44.0,4
+ORD-1191,2025-04-16,Limbe,Mbua Peter,Business,Accessories,Wireless Mouse,7,7500.0,4200,5,Bank Transfer,49875.0,29400,20475.0,41.05,4
+ORD-1192,2025-04-16,Buea,Tabi Eric,Business,Accessories,Laptop Bag,23,15000.0,9000,0,Mobile Money,345000.0,207000,138000.0,40.0,4
+ORD-1193,2025-04-16,Douala,Ekane Paul,Retail,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Mobile Money,460000.0,372000,88000.0,19.13,4
+ORD-1194,2025-04-16,Kumba,Ashu Divine,School,Phones,Tecno Spark 20,7,78000.0,61000,5,Mobile Money,518700.0,427000,91700.0,17.68,4
+ORD-1195,2025-04-17,Limbe,Mbua Peter,Retail,Phones,Tecno Spark 20,2,78000.0,61000,0,Bank Transfer,156000.0,122000,34000.0,21.79,4
+ORD-1196,2025-04-17,Douala,Nkeng Linda,Retail,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Cash,460000.0,372000,88000.0,19.13,4
+ORD-1197,2025-04-17,Kumba,Fon Brenda,Business,Printers,HP LaserJet M111w,1,98000.0,79000,0,Cash,98000.0,79000,19000.0,19.39,4
+ORD-1198,2025-04-18,Limbe,Mbua Peter,Retail,Accessories,USB Flash 64GB,16,6500.0,3800,0,Mobile Money,104000.0,60800,43200.0,41.54,4
+ORD-1199,2025-04-18,Kumba,Ashu Divine,School,Phones,Samsung Galaxy A15,7,115000.0,93000,0,Mobile Money,805000.0,651000,154000.0,19.13,4
+ORD-1200,2025-04-19,Douala,Nkeng Linda,School,Phones,Samsung Galaxy A15,7,115000.0,93000,10,Cash,724500.0,651000,73500.0,10.14,4
+ORD-1201,2025-04-19,Kumba,Ashu Divine,Business,Printers,HP LaserJet M111w,4,98000.0,79000,0,Cash,392000.0,316000,76000.0,19.39,4
+ORD-1202,2025-04-20,Limbe,Ewane Grace,Retail,Laptops,HP 250 G9 Laptop,4,285000.0,236000,0,Mobile Money,1140000.0,944000,196000.0,17.19,4
+ORD-1203,2025-04-20,Kumba,Ashu Divine,Retail,Accessories,Wireless Mouse,12,7500.0,4200,5,Cash,85500.0,50400,35100.0,41.05,4
+ORD-1204,2025-04-21,Limbe,Ewane Grace,Business,Networking,TP-Link Router AX1500,11,42000.0,30000,0,Bank Transfer,462000.0,330000,132000.0,28.57,4
+ORD-1205,2025-04-21,Douala,Ekane Paul,Retail,Networking,Cat6 Cable 305m,3,65000.0,47000,0,Cash,195000.0,141000,54000.0,27.69,4
+ORD-1206,2025-04-22,Buea,Ngalle Joy,Business,Laptops,Dell Latitude 3440,1,395000.0,330000,0,Bank Transfer,395000.0,330000,65000.0,16.46,4
+ORD-1207,2025-04-22,Douala,Nkeng Linda,Retail,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Bank Transfer,460000.0,372000,88000.0,19.13,4
+ORD-1208,2025-04-22,Kumba,Ashu Divine,Retail,Networking,TP-Link Router AX1500,9,42000.0,30000,0,Mobile Money,378000.0,270000,108000.0,28.57,4
+ORD-1209,2025-04-23,Kumba,Ashu Divine,Retail,Networking,Cat6 Cable 305m,1,65000.0,47000,0,Bank Transfer,65000.0,47000,18000.0,27.69,4
+ORD-1210,2025-04-24,Limbe,Ewane Grace,Retail,Networking,Cat6 Cable 305m,4,65000.0,47000,0,Bank Transfer,260000.0,188000,72000.0,27.69,4
+ORD-1211,2025-04-24,Douala,Nkeng Linda,School,Accessories,Wireless Mouse,7,7500.0,4200,0,Cash,52500.0,29400,23100.0,44.0,4
+ORD-1212,2025-04-24,Kumba,Ashu Divine,School,Networking,Cat6 Cable 305m,7,65000.0,47000,5,Cash,432250.0,329000,103250.0,23.89,4
+ORD-1213,2025-04-25,Limbe,Mbua Peter,Business,Printers,Canon PIXMA G3410,4,125000.0,101000,0,Mobile Money,500000.0,404000,96000.0,19.2,4
+ORD-1214,2025-04-25,Douala,Nkeng Linda,Retail,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Bank Transfer,460000.0,372000,88000.0,19.13,4
+ORD-1215,2025-04-26,Buea,Tabi Eric,School,Accessories,USB Flash 64GB,3,6500.0,3800,0,Mobile Money,19500.0,11400,8100.0,41.54,4
+ORD-1216,2025-04-26,Douala,Ekane Paul,Retail,Networking,TP-Link Router AX1500,3,42000.0,30000,0,Cash,126000.0,90000,36000.0,28.57,4
+ORD-1217,2025-04-27,Limbe,Ewane Grace,Business,Phones,Tecno Spark 20,2,78000.0,61000,0,Mobile Money,156000.0,122000,34000.0,21.79,4
+ORD-1218,2025-04-27,Douala,Ekane Paul,Government,Networking,Cat6 Cable 305m,3,65000.0,47000,0,Cash,195000.0,141000,54000.0,27.69,4
+ORD-1219,2025-04-28,Douala,Nkeng Linda,Retail,Networking,Cat6 Cable 305m,3,65000.0,47000,0,Cash,195000.0,141000,54000.0,27.69,4
+ORD-1220,2025-04-28,Kumba,Ashu Divine,Retail,Accessories,Laptop Bag,24,15000.0,9000,0,Cash,360000.0,216000,144000.0,40.0,4
+ORD-1221,2025-04-29,Limbe,Ewane Grace,Government,Phones,Tecno Spark 20,4,78000.0,61000,0,Cash,312000.0,244000,68000.0,21.79,4
+ORD-1222,2025-04-29,Douala,Ekane Paul,Retail,Laptops,Dell Latitude 3440,2,395000.0,330000,0,Cash,790000.0,660000,130000.0,16.46,4
+ORD-1223,2025-04-30,Buea,Tabi Eric,School,Phones,Tecno Spark 20,8,78000.0,61000,0,Mobile Money,624000.0,488000,136000.0,21.79,4
+ORD-1224,2025-04-30,Douala,Ekane Paul,School,Accessories,USB Flash 64GB,13,6500.0,3800,10,Mobile Money,76050.0,49400,26650.0,35.04,4
+ORD-1225,2025-05-01,Limbe,Ewane Grace,Business,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Mobile Money,230000.0,186000,44000.0,19.13,5
+ORD-1226,2025-05-01,Buea,Tabi Eric,Business,Printers,Canon PIXMA G3410,4,125000.0,101000,0,Cash,500000.0,404000,96000.0,19.2,5
+ORD-1227,2025-05-01,Douala,Ekane Paul,Business,Laptops,Dell Latitude 3440,4,395000.0,330000,0,Mobile Money,1580000.0,1320000,260000.0,16.46,5
+ORD-1228,2025-05-02,Limbe,Mbua Peter,School,Accessories,Laptop Bag,22,15000.0,9000,0,Mobile Money,330000.0,198000,132000.0,40.0,5
+ORD-1229,2025-05-02,Buea,Tabi Eric,Retail,Accessories,USB Flash 64GB,11,6500.0,3800,0,Cash,71500.0,41800,29700.0,41.54,5
+ORD-1230,2025-05-02,Douala,Ekane Paul,School,Phones,Samsung Galaxy A15,5,115000.0,93000,0,Mobile Money,575000.0,465000,110000.0,19.13,5
+ORD-1231,2025-05-03,Buea,Tabi Eric,Government,Networking,Cat6 Cable 305m,6,65000.0,47000,10,Mobile Money,351000.0,282000,69000.0,19.66,5
+ORD-1232,2025-05-03,Douala,Nkeng Linda,Business,Networking,TP-Link Router AX1500,21,42000.0,30000,0,Mobile Money,882000.0,630000,252000.0,28.57,5
+ORD-1233,2025-05-04,Limbe,Ewane Grace,Retail,Laptops,Dell Latitude 3440,3,395000.0,330000,0,Bank Transfer,1185000.0,990000,195000.0,16.46,5
+ORD-1234,2025-05-04,Buea,Ngalle Joy,Retail,Accessories,Laptop Bag,15,15000.0,9000,0,Bank Transfer,225000.0,135000,90000.0,40.0,5
+ORD-1235,2025-05-05,Limbe,Ewane Grace,Retail,Accessories,Wireless Mouse,20,7500.0,4200,0,Bank Transfer,150000.0,84000,66000.0,44.0,5
+ORD-1236,2025-05-06,Douala,Nkeng Linda,School,Printers,HP LaserJet M111w,10,98000.0,79000,10,Mobile Money,882000.0,790000,92000.0,10.43,5
+ORD-1237,2025-05-06,Kumba,Fon Brenda,Retail,Accessories,Laptop Bag,23,15000.0,9000,5,Mobile Money,327750.0,207000,120750.0,36.84,5
+ORD-1238,2025-05-07,Limbe,Ewane Grace,Government,Phones,Samsung Galaxy A15,7,115000.0,93000,5,Mobile Money,764750.0,651000,113750.0,14.87,5
+ORD-1239,2025-05-07,Douala,Nkeng Linda,Retail,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Bank Transfer,230000.0,186000,44000.0,19.13,5
+ORD-1240,2025-05-08,Limbe,Ewane Grace,School,Phones,Tecno Spark 20,6,78000.0,61000,0,Cash,468000.0,366000,102000.0,21.79,5
+ORD-1241,2025-05-08,Douala,Nkeng Linda,Business,Printers,Canon PIXMA G3410,2,125000.0,101000,0,Mobile Money,250000.0,202000,48000.0,19.2,5
+ORD-1242,2025-05-08,Kumba,Fon Brenda,School,Laptops,Dell Latitude 3440,8,395000.0,330000,0,Mobile Money,3160000.0,2640000,520000.0,16.46,5
+ORD-1243,2025-05-09,Limbe,Ewane Grace,Government,Laptops,Dell Latitude 3440,5,395000.0,330000,10,Cash,1777500.0,1650000,127500.0,7.17,5
+ORD-1244,2025-05-09,Buea,Ngalle Joy,Business,Accessories,Wireless Mouse,13,7500.0,4200,0,Mobile Money,97500.0,54600,42900.0,44.0,5
+ORD-1245,2025-05-09,Douala,Nkeng Linda,School,Phones,Tecno Spark 20,9,78000.0,61000,0,Mobile Money,702000.0,549000,153000.0,21.79,5
+ORD-1246,2025-05-10,Douala,Ekane Paul,Retail,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Cash,230000.0,186000,44000.0,19.13,5
+ORD-1247,2025-05-11,Limbe,Ewane Grace,Retail,Networking,Cat6 Cable 305m,4,65000.0,47000,0,Mobile Money,260000.0,188000,72000.0,27.69,5
+ORD-1248,2025-05-11,Buea,Tabi Eric,Retail,Networking,TP-Link Router AX1500,12,42000.0,30000,0,Cash,504000.0,360000,144000.0,28.57,5
+ORD-1249,2025-05-11,Douala,Ekane Paul,Government,Phones,Tecno Spark 20,4,78000.0,61000,0,Mobile Money,312000.0,244000,68000.0,21.79,5
+ORD-1250,2025-05-11,Kumba,Fon Brenda,Business,Printers,Canon PIXMA G3410,1,125000.0,101000,0,Mobile Money,125000.0,101000,24000.0,19.2,5
+ORD-1251,2025-05-12,Limbe,Mbua Peter,Business,Accessories,Wireless Mouse,5,7500.0,4200,0,Mobile Money,37500.0,21000,16500.0,44.0,5
+ORD-1252,2025-05-12,Douala,Nkeng Linda,Retail,Networking,Cat6 Cable 305m,2,65000.0,47000,0,Mobile Money,130000.0,94000,36000.0,27.69,5
+ORD-1253,2025-05-13,Buea,Tabi Eric,Retail,Accessories,Laptop Bag,15,15000.0,9000,10,Mobile Money,202500.0,135000,67500.0,33.33,5
+ORD-1254,2025-05-13,Douala,Ekane Paul,School,Networking,TP-Link Router AX1500,8,42000.0,30000,0,Bank Transfer,336000.0,240000,96000.0,28.57,5
+ORD-1255,2025-05-13,Kumba,Fon Brenda,Business,Accessories,Wireless Mouse,14,7500.0,4200,0,Cash,105000.0,58800,46200.0,44.0,5
+ORD-1256,2025-05-14,Limbe,Ewane Grace,Retail,Networking,TP-Link Router AX1500,4,42000.0,30000,0,Mobile Money,168000.0,120000,48000.0,28.57,5
+ORD-1257,2025-05-14,Buea,Ngalle Joy,Retail,Phones,Samsung Galaxy A15,3,115000.0,93000,0,Mobile Money,345000.0,279000,66000.0,19.13,5
+ORD-1258,2025-05-14,Douala,Ekane Paul,Government,Phones,Tecno Spark 20,4,78000.0,61000,0,Mobile Money,312000.0,244000,68000.0,21.79,5
+ORD-1259,2025-05-14,Kumba,Ashu Divine,School,Accessories,USB Flash 64GB,19,6500.0,3800,0,Cash,123500.0,72200,51300.0,41.54,5
+ORD-1260,2025-05-15,Buea,Ngalle Joy,Business,Printers,HP LaserJet M111w,1,98000.0,79000,0,Bank Transfer,98000.0,79000,19000.0,19.39,5
+ORD-1261,2025-05-15,Douala,Nkeng Linda,Retail,Printers,HP LaserJet M111w,3,98000.0,79000,0,Mobile Money,294000.0,237000,57000.0,19.39,5
+ORD-1262,2025-05-16,Buea,Tabi Eric,School,Phones,Samsung Galaxy A15,7,115000.0,93000,0,Mobile Money,805000.0,651000,154000.0,19.13,5
+ORD-1263,2025-05-16,Douala,Ekane Paul,Business,Accessories,USB Flash 64GB,22,6500.0,3800,10,Mobile Money,128700.0,83600,45100.0,35.04,5
+ORD-1264,2025-05-17,Limbe,Ewane Grace,Retail,Phones,Tecno Spark 20,4,78000.0,61000,0,Mobile Money,312000.0,244000,68000.0,21.79,5
+ORD-1265,2025-05-17,Buea,Ngalle Joy,School,Networking,TP-Link Router AX1500,13,42000.0,30000,5,Mobile Money,518700.0,390000,128700.0,24.81,5
+ORD-1266,2025-05-17,Douala,Ekane Paul,School,Networking,TP-Link Router AX1500,24,42000.0,30000,0,Mobile Money,1008000.0,720000,288000.0,28.57,5
+ORD-1267,2025-05-18,Douala,Nkeng Linda,Retail,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Cash,230000.0,186000,44000.0,19.13,5
+ORD-1268,2025-05-20,Limbe,Mbua Peter,Retail,Phones,Samsung Galaxy A15,3,115000.0,93000,0,Bank Transfer,345000.0,279000,66000.0,19.13,5
+ORD-1269,2025-05-20,Buea,Tabi Eric,Retail,Accessories,USB Flash 64GB,11,6500.0,3800,0,Mobile Money,71500.0,41800,29700.0,41.54,5
+ORD-1270,2025-05-20,Douala,Ekane Paul,Business,Laptops,HP 250 G9 Laptop,3,285000.0,236000,0,Cash,855000.0,708000,147000.0,17.19,5
+ORD-1271,2025-05-21,Limbe,Mbua Peter,Government,Phones,Tecno Spark 20,8,78000.0,61000,5,Mobile Money,592800.0,488000,104800.0,17.68,5
+ORD-1272,2025-05-21,Douala,Ekane Paul,Retail,Printers,HP LaserJet M111w,1,98000.0,79000,0,Mobile Money,98000.0,79000,19000.0,19.39,5
+ORD-1273,2025-05-22,Limbe,Ewane Grace,Business,Printers,Canon PIXMA G3410,2,125000.0,101000,0,Bank Transfer,250000.0,202000,48000.0,19.2,5
+ORD-1274,2025-05-22,Buea,Tabi Eric,Government,Laptops,HP 250 G9 Laptop,7,285000.0,236000,0,Cash,1995000.0,1652000,343000.0,17.19,5
+ORD-1275,2025-05-23,Limbe,Mbua Peter,Retail,Accessories,Wireless Mouse,15,7500.0,4200,0,Mobile Money,112500.0,63000,49500.0,44.0,5
+ORD-1276,2025-05-23,Douala,Nkeng Linda,Business,Accessories,Laptop Bag,24,15000.0,9000,0,Mobile Money,360000.0,216000,144000.0,40.0,5
+ORD-1277,2025-05-24,Buea,Tabi Eric,Retail,Phones,Tecno Spark 20,2,78000.0,61000,0,Bank Transfer,156000.0,122000,34000.0,21.79,5
+ORD-1278,2025-05-24,Douala,Nkeng Linda,Retail,Phones,Tecno Spark 20,4,78000.0,61000,0,Cash,312000.0,244000,68000.0,21.79,5
+ORD-1279,2025-05-24,Kumba,Ashu Divine,Retail,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Mobile Money,230000.0,186000,44000.0,19.13,5
+ORD-1280,2025-05-25,Douala,Nkeng Linda,Retail,Accessories,Laptop Bag,9,15000.0,9000,0,Mobile Money,135000.0,81000,54000.0,40.0,5
+ORD-1281,2025-05-26,Limbe,Ewane Grace,Retail,Printers,Canon PIXMA G3410,2,125000.0,101000,0,Bank Transfer,250000.0,202000,48000.0,19.2,5
+ORD-1282,2025-05-26,Buea,Ngalle Joy,Retail,Laptops,Dell Latitude 3440,1,395000.0,330000,0,Cash,395000.0,330000,65000.0,16.46,5
+ORD-1283,2025-05-26,Douala,Nkeng Linda,Business,Accessories,Wireless Mouse,19,7500.0,4200,0,Mobile Money,142500.0,79800,62700.0,44.0,5
+ORD-1284,2025-05-27,Douala,Ekane Paul,Retail,Phones,Samsung Galaxy A15,3,115000.0,93000,0,Bank Transfer,345000.0,279000,66000.0,19.13,5
+ORD-1285,2025-05-28,Buea,Tabi Eric,Retail,Accessories,Laptop Bag,24,15000.0,9000,0,Mobile Money,360000.0,216000,144000.0,40.0,5
+ORD-1286,2025-05-28,Douala,Ekane Paul,Government,Accessories,USB Flash 64GB,4,6500.0,3800,0,Cash,26000.0,15200,10800.0,41.54,5
+ORD-1287,2025-05-29,Limbe,Mbua Peter,Retail,Networking,Cat6 Cable 305m,4,65000.0,47000,0,Mobile Money,260000.0,188000,72000.0,27.69,5
+ORD-1288,2025-05-29,Buea,Ngalle Joy,Government,Phones,Samsung Galaxy A15,7,115000.0,93000,5,Cash,764750.0,651000,113750.0,14.87,5
+ORD-1289,2025-05-29,Douala,Ekane Paul,School,Accessories,USB Flash 64GB,21,6500.0,3800,0,Mobile Money,136500.0,79800,56700.0,41.54,5
+ORD-1290,2025-05-30,Douala,Ekane Paul,School,Accessories,Wireless Mouse,12,7500.0,4200,0,Mobile Money,90000.0,50400,39600.0,44.0,5
+ORD-1291,2025-05-31,Buea,Ngalle Joy,Business,Accessories,Laptop Bag,12,15000.0,9000,10,Mobile Money,162000.0,108000,54000.0,33.33,5
+ORD-1292,2025-05-31,Douala,Nkeng Linda,Government,Phones,Samsung Galaxy A15,7,115000.0,93000,0,Bank Transfer,805000.0,651000,154000.0,19.13,5
+ORD-1293,2025-06-01,Limbe,Mbua Peter,Retail,Networking,Cat6 Cable 305m,2,65000.0,47000,0,Cash,130000.0,94000,36000.0,27.69,6
+ORD-1294,2025-06-01,Buea,Ngalle Joy,Retail,Phones,Samsung Galaxy A15,3,115000.0,93000,0,Mobile Money,345000.0,279000,66000.0,19.13,6
+ORD-1295,2025-06-01,Kumba,Ashu Divine,Business,Laptops,Dell Latitude 3440,4,395000.0,330000,0,Mobile Money,1580000.0,1320000,260000.0,16.46,6
+ORD-1296,2025-06-02,Limbe,Ewane Grace,Retail,Networking,Cat6 Cable 305m,1,65000.0,47000,0,Bank Transfer,65000.0,47000,18000.0,27.69,6
+ORD-1297,2025-06-02,Douala,Nkeng Linda,Retail,Phones,Samsung Galaxy A15,1,115000.0,93000,0,Cash,115000.0,93000,22000.0,19.13,6
+ORD-1298,2025-06-03,Douala,Ekane Paul,Retail,Accessories,Wireless Mouse,25,7500.0,4200,0,Bank Transfer,187500.0,105000,82500.0,44.0,6
+ORD-1299,2025-06-03,Kumba,Ashu Divine,Business,Laptops,Dell Latitude 3440,2,395000.0,330000,0,Bank Transfer,790000.0,660000,130000.0,16.46,6
+ORD-1300,2025-06-04,Buea,Ngalle Joy,Retail,Laptops,HP 250 G9 Laptop,3,285000.0,236000,0,Bank Transfer,855000.0,708000,147000.0,17.19,6
+ORD-1301,2025-06-04,Douala,Ekane Paul,Retail,Laptops,HP 250 G9 Laptop,3,285000.0,236000,0,Mobile Money,855000.0,708000,147000.0,17.19,6
+ORD-1302,2025-06-05,Buea,Tabi Eric,Retail,Laptops,HP 250 G9 Laptop,1,285000.0,236000,0,Bank Transfer,285000.0,236000,49000.0,17.19,6
+ORD-1303,2025-06-05,Douala,Ekane Paul,Retail,Accessories,Wireless Mouse,9,7500.0,4200,0,Cash,67500.0,37800,29700.0,44.0,6
+ORD-1304,2025-06-06,Limbe,Mbua Peter,Government,Accessories,Laptop Bag,17,15000.0,9000,0,Mobile Money,255000.0,153000,102000.0,40.0,6
+ORD-1305,2025-06-06,Douala,Ekane Paul,School,Laptops,HP 250 G9 Laptop,3,285000.0,236000,0,Bank Transfer,855000.0,708000,147000.0,17.19,6
+ORD-1306,2025-06-06,Kumba,Fon Brenda,Retail,Accessories,Laptop Bag,9,15000.0,9000,0,Bank Transfer,135000.0,81000,54000.0,40.0,6
+ORD-1307,2025-06-07,Douala,Nkeng Linda,Retail,Networking,Cat6 Cable 305m,4,65000.0,47000,0,Bank Transfer,260000.0,188000,72000.0,27.69,6
+ORD-1308,2025-06-08,Limbe,Mbua Peter,Retail,Accessories,Wireless Mouse,10,7500.0,4200,0,Cash,75000.0,42000,33000.0,44.0,6
+ORD-1309,2025-06-08,Douala,Ekane Paul,Retail,Accessories,USB Flash 64GB,9,6500.0,3800,0,Bank Transfer,58500.0,34200,24300.0,41.54,6
+ORD-1310,2025-06-09,Limbe,Ewane Grace,Retail,Networking,TP-Link Router AX1500,25,42000.0,30000,5,Cash,997500.0,750000,247500.0,24.81,6
+ORD-1311,2025-06-09,Buea,Ngalle Joy,Business,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Mobile Money,230000.0,186000,44000.0,19.13,6
+ORD-1312,2025-06-10,Buea,Ngalle Joy,Retail,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Bank Transfer,460000.0,372000,88000.0,19.13,6
+ORD-1313,2025-06-10,Douala,Ekane Paul,Retail,Accessories,Wireless Mouse,21,7500.0,4200,10,Cash,141750.0,88200,53550.0,37.78,6
+ORD-1314,2025-06-11,Kumba,Fon Brenda,Business,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Cash,230000.0,186000,44000.0,19.13,6
+ORD-1315,2025-06-12,Douala,Ekane Paul,Retail,Printers,Canon PIXMA G3410,3,125000.0,101000,0,Cash,375000.0,303000,72000.0,19.2,6
+ORD-1316,2025-06-12,Kumba,Fon Brenda,Retail,Accessories,Wireless Mouse,12,7500.0,4200,0,Cash,90000.0,50400,39600.0,44.0,6
+ORD-1317,2025-06-13,Buea,Ngalle Joy,Retail,Accessories,Wireless Mouse,7,7500.0,4200,10,Bank Transfer,47250.0,29400,17850.0,37.78,6
+ORD-1318,2025-06-14,Douala,Nkeng Linda,Retail,Printers,Canon PIXMA G3410,3,125000.0,101000,0,Mobile Money,375000.0,303000,72000.0,19.2,6
+ORD-1319,2025-06-15,Buea,Tabi Eric,School,Laptops,HP 250 G9 Laptop,7,285000.0,236000,10,Cash,1795500.0,1652000,143500.0,7.99,6
+ORD-1320,2025-06-15,Douala,Nkeng Linda,Retail,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Bank Transfer,460000.0,372000,88000.0,19.13,6
+ORD-1321,2025-06-15,Kumba,Fon Brenda,Business,Printers,Canon PIXMA G3410,1,125000.0,101000,0,Mobile Money,125000.0,101000,24000.0,19.2,6
+ORD-1322,2025-06-16,Limbe,Ewane Grace,School,Phones,Samsung Galaxy A15,6,115000.0,93000,0,Cash,690000.0,558000,132000.0,19.13,6
+ORD-1323,2025-06-16,Buea,Ngalle Joy,Business,Accessories,Laptop Bag,21,15000.0,9000,0,Mobile Money,315000.0,189000,126000.0,40.0,6
+ORD-1324,2025-06-16,Douala,Ekane Paul,Business,Networking,TP-Link Router AX1500,23,42000.0,30000,10,Mobile Money,869400.0,690000,179400.0,20.63,6
+ORD-1325,2025-06-16,Kumba,Fon Brenda,Retail,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Bank Transfer,230000.0,186000,44000.0,19.13,6
+ORD-1326,2025-06-17,Buea,Tabi Eric,Retail,Accessories,USB Flash 64GB,19,6500.0,3800,0,Bank Transfer,123500.0,72200,51300.0,41.54,6
+ORD-1327,2025-06-17,Douala,Ekane Paul,Retail,Accessories,Laptop Bag,15,15000.0,9000,0,Cash,225000.0,135000,90000.0,40.0,6
+ORD-1328,2025-06-17,Kumba,Fon Brenda,Government,Accessories,USB Flash 64GB,3,6500.0,3800,0,Cash,19500.0,11400,8100.0,41.54,6
+ORD-1329,2025-06-18,Limbe,Mbua Peter,Retail,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Bank Transfer,230000.0,186000,44000.0,19.13,6
+ORD-1330,2025-06-18,Buea,Ngalle Joy,Retail,Phones,Samsung Galaxy A15,3,115000.0,93000,0,Cash,345000.0,279000,66000.0,19.13,6
+ORD-1331,2025-06-18,Kumba,Ashu Divine,Retail,Printers,HP LaserJet M111w,2,98000.0,79000,0,Mobile Money,196000.0,158000,38000.0,19.39,6
+ORD-1332,2025-06-19,Douala,Ekane Paul,School,Phones,Tecno Spark 20,6,78000.0,61000,0,Mobile Money,468000.0,366000,102000.0,21.79,6
+ORD-1333,2025-06-20,Limbe,Mbua Peter,Business,Accessories,USB Flash 64GB,12,6500.0,3800,10,Mobile Money,70200.0,45600,24600.0,35.04,6
+ORD-1334,2025-06-20,Douala,Ekane Paul,Business,Laptops,HP 250 G9 Laptop,1,285000.0,236000,0,Cash,285000.0,236000,49000.0,17.19,6
+ORD-1335,2025-06-21,Limbe,Ewane Grace,Retail,Accessories,USB Flash 64GB,16,6500.0,3800,0,Mobile Money,104000.0,60800,43200.0,41.54,6
+ORD-1336,2025-06-21,Buea,Tabi Eric,Retail,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Bank Transfer,230000.0,186000,44000.0,19.13,6
+ORD-1337,2025-06-21,Kumba,Fon Brenda,School,Phones,Samsung Galaxy A15,9,115000.0,93000,5,Mobile Money,983250.0,837000,146250.0,14.87,6
+ORD-1338,2025-06-22,Limbe,Ewane Grace,Government,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Mobile Money,460000.0,372000,88000.0,19.13,6
+ORD-1339,2025-06-23,Limbe,Ewane Grace,Retail,Accessories,Wireless Mouse,24,7500.0,4200,0,Bank Transfer,180000.0,100800,79200.0,44.0,6
+ORD-1340,2025-06-23,Douala,Nkeng Linda,School,Phones,Samsung Galaxy A15,7,115000.0,93000,0,Bank Transfer,805000.0,651000,154000.0,19.13,6
+ORD-1341,2025-06-23,Kumba,Fon Brenda,Retail,Accessories,USB Flash 64GB,21,6500.0,3800,0,Cash,136500.0,79800,56700.0,41.54,6
+ORD-1342,2025-06-24,Douala,Nkeng Linda,Retail,Phones,Tecno Spark 20,1,78000.0,61000,0,Bank Transfer,78000.0,61000,17000.0,21.79,6
+ORD-1343,2025-06-24,Kumba,Ashu Divine,Business,Phones,Tecno Spark 20,2,78000.0,61000,0,Mobile Money,156000.0,122000,34000.0,21.79,6
+ORD-1344,2025-06-25,Limbe,Ewane Grace,Business,Printers,Canon PIXMA G3410,2,125000.0,101000,0,Cash,250000.0,202000,48000.0,19.2,6
+ORD-1345,2025-06-25,Buea,Tabi Eric,Retail,Accessories,USB Flash 64GB,24,6500.0,3800,0,Cash,156000.0,91200,64800.0,41.54,6
+ORD-1346,2025-06-25,Douala,Nkeng Linda,Retail,Phones,Samsung Galaxy A15,1,115000.0,93000,0,Bank Transfer,115000.0,93000,22000.0,19.13,6
+ORD-1347,2025-06-25,Kumba,Ashu Divine,Government,Accessories,Wireless Mouse,13,7500.0,4200,5,Cash,92625.0,54600,38025.0,41.05,6
+ORD-1348,2025-06-26,Buea,Tabi Eric,Retail,Accessories,Laptop Bag,15,15000.0,9000,10,Mobile Money,202500.0,135000,67500.0,33.33,6
+ORD-1349,2025-06-26,Douala,Ekane Paul,Retail,Accessories,Wireless Mouse,19,7500.0,4200,10,Cash,128250.0,79800,48450.0,37.78,6
+ORD-1350,2025-06-26,Kumba,Fon Brenda,Retail,Accessories,Wireless Mouse,15,7500.0,4200,0,Mobile Money,112500.0,63000,49500.0,44.0,6
+ORD-1351,2025-06-27,Kumba,Ashu Divine,School,Accessories,USB Flash 64GB,25,6500.0,3800,0,Cash,162500.0,95000,67500.0,41.54,6
+ORD-1352,2025-06-28,Douala,Ekane Paul,Retail,Laptops,Dell Latitude 3440,2,395000.0,330000,0,Mobile Money,790000.0,660000,130000.0,16.46,6
+ORD-1353,2025-06-28,Kumba,Fon Brenda,Retail,Accessories,Wireless Mouse,23,7500.0,4200,0,Bank Transfer,172500.0,96600,75900.0,44.0,6
+ORD-1354,2025-06-29,Douala,Ekane Paul,Retail,Accessories,Laptop Bag,8,15000.0,9000,5,Cash,114000.0,72000,42000.0,36.84,6
+ORD-1355,2025-06-30,Limbe,Ewane Grace,School,Laptops,HP 250 G9 Laptop,6,285000.0,236000,0,Bank Transfer,1710000.0,1416000,294000.0,17.19,6
+ORD-1356,2025-06-30,Douala,Ekane Paul,Retail,Networking,Cat6 Cable 305m,1,65000.0,47000,0,Mobile Money,65000.0,47000,18000.0,27.69,6
+ORD-1357,2025-07-02,Buea,Ngalle Joy,Business,Accessories,Wireless Mouse,11,7500.0,4200,5,Bank Transfer,78375.0,46200,32175.0,41.05,7
+ORD-1358,2025-07-02,Douala,Nkeng Linda,Business,Phones,Samsung Galaxy A15,3,115000.0,93000,0,Cash,345000.0,279000,66000.0,19.13,7
+ORD-1359,2025-07-02,Kumba,Ashu Divine,Retail,Phones,Samsung Galaxy A15,1,115000.0,93000,0,Mobile Money,115000.0,93000,22000.0,19.13,7
+ORD-1360,2025-07-05,Buea,Tabi Eric,Retail,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Cash,230000.0,186000,44000.0,19.13,7
+ORD-1361,2025-07-06,Douala,Nkeng Linda,Business,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Mobile Money,230000.0,186000,44000.0,19.13,7
+ORD-1362,2025-07-06,Kumba,Ashu Divine,Business,Phones,Samsung Galaxy A15,1,115000.0,93000,0,Cash,115000.0,93000,22000.0,19.13,7
+ORD-1363,2025-07-07,Douala,Ekane Paul,Retail,Accessories,USB Flash 64GB,3,6500.0,3800,0,Bank Transfer,19500.0,11400,8100.0,41.54,7
+ORD-1364,2025-07-07,Kumba,Fon Brenda,Business,Laptops,Dell Latitude 3440,3,395000.0,330000,0,Mobile Money,1185000.0,990000,195000.0,16.46,7
+ORD-1365,2025-07-08,Limbe,Ewane Grace,Retail,Phones,Tecno Spark 20,3,78000.0,61000,0,Mobile Money,234000.0,183000,51000.0,21.79,7
+ORD-1366,2025-07-08,Buea,Tabi Eric,Government,Accessories,Wireless Mouse,12,7500.0,4200,10,Cash,81000.0,50400,30600.0,37.78,7
+ORD-1367,2025-07-08,Kumba,Ashu Divine,Retail,Accessories,Wireless Mouse,15,7500.0,4200,10,Cash,101250.0,63000,38250.0,37.78,7
+ORD-1368,2025-07-09,Buea,Ngalle Joy,Retail,Accessories,Laptop Bag,25,15000.0,9000,0,Bank Transfer,375000.0,225000,150000.0,40.0,7
+ORD-1369,2025-07-09,Douala,Ekane Paul,Retail,Phones,Tecno Spark 20,2,78000.0,61000,0,Mobile Money,156000.0,122000,34000.0,21.79,7
+ORD-1370,2025-07-10,Limbe,Mbua Peter,Business,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Cash,230000.0,186000,44000.0,19.13,7
+ORD-1371,2025-07-10,Buea,Ngalle Joy,Retail,Phones,Samsung Galaxy A15,1,115000.0,93000,0,Cash,115000.0,93000,22000.0,19.13,7
+ORD-1372,2025-07-10,Douala,Nkeng Linda,Business,Printers,HP LaserJet M111w,4,98000.0,79000,0,Mobile Money,392000.0,316000,76000.0,19.39,7
+ORD-1373,2025-07-11,Limbe,Mbua Peter,School,Printers,HP LaserJet M111w,6,98000.0,79000,10,Bank Transfer,529200.0,474000,55200.0,10.43,7
+ORD-1374,2025-07-12,Limbe,Mbua Peter,Retail,Accessories,Laptop Bag,25,15000.0,9000,0,Cash,375000.0,225000,150000.0,40.0,7
+ORD-1375,2025-07-12,Douala,Nkeng Linda,Retail,Accessories,Wireless Mouse,5,7500.0,4200,0,Mobile Money,37500.0,21000,16500.0,44.0,7
+ORD-1376,2025-07-13,Buea,Tabi Eric,Retail,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Mobile Money,460000.0,372000,88000.0,19.13,7
+ORD-1377,2025-07-14,Limbe,Mbua Peter,School,Accessories,Wireless Mouse,9,7500.0,4200,0,Bank Transfer,67500.0,37800,29700.0,44.0,7
+ORD-1378,2025-07-14,Buea,Ngalle Joy,Retail,Phones,Samsung Galaxy A15,1,115000.0,93000,0,Bank Transfer,115000.0,93000,22000.0,19.13,7
+ORD-1379,2025-07-15,Buea,Ngalle Joy,Business,Laptops,HP 250 G9 Laptop,3,285000.0,236000,0,Mobile Money,855000.0,708000,147000.0,17.19,7
+ORD-1380,2025-07-15,Kumba,Fon Brenda,Retail,Printers,Canon PIXMA G3410,2,125000.0,101000,0,Cash,250000.0,202000,48000.0,19.2,7
+ORD-1381,2025-07-16,Buea,Ngalle Joy,Business,Printers,Canon PIXMA G3410,2,125000.0,101000,0,Mobile Money,250000.0,202000,48000.0,19.2,7
+ORD-1382,2025-07-16,Douala,Ekane Paul,Business,Laptops,HP 250 G9 Laptop,3,285000.0,236000,0,Bank Transfer,855000.0,708000,147000.0,17.19,7
+ORD-1383,2025-07-17,Douala,Nkeng Linda,Retail,Networking,Cat6 Cable 305m,4,65000.0,47000,0,Cash,260000.0,188000,72000.0,27.69,7
+ORD-1384,2025-07-18,Limbe,Ewane Grace,Retail,Accessories,Wireless Mouse,13,7500.0,4200,10,Bank Transfer,87750.0,54600,33150.0,37.78,7
+ORD-1385,2025-07-19,Douala,Ekane Paul,School,Printers,Canon PIXMA G3410,4,125000.0,101000,0,Bank Transfer,500000.0,404000,96000.0,19.2,7
+ORD-1386,2025-07-20,Limbe,Mbua Peter,School,Networking,TP-Link Router AX1500,14,42000.0,30000,0,Bank Transfer,588000.0,420000,168000.0,28.57,7
+ORD-1387,2025-07-20,Douala,Nkeng Linda,School,Accessories,USB Flash 64GB,11,6500.0,3800,10,Cash,64350.0,41800,22550.0,35.04,7
+ORD-1388,2025-07-21,Limbe,Mbua Peter,Retail,Accessories,USB Flash 64GB,3,6500.0,3800,0,Mobile Money,19500.0,11400,8100.0,41.54,7
+ORD-1389,2025-07-21,Douala,Ekane Paul,Retail,Phones,Tecno Spark 20,3,78000.0,61000,0,Cash,234000.0,183000,51000.0,21.79,7
+ORD-1390,2025-07-22,Limbe,Ewane Grace,Retail,Accessories,Laptop Bag,8,15000.0,9000,5,Cash,114000.0,72000,42000.0,36.84,7
+ORD-1391,2025-07-22,Douala,Nkeng Linda,Retail,Printers,HP LaserJet M111w,3,98000.0,79000,0,Cash,294000.0,237000,57000.0,19.39,7
+ORD-1392,2025-07-23,Buea,Tabi Eric,Retail,Accessories,USB Flash 64GB,19,6500.0,3800,0,Cash,123500.0,72200,51300.0,41.54,7
+ORD-1393,2025-07-23,Douala,Nkeng Linda,Retail,Printers,HP LaserJet M111w,3,98000.0,79000,0,Cash,294000.0,237000,57000.0,19.39,7
+ORD-1394,2025-07-24,Douala,Nkeng Linda,Retail,Laptops,HP 250 G9 Laptop,2,285000.0,236000,0,Mobile Money,570000.0,472000,98000.0,17.19,7
+ORD-1395,2025-07-25,Buea,Ngalle Joy,Retail,Phones,Samsung Galaxy A15,3,115000.0,93000,0,Cash,345000.0,279000,66000.0,19.13,7
+ORD-1396,2025-07-25,Kumba,Fon Brenda,Retail,Networking,Cat6 Cable 305m,1,65000.0,47000,0,Cash,65000.0,47000,18000.0,27.69,7
+ORD-1397,2025-07-26,Douala,Ekane Paul,Business,Printers,HP LaserJet M111w,2,98000.0,79000,0,Bank Transfer,196000.0,158000,38000.0,19.39,7
+ORD-1398,2025-07-27,Limbe,Mbua Peter,School,Accessories,Laptop Bag,8,15000.0,9000,0,Mobile Money,120000.0,72000,48000.0,40.0,7
+ORD-1399,2025-07-27,Douala,Ekane Paul,Retail,Laptops,HP 250 G9 Laptop,2,285000.0,236000,0,Cash,570000.0,472000,98000.0,17.19,7
+ORD-1400,2025-07-28,Limbe,Mbua Peter,Retail,Accessories,Wireless Mouse,24,7500.0,4200,0,Mobile Money,180000.0,100800,79200.0,44.0,7
+ORD-1401,2025-07-28,Buea,Ngalle Joy,Retail,Phones,Tecno Spark 20,2,78000.0,61000,0,Mobile Money,156000.0,122000,34000.0,21.79,7
+ORD-1402,2025-07-28,Douala,Nkeng Linda,Retail,Accessories,Wireless Mouse,21,7500.0,4200,10,Mobile Money,141750.0,88200,53550.0,37.78,7
+ORD-1403,2025-07-28,Kumba,Fon Brenda,School,Accessories,USB Flash 64GB,22,6500.0,3800,0,Cash,143000.0,83600,59400.0,41.54,7
+ORD-1404,2025-07-29,Limbe,Ewane Grace,Business,Networking,Cat6 Cable 305m,1,65000.0,47000,0,Cash,65000.0,47000,18000.0,27.69,7
+ORD-1405,2025-07-29,Douala,Nkeng Linda,Retail,Phones,Samsung Galaxy A15,1,115000.0,93000,0,Bank Transfer,115000.0,93000,22000.0,19.13,7
+ORD-1406,2025-07-29,Kumba,Fon Brenda,Business,Printers,HP LaserJet M111w,1,98000.0,79000,0,Bank Transfer,98000.0,79000,19000.0,19.39,7
+ORD-1407,2025-07-30,Buea,Tabi Eric,Retail,Laptops,Dell Latitude 3440,3,395000.0,330000,0,Mobile Money,1185000.0,990000,195000.0,16.46,7
+ORD-1408,2025-07-30,Kumba,Fon Brenda,Business,Phones,Samsung Galaxy A15,1,115000.0,93000,0,Mobile Money,115000.0,93000,22000.0,19.13,7
+ORD-1409,2025-07-31,Limbe,Mbua Peter,Business,Accessories,Wireless Mouse,4,7500.0,4200,0,Cash,30000.0,16800,13200.0,44.0,7
+ORD-1410,2025-07-31,Buea,Tabi Eric,Retail,Phones,Tecno Spark 20,1,78000.0,61000,0,Mobile Money,78000.0,61000,17000.0,21.79,7
+ORD-1411,2025-07-31,Douala,Ekane Paul,Retail,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Mobile Money,460000.0,372000,88000.0,19.13,7
+ORD-1412,2025-08-01,Limbe,Mbua Peter,Retail,Laptops,Dell Latitude 3440,3,395000.0,330000,0,Cash,1185000.0,990000,195000.0,16.46,8
+ORD-1413,2025-08-01,Buea,Ngalle Joy,Retail,Accessories,USB Flash 64GB,18,6500.0,3800,0,Bank Transfer,117000.0,68400,48600.0,41.54,8
+ORD-1414,2025-08-01,Douala,Ekane Paul,Retail,Printers,Canon PIXMA G3410,1,125000.0,101000,0,Mobile Money,125000.0,101000,24000.0,19.2,8
+ORD-1415,2025-08-01,Kumba,Fon Brenda,Retail,Phones,Samsung Galaxy A15,1,115000.0,93000,0,Bank Transfer,115000.0,93000,22000.0,19.13,8
+ORD-1416,2025-08-02,Limbe,Mbua Peter,Government,Laptops,Dell Latitude 3440,7,395000.0,330000,10,Bank Transfer,2488500.0,2310000,178500.0,7.17,8
+ORD-1417,2025-08-02,Buea,Ngalle Joy,Business,Phones,Tecno Spark 20,4,78000.0,61000,0,Cash,312000.0,244000,68000.0,21.79,8
+ORD-1418,2025-08-02,Douala,Nkeng Linda,Retail,Laptops,Dell Latitude 3440,3,395000.0,330000,0,Mobile Money,1185000.0,990000,195000.0,16.46,8
+ORD-1419,2025-08-03,Limbe,Mbua Peter,Business,Networking,Cat6 Cable 305m,4,65000.0,47000,0,Mobile Money,260000.0,188000,72000.0,27.69,8
+ORD-1420,2025-08-03,Buea,Ngalle Joy,School,Accessories,Wireless Mouse,11,7500.0,4200,0,Cash,82500.0,46200,36300.0,44.0,8
+ORD-1421,2025-08-03,Douala,Nkeng Linda,Business,Printers,HP LaserJet M111w,1,98000.0,79000,0,Cash,98000.0,79000,19000.0,19.39,8
+ORD-1422,2025-08-03,Kumba,Ashu Divine,Retail,Phones,Samsung Galaxy A15,3,115000.0,93000,0,Cash,345000.0,279000,66000.0,19.13,8
+ORD-1423,2025-08-04,Limbe,Mbua Peter,Retail,Phones,Tecno Spark 20,1,78000.0,61000,0,Mobile Money,78000.0,61000,17000.0,21.79,8
+ORD-1424,2025-08-04,Douala,Ekane Paul,Government,Printers,HP LaserJet M111w,6,98000.0,79000,5,Cash,558600.0,474000,84600.0,15.15,8
+ORD-1425,2025-08-04,Kumba,Ashu Divine,Government,Laptops,HP 250 G9 Laptop,7,285000.0,236000,5,Bank Transfer,1895250.0,1652000,243250.0,12.83,8
+ORD-1426,2025-08-05,Douala,Nkeng Linda,School,Accessories,USB Flash 64GB,25,6500.0,3800,5,Cash,154375.0,95000,59375.0,38.46,8
+ORD-1427,2025-08-05,Kumba,Ashu Divine,Business,Printers,Canon PIXMA G3410,4,125000.0,101000,0,Mobile Money,500000.0,404000,96000.0,19.2,8
+ORD-1428,2025-08-06,Limbe,Ewane Grace,School,Accessories,USB Flash 64GB,19,6500.0,3800,5,Bank Transfer,117325.0,72200,45125.0,38.46,8
+ORD-1429,2025-08-06,Douala,Ekane Paul,Business,Phones,Samsung Galaxy A15,1,115000.0,93000,0,Mobile Money,115000.0,93000,22000.0,19.13,8
+ORD-1430,2025-08-07,Limbe,Ewane Grace,Government,Networking,TP-Link Router AX1500,7,42000.0,30000,0,Bank Transfer,294000.0,210000,84000.0,28.57,8
+ORD-1431,2025-08-07,Douala,Ekane Paul,Retail,Printers,HP LaserJet M111w,1,98000.0,79000,0,Mobile Money,98000.0,79000,19000.0,19.39,8
+ORD-1432,2025-08-07,Kumba,Fon Brenda,Business,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Cash,230000.0,186000,44000.0,19.13,8
+ORD-1433,2025-08-08,Limbe,Ewane Grace,Retail,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Cash,230000.0,186000,44000.0,19.13,8
+ORD-1434,2025-08-08,Douala,Nkeng Linda,Business,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Cash,460000.0,372000,88000.0,19.13,8
+ORD-1435,2025-08-09,Limbe,Ewane Grace,Retail,Accessories,Laptop Bag,25,15000.0,9000,10,Bank Transfer,337500.0,225000,112500.0,33.33,8
+ORD-1436,2025-08-09,Douala,Nkeng Linda,Retail,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Cash,460000.0,372000,88000.0,19.13,8
+ORD-1437,2025-08-10,Buea,Tabi Eric,Retail,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Mobile Money,230000.0,186000,44000.0,19.13,8
+ORD-1438,2025-08-10,Douala,Nkeng Linda,Government,Phones,Tecno Spark 20,7,78000.0,61000,5,Mobile Money,518700.0,427000,91700.0,17.68,8
+ORD-1439,2025-08-11,Buea,Ngalle Joy,Government,Accessories,USB Flash 64GB,8,6500.0,3800,10,Mobile Money,46800.0,30400,16400.0,35.04,8
+ORD-1440,2025-08-11,Douala,Ekane Paul,Retail,Networking,Cat6 Cable 305m,2,65000.0,47000,0,Mobile Money,130000.0,94000,36000.0,27.69,8
+ORD-1441,2025-08-11,Kumba,Fon Brenda,Retail,Phones,Tecno Spark 20,3,78000.0,61000,0,Cash,234000.0,183000,51000.0,21.79,8
+ORD-1442,2025-08-12,Limbe,Ewane Grace,Business,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Bank Transfer,230000.0,186000,44000.0,19.13,8
+ORD-1443,2025-08-12,Buea,Tabi Eric,Business,Laptops,HP 250 G9 Laptop,1,285000.0,236000,0,Mobile Money,285000.0,236000,49000.0,17.19,8
+ORD-1444,2025-08-12,Douala,Ekane Paul,Business,Phones,Samsung Galaxy A15,1,115000.0,93000,0,Cash,115000.0,93000,22000.0,19.13,8
+ORD-1445,2025-08-12,Kumba,Fon Brenda,School,Accessories,Wireless Mouse,17,7500.0,4200,10,Cash,114750.0,71400,43350.0,37.78,8
+ORD-1446,2025-08-13,Douala,Ekane Paul,Retail,Networking,TP-Link Router AX1500,24,42000.0,30000,5,Mobile Money,957600.0,720000,237600.0,24.81,8
+ORD-1447,2025-08-14,Limbe,Ewane Grace,Business,Printers,HP LaserJet M111w,2,98000.0,79000,0,Mobile Money,196000.0,158000,38000.0,19.39,8
+ORD-1448,2025-08-14,Douala,Nkeng Linda,Retail,Accessories,USB Flash 64GB,14,6500.0,3800,0,Mobile Money,91000.0,53200,37800.0,41.54,8
+ORD-1449,2025-08-14,Kumba,Fon Brenda,Retail,Accessories,USB Flash 64GB,18,6500.0,3800,10,Mobile Money,105300.0,68400,36900.0,35.04,8
+ORD-1450,2025-08-15,Limbe,Mbua Peter,Retail,Laptops,HP 250 G9 Laptop,2,285000.0,236000,0,Cash,570000.0,472000,98000.0,17.19,8
+ORD-1451,2025-08-15,Douala,Nkeng Linda,School,Printers,Canon PIXMA G3410,6,125000.0,101000,0,Mobile Money,750000.0,606000,144000.0,19.2,8
+ORD-1452,2025-08-16,Limbe,Ewane Grace,Retail,Accessories,Laptop Bag,14,15000.0,9000,0,Bank Transfer,210000.0,126000,84000.0,40.0,8
+ORD-1453,2025-08-16,Buea,Tabi Eric,Retail,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Mobile Money,460000.0,372000,88000.0,19.13,8
+ORD-1454,2025-08-16,Douala,Ekane Paul,Business,Accessories,USB Flash 64GB,7,6500.0,3800,0,Bank Transfer,45500.0,26600,18900.0,41.54,8
+ORD-1455,2025-08-17,Limbe,Ewane Grace,Retail,Laptops,Dell Latitude 3440,2,395000.0,330000,0,Mobile Money,790000.0,660000,130000.0,16.46,8
+ORD-1456,2025-08-17,Buea,Tabi Eric,School,Phones,Tecno Spark 20,7,78000.0,61000,0,Cash,546000.0,427000,119000.0,21.79,8
+ORD-1457,2025-08-17,Douala,Ekane Paul,Retail,Accessories,Wireless Mouse,11,7500.0,4200,0,Mobile Money,82500.0,46200,36300.0,44.0,8
+ORD-1458,2025-08-18,Douala,Ekane Paul,Retail,Phones,Tecno Spark 20,4,78000.0,61000,0,Cash,312000.0,244000,68000.0,21.79,8
+ORD-1459,2025-08-19,Limbe,Ewane Grace,Business,Phones,Tecno Spark 20,3,78000.0,61000,0,Mobile Money,234000.0,183000,51000.0,21.79,8
+ORD-1460,2025-08-19,Buea,Ngalle Joy,Retail,Laptops,Dell Latitude 3440,4,395000.0,330000,0,Bank Transfer,1580000.0,1320000,260000.0,16.46,8
+ORD-1461,2025-08-19,Douala,Nkeng Linda,Retail,Accessories,USB Flash 64GB,13,6500.0,3800,5,Cash,80275.0,49400,30875.0,38.46,8
+ORD-1462,2025-08-20,Limbe,Mbua Peter,Retail,Accessories,Laptop Bag,20,15000.0,9000,5,Mobile Money,285000.0,180000,105000.0,36.84,8
+ORD-1463,2025-08-20,Douala,Ekane Paul,Retail,Networking,TP-Link Router AX1500,20,42000.0,30000,5,Mobile Money,798000.0,600000,198000.0,24.81,8
+ORD-1464,2025-08-21,Buea,Tabi Eric,Business,Networking,Cat6 Cable 305m,1,65000.0,47000,0,Mobile Money,65000.0,47000,18000.0,27.69,8
+ORD-1465,2025-08-21,Douala,Nkeng Linda,Retail,Laptops,Dell Latitude 3440,1,395000.0,330000,0,Bank Transfer,395000.0,330000,65000.0,16.46,8
+ORD-1466,2025-08-21,Kumba,Ashu Divine,Business,Networking,Cat6 Cable 305m,3,65000.0,47000,0,Mobile Money,195000.0,141000,54000.0,27.69,8
+ORD-1467,2025-08-22,Douala,Nkeng Linda,Retail,Accessories,USB Flash 64GB,14,6500.0,3800,5,Mobile Money,86450.0,53200,33250.0,38.46,8
+ORD-1468,2025-08-22,Kumba,Ashu Divine,Business,Accessories,Wireless Mouse,24,7500.0,4200,10,Cash,162000.0,100800,61200.0,37.78,8
+ORD-1469,2025-08-23,Buea,Tabi Eric,Business,Networking,TP-Link Router AX1500,24,42000.0,30000,0,Cash,1008000.0,720000,288000.0,28.57,8
+ORD-1470,2025-08-23,Douala,Nkeng Linda,School,Printers,Canon PIXMA G3410,5,125000.0,101000,0,Mobile Money,625000.0,505000,120000.0,19.2,8
+ORD-1471,2025-08-23,Kumba,Ashu Divine,Retail,Phones,Tecno Spark 20,3,78000.0,61000,0,Cash,234000.0,183000,51000.0,21.79,8
+ORD-1472,2025-08-24,Limbe,Mbua Peter,Business,Accessories,Wireless Mouse,18,7500.0,4200,5,Mobile Money,128250.0,75600,52650.0,41.05,8
+ORD-1473,2025-08-24,Buea,Tabi Eric,School,Networking,Cat6 Cable 305m,6,65000.0,47000,0,Mobile Money,390000.0,282000,108000.0,27.69,8
+ORD-1474,2025-08-24,Douala,Ekane Paul,Business,Laptops,Dell Latitude 3440,4,395000.0,330000,0,Bank Transfer,1580000.0,1320000,260000.0,16.46,8
+ORD-1475,2025-08-25,Douala,Ekane Paul,Government,Accessories,Laptop Bag,9,15000.0,9000,0,Mobile Money,135000.0,81000,54000.0,40.0,8
+ORD-1476,2025-08-25,Kumba,Ashu Divine,Business,Accessories,Wireless Mouse,25,7500.0,4200,0,Cash,187500.0,105000,82500.0,44.0,8
+ORD-1477,2025-08-26,Limbe,Ewane Grace,School,Phones,Samsung Galaxy A15,10,115000.0,93000,10,Mobile Money,1035000.0,930000,105000.0,10.14,8
+ORD-1478,2025-08-26,Buea,Ngalle Joy,School,Laptops,HP 250 G9 Laptop,8,285000.0,236000,0,Mobile Money,2280000.0,1888000,392000.0,17.19,8
+ORD-1479,2025-08-26,Douala,Nkeng Linda,Retail,Printers,Canon PIXMA G3410,1,125000.0,101000,0,Cash,125000.0,101000,24000.0,19.2,8
+ORD-1480,2025-08-27,Limbe,Mbua Peter,Retail,Accessories,Wireless Mouse,6,7500.0,4200,5,Cash,42750.0,25200,17550.0,41.05,8
+ORD-1481,2025-08-27,Douala,Nkeng Linda,Business,Phones,Samsung Galaxy A15,1,115000.0,93000,0,Mobile Money,115000.0,93000,22000.0,19.13,8
+ORD-1482,2025-08-27,Kumba,Fon Brenda,Retail,Laptops,HP 250 G9 Laptop,2,285000.0,236000,0,Cash,570000.0,472000,98000.0,17.19,8
+ORD-1483,2025-08-28,Douala,Nkeng Linda,Retail,Laptops,Dell Latitude 3440,1,395000.0,330000,0,Cash,395000.0,330000,65000.0,16.46,8
+ORD-1484,2025-08-28,Kumba,Fon Brenda,Retail,Accessories,Wireless Mouse,17,7500.0,4200,10,Cash,114750.0,71400,43350.0,37.78,8
+ORD-1485,2025-08-29,Limbe,Mbua Peter,Retail,Laptops,Dell Latitude 3440,1,395000.0,330000,0,Cash,395000.0,330000,65000.0,16.46,8
+ORD-1486,2025-08-29,Douala,Nkeng Linda,Retail,Phones,Samsung Galaxy A15,3,115000.0,93000,0,Cash,345000.0,279000,66000.0,19.13,8
+ORD-1487,2025-08-29,Kumba,Ashu Divine,School,Accessories,USB Flash 64GB,14,6500.0,3800,0,Mobile Money,91000.0,53200,37800.0,41.54,8
+ORD-1488,2025-08-30,Buea,Tabi Eric,Government,Accessories,Laptop Bag,17,15000.0,9000,0,Mobile Money,255000.0,153000,102000.0,40.0,8
+ORD-1489,2025-08-30,Douala,Nkeng Linda,School,Laptops,Dell Latitude 3440,5,395000.0,330000,0,Bank Transfer,1975000.0,1650000,325000.0,16.46,8
+ORD-1490,2025-08-30,Kumba,Fon Brenda,Retail,Laptops,HP 250 G9 Laptop,3,285000.0,236000,0,Bank Transfer,855000.0,708000,147000.0,17.19,8
+ORD-1491,2025-08-31,Limbe,Mbua Peter,Retail,Phones,Tecno Spark 20,4,78000.0,61000,0,Mobile Money,312000.0,244000,68000.0,21.79,8
+ORD-1492,2025-08-31,Buea,Tabi Eric,School,Laptops,Dell Latitude 3440,7,395000.0,330000,5,Mobile Money,2626750.0,2310000,316750.0,12.06,8
+ORD-1493,2025-08-31,Douala,Nkeng Linda,Retail,Networking,Cat6 Cable 305m,2,65000.0,47000,0,Cash,130000.0,94000,36000.0,27.69,8
+ORD-1494,2025-09-01,Buea,Ngalle Joy,Business,Accessories,Laptop Bag,23,15000.0,9000,0,Cash,345000.0,207000,138000.0,40.0,9
+ORD-1495,2025-09-01,Douala,Ekane Paul,School,Accessories,USB Flash 64GB,4,6500.0,3800,0,Cash,26000.0,15200,10800.0,41.54,9
+ORD-1496,2025-09-01,Kumba,Ashu Divine,Business,Phones,Tecno Spark 20,2,78000.0,61000,0,Mobile Money,156000.0,122000,34000.0,21.79,9
+ORD-1497,2025-09-02,Limbe,Ewane Grace,School,Phones,Samsung Galaxy A15,10,115000.0,93000,0,Mobile Money,1150000.0,930000,220000.0,19.13,9
+ORD-1498,2025-09-02,Buea,Tabi Eric,Government,Printers,Canon PIXMA G3410,5,125000.0,101000,0,Mobile Money,625000.0,505000,120000.0,19.2,9
+ORD-1499,2025-09-02,Douala,Ekane Paul,School,Laptops,HP 250 G9 Laptop,6,285000.0,236000,0,Cash,1710000.0,1416000,294000.0,17.19,9
+ORD-1500,2025-09-03,Limbe,Ewane Grace,Business,Phones,Tecno Spark 20,3,78000.0,61000,0,Cash,234000.0,183000,51000.0,21.79,9
+ORD-1501,2025-09-03,Buea,Ngalle Joy,School,Phones,Samsung Galaxy A15,6,115000.0,93000,0,Cash,690000.0,558000,132000.0,19.13,9
+ORD-1502,2025-09-03,Douala,Nkeng Linda,Retail,Phones,Samsung Galaxy A15,3,115000.0,93000,0,Mobile Money,345000.0,279000,66000.0,19.13,9
+ORD-1503,2025-09-03,Kumba,Fon Brenda,Business,Accessories,Wireless Mouse,11,7500.0,4200,0,Mobile Money,82500.0,46200,36300.0,44.0,9
+ORD-1504,2025-09-04,Douala,Ekane Paul,Retail,Laptops,HP 250 G9 Laptop,3,285000.0,236000,0,Cash,855000.0,708000,147000.0,17.19,9
+ORD-1505,2025-09-05,Limbe,Ewane Grace,Retail,Accessories,Wireless Mouse,16,7500.0,4200,0,Mobile Money,120000.0,67200,52800.0,44.0,9
+ORD-1506,2025-09-05,Buea,Ngalle Joy,Retail,Networking,Cat6 Cable 305m,2,65000.0,47000,0,Bank Transfer,130000.0,94000,36000.0,27.69,9
+ORD-1507,2025-09-05,Douala,Ekane Paul,School,Accessories,Wireless Mouse,7,7500.0,4200,0,Cash,52500.0,29400,23100.0,44.0,9
+ORD-1508,2025-09-05,Kumba,Fon Brenda,Business,Phones,Samsung Galaxy A15,3,115000.0,93000,0,Cash,345000.0,279000,66000.0,19.13,9
+ORD-1509,2025-09-06,Limbe,Mbua Peter,Business,Accessories,USB Flash 64GB,14,6500.0,3800,0,Cash,91000.0,53200,37800.0,41.54,9
+ORD-1510,2025-09-06,Buea,Ngalle Joy,Business,Printers,HP LaserJet M111w,3,98000.0,79000,0,Cash,294000.0,237000,57000.0,19.39,9
+ORD-1511,2025-09-06,Douala,Ekane Paul,Retail,Accessories,Laptop Bag,9,15000.0,9000,0,Cash,135000.0,81000,54000.0,40.0,9
+ORD-1512,2025-09-07,Limbe,Ewane Grace,Retail,Accessories,Wireless Mouse,23,7500.0,4200,0,Bank Transfer,172500.0,96600,75900.0,44.0,9
+ORD-1513,2025-09-07,Buea,Tabi Eric,School,Accessories,Wireless Mouse,21,7500.0,4200,0,Cash,157500.0,88200,69300.0,44.0,9
+ORD-1514,2025-09-07,Douala,Nkeng Linda,Business,Phones,Tecno Spark 20,2,78000.0,61000,0,Bank Transfer,156000.0,122000,34000.0,21.79,9
+ORD-1515,2025-09-07,Kumba,Ashu Divine,Retail,Accessories,Wireless Mouse,4,7500.0,4200,0,Mobile Money,30000.0,16800,13200.0,44.0,9
+ORD-1516,2025-09-08,Limbe,Ewane Grace,School,Accessories,Laptop Bag,7,15000.0,9000,5,Cash,99750.0,63000,36750.0,36.84,9
+ORD-1517,2025-09-08,Buea,Tabi Eric,Retail,Networking,Cat6 Cable 305m,3,65000.0,47000,0,Cash,195000.0,141000,54000.0,27.69,9
+ORD-1518,2025-09-08,Douala,Ekane Paul,Business,Accessories,Laptop Bag,6,15000.0,9000,0,Bank Transfer,90000.0,54000,36000.0,40.0,9
+ORD-1519,2025-09-08,Kumba,Ashu Divine,Retail,Laptops,HP 250 G9 Laptop,4,285000.0,236000,0,Cash,1140000.0,944000,196000.0,17.19,9
+ORD-1520,2025-09-09,Limbe,Ewane Grace,Retail,Phones,Tecno Spark 20,4,78000.0,61000,0,Bank Transfer,312000.0,244000,68000.0,21.79,9
+ORD-1521,2025-09-09,Buea,Tabi Eric,Retail,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Cash,460000.0,372000,88000.0,19.13,9
+ORD-1522,2025-09-09,Douala,Ekane Paul,Retail,Phones,Tecno Spark 20,4,78000.0,61000,0,Cash,312000.0,244000,68000.0,21.79,9
+ORD-1523,2025-09-10,Buea,Ngalle Joy,School,Phones,Samsung Galaxy A15,6,115000.0,93000,10,Mobile Money,621000.0,558000,63000.0,10.14,9
+ORD-1524,2025-09-10,Douala,Nkeng Linda,Government,Accessories,Laptop Bag,10,15000.0,9000,10,Cash,135000.0,90000,45000.0,33.33,9
+ORD-1525,2025-09-10,Kumba,Ashu Divine,Retail,Accessories,Wireless Mouse,17,7500.0,4200,0,Mobile Money,127500.0,71400,56100.0,44.0,9
+ORD-1526,2025-09-11,Limbe,Mbua Peter,Business,Phones,Tecno Spark 20,3,78000.0,61000,0,Mobile Money,234000.0,183000,51000.0,21.79,9
+ORD-1527,2025-09-11,Buea,Tabi Eric,Business,Accessories,Laptop Bag,3,15000.0,9000,0,Mobile Money,45000.0,27000,18000.0,40.0,9
+ORD-1528,2025-09-11,Douala,Nkeng Linda,School,Printers,Canon PIXMA G3410,8,125000.0,101000,0,Cash,1000000.0,808000,192000.0,19.2,9
+ORD-1529,2025-09-11,Kumba,Ashu Divine,Business,Laptops,HP 250 G9 Laptop,3,285000.0,236000,0,Cash,855000.0,708000,147000.0,17.19,9
+ORD-1530,2025-09-12,Limbe,Ewane Grace,School,Networking,Cat6 Cable 305m,7,65000.0,47000,0,Cash,455000.0,329000,126000.0,27.69,9
+ORD-1531,2025-09-12,Buea,Ngalle Joy,Government,Laptops,Dell Latitude 3440,6,395000.0,330000,0,Cash,2370000.0,1980000,390000.0,16.46,9
+ORD-1532,2025-09-12,Douala,Ekane Paul,Business,Accessories,Laptop Bag,8,15000.0,9000,0,Mobile Money,120000.0,72000,48000.0,40.0,9
+ORD-1533,2025-09-13,Limbe,Mbua Peter,School,Accessories,Wireless Mouse,17,7500.0,4200,0,Mobile Money,127500.0,71400,56100.0,44.0,9
+ORD-1534,2025-09-13,Buea,Ngalle Joy,Retail,Laptops,Dell Latitude 3440,2,395000.0,330000,0,Bank Transfer,790000.0,660000,130000.0,16.46,9
+ORD-1535,2025-09-13,Douala,Nkeng Linda,Retail,Accessories,Wireless Mouse,23,7500.0,4200,10,Mobile Money,155250.0,96600,58650.0,37.78,9
+ORD-1536,2025-09-14,Limbe,Ewane Grace,Retail,Networking,Cat6 Cable 305m,1,65000.0,47000,0,Mobile Money,65000.0,47000,18000.0,27.69,9
+ORD-1537,2025-09-14,Buea,Tabi Eric,Business,Accessories,USB Flash 64GB,25,6500.0,3800,0,Cash,162500.0,95000,67500.0,41.54,9
+ORD-1538,2025-09-14,Douala,Ekane Paul,Retail,Accessories,USB Flash 64GB,6,6500.0,3800,10,Bank Transfer,35100.0,22800,12300.0,35.04,9
+ORD-1539,2025-09-14,Kumba,Ashu Divine,Business,Accessories,USB Flash 64GB,12,6500.0,3800,0,Mobile Money,78000.0,45600,32400.0,41.54,9
+ORD-1540,2025-09-15,Limbe,Mbua Peter,Retail,Laptops,Dell Latitude 3440,3,395000.0,330000,0,Mobile Money,1185000.0,990000,195000.0,16.46,9
+ORD-1541,2025-09-15,Buea,Tabi Eric,School,Phones,Tecno Spark 20,6,78000.0,61000,5,Mobile Money,444600.0,366000,78600.0,17.68,9
+ORD-1542,2025-09-15,Douala,Ekane Paul,School,Networking,TP-Link Router AX1500,23,42000.0,30000,5,Mobile Money,917700.0,690000,227700.0,24.81,9
+ORD-1543,2025-09-15,Kumba,Ashu Divine,Government,Laptops,Dell Latitude 3440,8,395000.0,330000,5,Mobile Money,3002000.0,2640000,362000.0,12.06,9
+ORD-1544,2025-09-16,Buea,Tabi Eric,Business,Accessories,USB Flash 64GB,12,6500.0,3800,5,Cash,74100.0,45600,28500.0,38.46,9
+ORD-1545,2025-09-16,Douala,Ekane Paul,Retail,Accessories,Laptop Bag,21,15000.0,9000,0,Mobile Money,315000.0,189000,126000.0,40.0,9
+ORD-1546,2025-09-17,Limbe,Ewane Grace,Retail,Printers,Canon PIXMA G3410,1,125000.0,101000,0,Mobile Money,125000.0,101000,24000.0,19.2,9
+ORD-1547,2025-09-17,Douala,Nkeng Linda,Business,Accessories,Wireless Mouse,5,7500.0,4200,0,Bank Transfer,37500.0,21000,16500.0,44.0,9
+ORD-1548,2025-09-17,Kumba,Ashu Divine,Business,Accessories,Laptop Bag,18,15000.0,9000,0,Bank Transfer,270000.0,162000,108000.0,40.0,9
+ORD-1549,2025-09-18,Limbe,Ewane Grace,School,Accessories,Laptop Bag,11,15000.0,9000,5,Mobile Money,156750.0,99000,57750.0,36.84,9
+ORD-1550,2025-09-18,Buea,Tabi Eric,Business,Phones,Samsung Galaxy A15,3,115000.0,93000,0,Mobile Money,345000.0,279000,66000.0,19.13,9
+ORD-1551,2025-09-18,Douala,Nkeng Linda,Retail,Printers,HP LaserJet M111w,3,98000.0,79000,0,Mobile Money,294000.0,237000,57000.0,19.39,9
+ORD-1552,2025-09-19,Limbe,Mbua Peter,Retail,Phones,Tecno Spark 20,2,78000.0,61000,0,Bank Transfer,156000.0,122000,34000.0,21.79,9
+ORD-1553,2025-09-19,Douala,Ekane Paul,Retail,Laptops,HP 250 G9 Laptop,4,285000.0,236000,0,Cash,1140000.0,944000,196000.0,17.19,9
+ORD-1554,2025-09-19,Kumba,Ashu Divine,Retail,Accessories,Wireless Mouse,6,7500.0,4200,5,Cash,42750.0,25200,17550.0,41.05,9
+ORD-1555,2025-09-20,Limbe,Ewane Grace,Retail,Accessories,Wireless Mouse,6,7500.0,4200,0,Mobile Money,45000.0,25200,19800.0,44.0,9
+ORD-1556,2025-09-20,Buea,Tabi Eric,Retail,Networking,TP-Link Router AX1500,14,42000.0,30000,0,Mobile Money,588000.0,420000,168000.0,28.57,9
+ORD-1557,2025-09-20,Douala,Nkeng Linda,Retail,Accessories,Wireless Mouse,11,7500.0,4200,10,Cash,74250.0,46200,28050.0,37.78,9
+ORD-1558,2025-09-20,Kumba,Fon Brenda,Business,Accessories,Wireless Mouse,15,7500.0,4200,0,Bank Transfer,112500.0,63000,49500.0,44.0,9
+ORD-1559,2025-09-21,Limbe,Ewane Grace,Business,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Cash,460000.0,372000,88000.0,19.13,9
+ORD-1560,2025-09-21,Buea,Ngalle Joy,Retail,Accessories,Laptop Bag,25,15000.0,9000,0,Mobile Money,375000.0,225000,150000.0,40.0,9
+ORD-1561,2025-09-21,Douala,Nkeng Linda,Business,Accessories,USB Flash 64GB,10,6500.0,3800,0,Mobile Money,65000.0,38000,27000.0,41.54,9
+ORD-1562,2025-09-21,Kumba,Fon Brenda,School,Laptops,HP 250 G9 Laptop,5,285000.0,236000,0,Cash,1425000.0,1180000,245000.0,17.19,9
+ORD-1563,2025-09-22,Limbe,Mbua Peter,School,Phones,Tecno Spark 20,5,78000.0,61000,0,Mobile Money,390000.0,305000,85000.0,21.79,9
+ORD-1564,2025-09-22,Douala,Ekane Paul,Business,Laptops,Dell Latitude 3440,2,395000.0,330000,0,Mobile Money,790000.0,660000,130000.0,16.46,9
+ORD-1565,2025-09-23,Limbe,Ewane Grace,Retail,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Mobile Money,460000.0,372000,88000.0,19.13,9
+ORD-1566,2025-09-23,Buea,Tabi Eric,Retail,Phones,Tecno Spark 20,4,78000.0,61000,0,Bank Transfer,312000.0,244000,68000.0,21.79,9
+ORD-1567,2025-09-23,Douala,Nkeng Linda,Retail,Accessories,Wireless Mouse,13,7500.0,4200,5,Cash,92625.0,54600,38025.0,41.05,9
+ORD-1568,2025-09-23,Kumba,Ashu Divine,School,Accessories,Wireless Mouse,19,7500.0,4200,10,Mobile Money,128250.0,79800,48450.0,37.78,9
+ORD-1569,2025-09-24,Limbe,Ewane Grace,Business,Networking,TP-Link Router AX1500,8,42000.0,30000,0,Cash,336000.0,240000,96000.0,28.57,9
+ORD-1570,2025-09-24,Douala,Ekane Paul,Business,Accessories,Laptop Bag,17,15000.0,9000,10,Mobile Money,229500.0,153000,76500.0,33.33,9
+ORD-1571,2025-09-24,Kumba,Ashu Divine,Retail,Networking,Cat6 Cable 305m,4,65000.0,47000,0,Cash,260000.0,188000,72000.0,27.69,9
+ORD-1572,2025-09-25,Limbe,Ewane Grace,Business,Networking,Cat6 Cable 305m,1,65000.0,47000,0,Mobile Money,65000.0,47000,18000.0,27.69,9
+ORD-1573,2025-09-25,Buea,Ngalle Joy,School,Laptops,HP 250 G9 Laptop,6,285000.0,236000,0,Mobile Money,1710000.0,1416000,294000.0,17.19,9
+ORD-1574,2025-09-25,Douala,Nkeng Linda,Government,Laptops,Dell Latitude 3440,6,395000.0,330000,0,Bank Transfer,2370000.0,1980000,390000.0,16.46,9
+ORD-1575,2025-09-25,Kumba,Fon Brenda,Retail,Laptops,HP 250 G9 Laptop,4,285000.0,236000,0,Mobile Money,1140000.0,944000,196000.0,17.19,9
+ORD-1576,2025-09-26,Limbe,Ewane Grace,Business,Printers,HP LaserJet M111w,1,98000.0,79000,0,Cash,98000.0,79000,19000.0,19.39,9
+ORD-1577,2025-09-26,Buea,Tabi Eric,School,Printers,HP LaserJet M111w,7,98000.0,79000,0,Bank Transfer,686000.0,553000,133000.0,19.39,9
+ORD-1578,2025-09-26,Douala,Ekane Paul,Retail,Laptops,HP 250 G9 Laptop,4,285000.0,236000,0,Cash,1140000.0,944000,196000.0,17.19,9
+ORD-1579,2025-09-26,Kumba,Ashu Divine,Business,Phones,Samsung Galaxy A15,1,115000.0,93000,0,Bank Transfer,115000.0,93000,22000.0,19.13,9
+ORD-1580,2025-09-27,Limbe,Ewane Grace,Retail,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Cash,230000.0,186000,44000.0,19.13,9
+ORD-1581,2025-09-27,Buea,Tabi Eric,School,Networking,TP-Link Router AX1500,3,42000.0,30000,0,Bank Transfer,126000.0,90000,36000.0,28.57,9
+ORD-1582,2025-09-27,Douala,Ekane Paul,Retail,Accessories,Wireless Mouse,3,7500.0,4200,0,Mobile Money,22500.0,12600,9900.0,44.0,9
+ORD-1583,2025-09-28,Limbe,Mbua Peter,Retail,Networking,TP-Link Router AX1500,17,42000.0,30000,10,Mobile Money,642600.0,510000,132600.0,20.63,9
+ORD-1584,2025-09-28,Buea,Ngalle Joy,Retail,Phones,Samsung Galaxy A15,1,115000.0,93000,0,Mobile Money,115000.0,93000,22000.0,19.13,9
+ORD-1585,2025-09-28,Douala,Ekane Paul,Government,Accessories,Laptop Bag,3,15000.0,9000,0,Mobile Money,45000.0,27000,18000.0,40.0,9
+ORD-1586,2025-09-28,Kumba,Fon Brenda,Business,Accessories,USB Flash 64GB,25,6500.0,3800,5,Cash,154375.0,95000,59375.0,38.46,9
+ORD-1587,2025-09-29,Limbe,Ewane Grace,Business,Accessories,USB Flash 64GB,6,6500.0,3800,5,Cash,37050.0,22800,14250.0,38.46,9
+ORD-1588,2025-09-29,Buea,Tabi Eric,School,Accessories,Laptop Bag,13,15000.0,9000,0,Mobile Money,195000.0,117000,78000.0,40.0,9
+ORD-1589,2025-09-29,Douala,Ekane Paul,School,Printers,Canon PIXMA G3410,9,125000.0,101000,10,Mobile Money,1012500.0,909000,103500.0,10.22,9
+ORD-1590,2025-09-30,Limbe,Ewane Grace,Retail,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Cash,460000.0,372000,88000.0,19.13,9
+ORD-1591,2025-09-30,Buea,Ngalle Joy,School,Accessories,USB Flash 64GB,12,6500.0,3800,0,Bank Transfer,78000.0,45600,32400.0,41.54,9
+ORD-1592,2025-09-30,Douala,Ekane Paul,Business,Phones,Samsung Galaxy A15,3,115000.0,93000,0,Mobile Money,345000.0,279000,66000.0,19.13,9
+ORD-1593,2025-09-30,Kumba,Fon Brenda,Business,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Mobile Money,460000.0,372000,88000.0,19.13,9
+ORD-1594,2025-10-01,Limbe,Ewane Grace,Business,Laptops,Dell Latitude 3440,4,395000.0,330000,0,Cash,1580000.0,1320000,260000.0,16.46,10
+ORD-1595,2025-10-01,Buea,Ngalle Joy,Business,Accessories,Laptop Bag,25,15000.0,9000,0,Mobile Money,375000.0,225000,150000.0,40.0,10
+ORD-1596,2025-10-01,Douala,Nkeng Linda,Retail,Accessories,USB Flash 64GB,6,6500.0,3800,5,Mobile Money,37050.0,22800,14250.0,38.46,10
+ORD-1597,2025-10-01,Kumba,Ashu Divine,Retail,Phones,Tecno Spark 20,3,78000.0,61000,0,Cash,234000.0,183000,51000.0,21.79,10
+ORD-1598,2025-10-02,Buea,Ngalle Joy,Retail,Accessories,Wireless Mouse,11,7500.0,4200,0,Bank Transfer,82500.0,46200,36300.0,44.0,10
+ORD-1599,2025-10-02,Douala,Ekane Paul,Business,Laptops,Dell Latitude 3440,2,395000.0,330000,0,Cash,790000.0,660000,130000.0,16.46,10
+ORD-1600,2025-10-03,Limbe,Ewane Grace,Government,Laptops,Dell Latitude 3440,8,395000.0,330000,0,Bank Transfer,3160000.0,2640000,520000.0,16.46,10
+ORD-1601,2025-10-03,Buea,Tabi Eric,Retail,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Mobile Money,460000.0,372000,88000.0,19.13,10
+ORD-1602,2025-10-03,Douala,Ekane Paul,School,Networking,Cat6 Cable 305m,6,65000.0,47000,0,Cash,390000.0,282000,108000.0,27.69,10
+ORD-1603,2025-10-04,Limbe,Ewane Grace,Business,Accessories,Laptop Bag,10,15000.0,9000,0,Bank Transfer,150000.0,90000,60000.0,40.0,10
+ORD-1604,2025-10-04,Buea,Ngalle Joy,Retail,Laptops,HP 250 G9 Laptop,2,285000.0,236000,0,Bank Transfer,570000.0,472000,98000.0,17.19,10
+ORD-1605,2025-10-04,Douala,Ekane Paul,Business,Phones,Tecno Spark 20,3,78000.0,61000,0,Mobile Money,234000.0,183000,51000.0,21.79,10
+ORD-1606,2025-10-05,Limbe,Mbua Peter,Retail,Networking,Cat6 Cable 305m,4,65000.0,47000,0,Mobile Money,260000.0,188000,72000.0,27.69,10
+ORD-1607,2025-10-05,Buea,Ngalle Joy,Business,Printers,HP LaserJet M111w,4,98000.0,79000,0,Cash,392000.0,316000,76000.0,19.39,10
+ORD-1608,2025-10-05,Douala,Ekane Paul,Retail,Laptops,HP 250 G9 Laptop,4,285000.0,236000,0,Mobile Money,1140000.0,944000,196000.0,17.19,10
+ORD-1609,2025-10-06,Buea,Tabi Eric,Business,Networking,Cat6 Cable 305m,3,65000.0,47000,0,Mobile Money,195000.0,141000,54000.0,27.69,10
+ORD-1610,2025-10-07,Limbe,Mbua Peter,School,Laptops,Dell Latitude 3440,7,395000.0,330000,0,Cash,2765000.0,2310000,455000.0,16.46,10
+ORD-1611,2025-10-07,Douala,Ekane Paul,Business,Laptops,HP 250 G9 Laptop,2,285000.0,236000,0,Bank Transfer,570000.0,472000,98000.0,17.19,10
+ORD-1612,2025-10-07,Kumba,Fon Brenda,School,Printers,HP LaserJet M111w,6,98000.0,79000,0,Cash,588000.0,474000,114000.0,19.39,10
+ORD-1613,2025-10-08,Limbe,Mbua Peter,Retail,Phones,Tecno Spark 20,1,78000.0,61000,0,Bank Transfer,78000.0,61000,17000.0,21.79,10
+ORD-1614,2025-10-08,Buea,Tabi Eric,School,Phones,Tecno Spark 20,4,78000.0,61000,0,Bank Transfer,312000.0,244000,68000.0,21.79,10
+ORD-1615,2025-10-08,Douala,Nkeng Linda,School,Phones,Tecno Spark 20,4,78000.0,61000,0,Mobile Money,312000.0,244000,68000.0,21.79,10
+ORD-1616,2025-10-09,Limbe,Mbua Peter,Retail,Phones,Samsung Galaxy A15,3,115000.0,93000,0,Cash,345000.0,279000,66000.0,19.13,10
+ORD-1617,2025-10-09,Buea,Tabi Eric,School,Laptops,HP 250 G9 Laptop,7,285000.0,236000,5,Cash,1895250.0,1652000,243250.0,12.83,10
+ORD-1618,2025-10-09,Douala,Ekane Paul,Government,Networking,Cat6 Cable 305m,8,65000.0,47000,0,Cash,520000.0,376000,144000.0,27.69,10
+ORD-1619,2025-10-09,Kumba,Fon Brenda,Retail,Networking,TP-Link Router AX1500,19,42000.0,30000,0,Bank Transfer,798000.0,570000,228000.0,28.57,10
+ORD-1620,2025-10-10,Douala,Nkeng Linda,Retail,Laptops,HP 250 G9 Laptop,1,285000.0,236000,0,Cash,285000.0,236000,49000.0,17.19,10
+ORD-1621,2025-10-10,Kumba,Fon Brenda,Retail,Networking,Cat6 Cable 305m,1,65000.0,47000,0,Mobile Money,65000.0,47000,18000.0,27.69,10
+ORD-1622,2025-10-11,Limbe,Mbua Peter,Business,Accessories,Laptop Bag,10,15000.0,9000,5,Bank Transfer,142500.0,90000,52500.0,36.84,10
+ORD-1623,2025-10-11,Buea,Ngalle Joy,Retail,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Cash,230000.0,186000,44000.0,19.13,10
+ORD-1624,2025-10-11,Douala,Nkeng Linda,Business,Accessories,USB Flash 64GB,21,6500.0,3800,10,Mobile Money,122850.0,79800,43050.0,35.04,10
+ORD-1625,2025-10-12,Buea,Tabi Eric,Business,Accessories,Laptop Bag,6,15000.0,9000,10,Mobile Money,81000.0,54000,27000.0,33.33,10
+ORD-1626,2025-10-12,Douala,Ekane Paul,Business,Phones,Tecno Spark 20,1,78000.0,61000,0,Cash,78000.0,61000,17000.0,21.79,10
+ORD-1627,2025-10-13,Limbe,Ewane Grace,Retail,Laptops,Dell Latitude 3440,3,395000.0,330000,0,Cash,1185000.0,990000,195000.0,16.46,10
+ORD-1628,2025-10-13,Buea,Tabi Eric,Retail,Accessories,Wireless Mouse,10,7500.0,4200,0,Cash,75000.0,42000,33000.0,44.0,10
+ORD-1629,2025-10-13,Douala,Ekane Paul,Government,Accessories,Laptop Bag,3,15000.0,9000,0,Cash,45000.0,27000,18000.0,40.0,10
+ORD-1630,2025-10-13,Kumba,Fon Brenda,Retail,Laptops,HP 250 G9 Laptop,2,285000.0,236000,0,Mobile Money,570000.0,472000,98000.0,17.19,10
+ORD-1631,2025-10-14,Limbe,Mbua Peter,Retail,Accessories,Wireless Mouse,21,7500.0,4200,5,Mobile Money,149625.0,88200,61425.0,41.05,10
+ORD-1632,2025-10-14,Douala,Nkeng Linda,Retail,Laptops,HP 250 G9 Laptop,2,285000.0,236000,0,Cash,570000.0,472000,98000.0,17.19,10
+ORD-1633,2025-10-15,Limbe,Ewane Grace,Retail,Accessories,USB Flash 64GB,13,6500.0,3800,5,Mobile Money,80275.0,49400,30875.0,38.46,10
+ORD-1634,2025-10-15,Buea,Tabi Eric,Government,Networking,Cat6 Cable 305m,8,65000.0,47000,0,Cash,520000.0,376000,144000.0,27.69,10
+ORD-1635,2025-10-15,Douala,Ekane Paul,Retail,Accessories,Laptop Bag,24,15000.0,9000,10,Bank Transfer,324000.0,216000,108000.0,33.33,10
+ORD-1636,2025-10-16,Douala,Nkeng Linda,Business,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Mobile Money,230000.0,186000,44000.0,19.13,10
+ORD-1637,2025-10-17,Douala,Nkeng Linda,Retail,Accessories,Wireless Mouse,4,7500.0,4200,0,Cash,30000.0,16800,13200.0,44.0,10
+ORD-1638,2025-10-18,Limbe,Mbua Peter,School,Accessories,Wireless Mouse,3,7500.0,4200,0,Mobile Money,22500.0,12600,9900.0,44.0,10
+ORD-1639,2025-10-18,Douala,Nkeng Linda,Business,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Bank Transfer,230000.0,186000,44000.0,19.13,10
+ORD-1640,2025-10-19,Buea,Ngalle Joy,Business,Phones,Samsung Galaxy A15,3,115000.0,93000,0,Mobile Money,345000.0,279000,66000.0,19.13,10
+ORD-1641,2025-10-19,Douala,Nkeng Linda,Business,Phones,Tecno Spark 20,2,78000.0,61000,0,Cash,156000.0,122000,34000.0,21.79,10
+ORD-1642,2025-10-19,Kumba,Ashu Divine,Business,Phones,Samsung Galaxy A15,3,115000.0,93000,0,Cash,345000.0,279000,66000.0,19.13,10
+ORD-1643,2025-10-20,Limbe,Mbua Peter,Business,Phones,Tecno Spark 20,2,78000.0,61000,0,Mobile Money,156000.0,122000,34000.0,21.79,10
+ORD-1644,2025-10-20,Douala,Nkeng Linda,Retail,Phones,Tecno Spark 20,2,78000.0,61000,0,Mobile Money,156000.0,122000,34000.0,21.79,10
+ORD-1645,2025-10-20,Kumba,Ashu Divine,Retail,Accessories,Wireless Mouse,7,7500.0,4200,0,Bank Transfer,52500.0,29400,23100.0,44.0,10
+ORD-1646,2025-10-21,Buea,Tabi Eric,Retail,Accessories,USB Flash 64GB,17,6500.0,3800,0,Mobile Money,110500.0,64600,45900.0,41.54,10
+ORD-1647,2025-10-21,Kumba,Fon Brenda,Retail,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Bank Transfer,230000.0,186000,44000.0,19.13,10
+ORD-1648,2025-10-22,Douala,Nkeng Linda,Retail,Networking,TP-Link Router AX1500,7,42000.0,30000,5,Bank Transfer,279300.0,210000,69300.0,24.81,10
+ORD-1649,2025-10-23,Limbe,Mbua Peter,Retail,Accessories,Wireless Mouse,21,7500.0,4200,10,Cash,141750.0,88200,53550.0,37.78,10
+ORD-1650,2025-10-23,Douala,Nkeng Linda,Business,Accessories,Wireless Mouse,7,7500.0,4200,0,Bank Transfer,52500.0,29400,23100.0,44.0,10
+ORD-1651,2025-10-24,Buea,Ngalle Joy,Retail,Networking,TP-Link Router AX1500,9,42000.0,30000,0,Mobile Money,378000.0,270000,108000.0,28.57,10
+ORD-1652,2025-10-24,Douala,Nkeng Linda,Retail,Printers,Canon PIXMA G3410,4,125000.0,101000,0,Cash,500000.0,404000,96000.0,19.2,10
+ORD-1653,2025-10-25,Douala,Ekane Paul,Business,Printers,HP LaserJet M111w,2,98000.0,79000,0,Mobile Money,196000.0,158000,38000.0,19.39,10
+ORD-1654,2025-10-25,Kumba,Ashu Divine,School,Accessories,Laptop Bag,14,15000.0,9000,0,Mobile Money,210000.0,126000,84000.0,40.0,10
+ORD-1655,2025-10-26,Limbe,Mbua Peter,Business,Phones,Samsung Galaxy A15,1,115000.0,93000,0,Mobile Money,115000.0,93000,22000.0,19.13,10
+ORD-1656,2025-10-26,Buea,Ngalle Joy,Retail,Accessories,Wireless Mouse,22,7500.0,4200,0,Mobile Money,165000.0,92400,72600.0,44.0,10
+ORD-1657,2025-10-27,Buea,Tabi Eric,Retail,Laptops,Dell Latitude 3440,3,395000.0,330000,0,Bank Transfer,1185000.0,990000,195000.0,16.46,10
+ORD-1658,2025-10-27,Douala,Ekane Paul,Retail,Phones,Tecno Spark 20,4,78000.0,61000,0,Mobile Money,312000.0,244000,68000.0,21.79,10
+ORD-1659,2025-10-28,Limbe,Mbua Peter,Retail,Phones,Samsung Galaxy A15,3,115000.0,93000,0,Mobile Money,345000.0,279000,66000.0,19.13,10
+ORD-1660,2025-10-28,Buea,Tabi Eric,School,Networking,TP-Link Router AX1500,12,42000.0,30000,10,Cash,453600.0,360000,93600.0,20.63,10
+ORD-1661,2025-10-28,Douala,Nkeng Linda,Business,Accessories,Wireless Mouse,6,7500.0,4200,10,Mobile Money,40500.0,25200,15300.0,37.78,10
+ORD-1662,2025-10-29,Limbe,Ewane Grace,Retail,Phones,Tecno Spark 20,4,78000.0,61000,0,Bank Transfer,312000.0,244000,68000.0,21.79,10
+ORD-1663,2025-10-29,Douala,Nkeng Linda,Retail,Phones,Tecno Spark 20,1,78000.0,61000,0,Bank Transfer,78000.0,61000,17000.0,21.79,10
+ORD-1664,2025-10-29,Kumba,Fon Brenda,Business,Networking,Cat6 Cable 305m,3,65000.0,47000,0,Mobile Money,195000.0,141000,54000.0,27.69,10
+ORD-1665,2025-10-30,Kumba,Fon Brenda,School,Networking,Cat6 Cable 305m,8,65000.0,47000,0,Cash,520000.0,376000,144000.0,27.69,10
+ORD-1666,2025-10-31,Limbe,Ewane Grace,Business,Phones,Tecno Spark 20,4,78000.0,61000,0,Cash,312000.0,244000,68000.0,21.79,10
+ORD-1667,2025-10-31,Douala,Nkeng Linda,Retail,Laptops,HP 250 G9 Laptop,4,285000.0,236000,0,Mobile Money,1140000.0,944000,196000.0,17.19,10
+ORD-1668,2025-10-31,Kumba,Fon Brenda,Retail,Accessories,Wireless Mouse,23,7500.0,4200,0,Cash,172500.0,96600,75900.0,44.0,10
+ORD-1669,2025-11-01,Douala,Nkeng Linda,Government,Accessories,Wireless Mouse,16,7500.0,4200,10,Cash,108000.0,67200,40800.0,37.78,11
+ORD-1670,2025-11-02,Limbe,Ewane Grace,Retail,Networking,TP-Link Router AX1500,18,42000.0,30000,0,Mobile Money,756000.0,540000,216000.0,28.57,11
+ORD-1671,2025-11-02,Buea,Ngalle Joy,Business,Networking,TP-Link Router AX1500,5,42000.0,30000,0,Cash,210000.0,150000,60000.0,28.57,11
+ORD-1672,2025-11-02,Douala,Ekane Paul,Retail,Laptops,HP 250 G9 Laptop,1,285000.0,236000,0,Mobile Money,285000.0,236000,49000.0,17.19,11
+ORD-1673,2025-11-02,Kumba,Fon Brenda,Retail,Networking,TP-Link Router AX1500,8,42000.0,30000,10,Mobile Money,302400.0,240000,62400.0,20.63,11
+ORD-1674,2025-11-03,Limbe,Ewane Grace,Business,Networking,TP-Link Router AX1500,22,42000.0,30000,0,Cash,924000.0,660000,264000.0,28.57,11
+ORD-1675,2025-11-03,Buea,Ngalle Joy,Retail,Phones,Tecno Spark 20,2,78000.0,61000,0,Mobile Money,156000.0,122000,34000.0,21.79,11
+ORD-1676,2025-11-03,Douala,Ekane Paul,Government,Phones,Samsung Galaxy A15,5,115000.0,93000,5,Mobile Money,546250.0,465000,81250.0,14.87,11
+ORD-1677,2025-11-03,Kumba,Fon Brenda,Retail,Printers,Canon PIXMA G3410,3,125000.0,101000,0,Mobile Money,375000.0,303000,72000.0,19.2,11
+ORD-1678,2025-11-04,Limbe,Ewane Grace,Government,Phones,Tecno Spark 20,4,78000.0,61000,0,Bank Transfer,312000.0,244000,68000.0,21.79,11
+ORD-1679,2025-11-04,Douala,Ekane Paul,Business,Accessories,Laptop Bag,18,15000.0,9000,10,Bank Transfer,243000.0,162000,81000.0,33.33,11
+ORD-1680,2025-11-04,Kumba,Fon Brenda,Retail,Accessories,Laptop Bag,15,15000.0,9000,5,Cash,213750.0,135000,78750.0,36.84,11
+ORD-1681,2025-11-05,Limbe,Mbua Peter,Business,Printers,Canon PIXMA G3410,4,125000.0,101000,0,Mobile Money,500000.0,404000,96000.0,19.2,11
+ORD-1682,2025-11-05,Buea,Ngalle Joy,Business,Printers,HP LaserJet M111w,3,98000.0,79000,0,Mobile Money,294000.0,237000,57000.0,19.39,11
+ORD-1683,2025-11-05,Douala,Nkeng Linda,Business,Networking,Cat6 Cable 305m,1,65000.0,47000,0,Cash,65000.0,47000,18000.0,27.69,11
+ORD-1684,2025-11-06,Limbe,Mbua Peter,Business,Accessories,Wireless Mouse,13,7500.0,4200,10,Mobile Money,87750.0,54600,33150.0,37.78,11
+ORD-1685,2025-11-06,Buea,Tabi Eric,Business,Accessories,USB Flash 64GB,17,6500.0,3800,0,Mobile Money,110500.0,64600,45900.0,41.54,11
+ORD-1686,2025-11-06,Kumba,Ashu Divine,School,Accessories,Laptop Bag,23,15000.0,9000,0,Mobile Money,345000.0,207000,138000.0,40.0,11
+ORD-1687,2025-11-07,Douala,Nkeng Linda,Business,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Mobile Money,230000.0,186000,44000.0,19.13,11
+ORD-1688,2025-11-08,Douala,Nkeng Linda,Business,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Cash,230000.0,186000,44000.0,19.13,11
+ORD-1689,2025-11-09,Limbe,Ewane Grace,School,Accessories,USB Flash 64GB,17,6500.0,3800,0,Bank Transfer,110500.0,64600,45900.0,41.54,11
+ORD-1690,2025-11-10,Douala,Ekane Paul,Retail,Networking,Cat6 Cable 305m,1,65000.0,47000,0,Mobile Money,65000.0,47000,18000.0,27.69,11
+ORD-1691,2025-11-10,Kumba,Ashu Divine,School,Accessories,Laptop Bag,16,15000.0,9000,0,Cash,240000.0,144000,96000.0,40.0,11
+ORD-1692,2025-11-11,Kumba,Fon Brenda,Retail,Accessories,USB Flash 64GB,23,6500.0,3800,0,Mobile Money,149500.0,87400,62100.0,41.54,11
+ORD-1693,2025-11-12,Limbe,Ewane Grace,School,Laptops,Dell Latitude 3440,7,395000.0,330000,0,Cash,2765000.0,2310000,455000.0,16.46,11
+ORD-1694,2025-11-12,Buea,Ngalle Joy,School,Accessories,Laptop Bag,8,15000.0,9000,5,Mobile Money,114000.0,72000,42000.0,36.84,11
+ORD-1695,2025-11-12,Douala,Ekane Paul,Retail,Accessories,Wireless Mouse,11,7500.0,4200,10,Cash,74250.0,46200,28050.0,37.78,11
+ORD-1696,2025-11-12,Kumba,Fon Brenda,Retail,Networking,TP-Link Router AX1500,19,42000.0,30000,10,Bank Transfer,718200.0,570000,148200.0,20.63,11
+ORD-1697,2025-11-14,Buea,Ngalle Joy,School,Printers,Canon PIXMA G3410,8,125000.0,101000,0,Cash,1000000.0,808000,192000.0,19.2,11
+ORD-1698,2025-11-14,Douala,Ekane Paul,Retail,Laptops,HP 250 G9 Laptop,1,285000.0,236000,0,Cash,285000.0,236000,49000.0,17.19,11
+ORD-1699,2025-11-15,Limbe,Mbua Peter,Retail,Laptops,HP 250 G9 Laptop,3,285000.0,236000,0,Cash,855000.0,708000,147000.0,17.19,11
+ORD-1700,2025-11-15,Buea,Ngalle Joy,Government,Accessories,Wireless Mouse,9,7500.0,4200,0,Mobile Money,67500.0,37800,29700.0,44.0,11
+ORD-1701,2025-11-15,Douala,Ekane Paul,Government,Laptops,Dell Latitude 3440,6,395000.0,330000,0,Mobile Money,2370000.0,1980000,390000.0,16.46,11
+ORD-1702,2025-11-16,Limbe,Mbua Peter,Business,Networking,TP-Link Router AX1500,5,42000.0,30000,0,Cash,210000.0,150000,60000.0,28.57,11
+ORD-1703,2025-11-16,Douala,Nkeng Linda,School,Laptops,HP 250 G9 Laptop,5,285000.0,236000,0,Cash,1425000.0,1180000,245000.0,17.19,11
+ORD-1704,2025-11-16,Kumba,Fon Brenda,Business,Accessories,Laptop Bag,24,15000.0,9000,0,Mobile Money,360000.0,216000,144000.0,40.0,11
+ORD-1705,2025-11-17,Limbe,Ewane Grace,Retail,Laptops,HP 250 G9 Laptop,2,285000.0,236000,0,Mobile Money,570000.0,472000,98000.0,17.19,11
+ORD-1706,2025-11-18,Douala,Ekane Paul,School,Accessories,Wireless Mouse,25,7500.0,4200,0,Bank Transfer,187500.0,105000,82500.0,44.0,11
+ORD-1707,2025-11-19,Limbe,Mbua Peter,Business,Accessories,USB Flash 64GB,24,6500.0,3800,5,Cash,148200.0,91200,57000.0,38.46,11
+ORD-1708,2025-11-19,Douala,Ekane Paul,Government,Accessories,USB Flash 64GB,8,6500.0,3800,0,Mobile Money,52000.0,30400,21600.0,41.54,11
+ORD-1709,2025-11-20,Limbe,Mbua Peter,Business,Phones,Tecno Spark 20,1,78000.0,61000,0,Mobile Money,78000.0,61000,17000.0,21.79,11
+ORD-1710,2025-11-20,Kumba,Ashu Divine,School,Phones,Samsung Galaxy A15,9,115000.0,93000,10,Cash,931500.0,837000,94500.0,10.14,11
+ORD-1711,2025-11-21,Limbe,Ewane Grace,Business,Phones,Tecno Spark 20,1,78000.0,61000,0,Bank Transfer,78000.0,61000,17000.0,21.79,11
+ORD-1712,2025-11-21,Douala,Nkeng Linda,Business,Networking,TP-Link Router AX1500,15,42000.0,30000,10,Mobile Money,567000.0,450000,117000.0,20.63,11
+ORD-1713,2025-11-22,Buea,Tabi Eric,School,Phones,Tecno Spark 20,6,78000.0,61000,0,Mobile Money,468000.0,366000,102000.0,21.79,11
+ORD-1714,2025-11-22,Douala,Nkeng Linda,Business,Networking,TP-Link Router AX1500,6,42000.0,30000,0,Mobile Money,252000.0,180000,72000.0,28.57,11
+ORD-1715,2025-11-23,Buea,Ngalle Joy,Business,Phones,Tecno Spark 20,3,78000.0,61000,0,Mobile Money,234000.0,183000,51000.0,21.79,11
+ORD-1716,2025-11-23,Douala,Nkeng Linda,Retail,Phones,Tecno Spark 20,4,78000.0,61000,0,Mobile Money,312000.0,244000,68000.0,21.79,11
+ORD-1717,2025-11-23,Kumba,Ashu Divine,Retail,Printers,HP LaserJet M111w,1,98000.0,79000,0,Mobile Money,98000.0,79000,19000.0,19.39,11
+ORD-1718,2025-11-24,Limbe,Mbua Peter,School,Networking,TP-Link Router AX1500,21,42000.0,30000,0,Mobile Money,882000.0,630000,252000.0,28.57,11
+ORD-1719,2025-11-24,Buea,Ngalle Joy,School,Laptops,Dell Latitude 3440,7,395000.0,330000,0,Mobile Money,2765000.0,2310000,455000.0,16.46,11
+ORD-1720,2025-11-24,Douala,Ekane Paul,Business,Phones,Tecno Spark 20,4,78000.0,61000,0,Mobile Money,312000.0,244000,68000.0,21.79,11
+ORD-1721,2025-11-24,Kumba,Fon Brenda,Retail,Laptops,HP 250 G9 Laptop,1,285000.0,236000,0,Cash,285000.0,236000,49000.0,17.19,11
+ORD-1722,2025-11-26,Douala,Nkeng Linda,Retail,Accessories,Wireless Mouse,12,7500.0,4200,0,Cash,90000.0,50400,39600.0,44.0,11
+ORD-1723,2025-11-26,Kumba,Ashu Divine,School,Accessories,USB Flash 64GB,8,6500.0,3800,0,Bank Transfer,52000.0,30400,21600.0,41.54,11
+ORD-1724,2025-11-27,Limbe,Ewane Grace,Retail,Phones,Tecno Spark 20,1,78000.0,61000,0,Bank Transfer,78000.0,61000,17000.0,21.79,11
+ORD-1725,2025-11-27,Douala,Nkeng Linda,Business,Laptops,HP 250 G9 Laptop,3,285000.0,236000,0,Bank Transfer,855000.0,708000,147000.0,17.19,11
+ORD-1726,2025-11-28,Limbe,Mbua Peter,Business,Laptops,HP 250 G9 Laptop,3,285000.0,236000,0,Mobile Money,855000.0,708000,147000.0,17.19,11
+ORD-1727,2025-11-28,Buea,Tabi Eric,School,Phones,Samsung Galaxy A15,8,115000.0,93000,10,Bank Transfer,828000.0,744000,84000.0,10.14,11
+ORD-1728,2025-11-28,Douala,Nkeng Linda,Government,Networking,Cat6 Cable 305m,5,65000.0,47000,0,Mobile Money,325000.0,235000,90000.0,27.69,11
+ORD-1729,2025-11-29,Limbe,Ewane Grace,Retail,Laptops,Dell Latitude 3440,3,395000.0,330000,0,Cash,1185000.0,990000,195000.0,16.46,11
+ORD-1730,2025-11-29,Douala,Ekane Paul,Business,Accessories,Laptop Bag,23,15000.0,9000,0,Mobile Money,345000.0,207000,138000.0,40.0,11
+ORD-1731,2025-11-29,Kumba,Ashu Divine,Retail,Laptops,HP 250 G9 Laptop,3,285000.0,236000,0,Bank Transfer,855000.0,708000,147000.0,17.19,11
+ORD-1732,2025-11-30,Buea,Ngalle Joy,Retail,Phones,Tecno Spark 20,3,78000.0,61000,0,Bank Transfer,234000.0,183000,51000.0,21.79,11
+ORD-1733,2025-11-30,Douala,Nkeng Linda,Government,Accessories,Wireless Mouse,12,7500.0,4200,0,Mobile Money,90000.0,50400,39600.0,44.0,11
+ORD-1734,2025-12-01,Buea,Tabi Eric,Retail,Printers,Canon PIXMA G3410,4,125000.0,101000,0,Bank Transfer,500000.0,404000,96000.0,19.2,12
+ORD-1735,2025-12-01,Douala,Ekane Paul,Retail,Laptops,HP 250 G9 Laptop,2,285000.0,236000,0,Mobile Money,570000.0,472000,98000.0,17.19,12
+ORD-1736,2025-12-01,Kumba,Fon Brenda,Retail,Laptops,HP 250 G9 Laptop,2,285000.0,236000,0,Mobile Money,570000.0,472000,98000.0,17.19,12
+ORD-1737,2025-12-02,Buea,Ngalle Joy,School,Networking,Cat6 Cable 305m,6,65000.0,47000,0,Mobile Money,390000.0,282000,108000.0,27.69,12
+ORD-1738,2025-12-02,Douala,Nkeng Linda,Government,Networking,TP-Link Router AX1500,10,42000.0,30000,0,Mobile Money,420000.0,300000,120000.0,28.57,12
+ORD-1739,2025-12-02,Kumba,Ashu Divine,Business,Accessories,Wireless Mouse,16,7500.0,4200,0,Cash,120000.0,67200,52800.0,44.0,12
+ORD-1740,2025-12-03,Limbe,Mbua Peter,Business,Accessories,USB Flash 64GB,5,6500.0,3800,0,Cash,32500.0,19000,13500.0,41.54,12
+ORD-1741,2025-12-03,Buea,Tabi Eric,Government,Phones,Samsung Galaxy A15,7,115000.0,93000,0,Bank Transfer,805000.0,651000,154000.0,19.13,12
+ORD-1742,2025-12-03,Douala,Nkeng Linda,Government,Laptops,HP 250 G9 Laptop,8,285000.0,236000,5,Mobile Money,2166000.0,1888000,278000.0,12.83,12
+ORD-1743,2025-12-04,Limbe,Mbua Peter,Retail,Accessories,Laptop Bag,25,15000.0,9000,10,Mobile Money,337500.0,225000,112500.0,33.33,12
+ORD-1744,2025-12-04,Douala,Nkeng Linda,Business,Accessories,Wireless Mouse,22,7500.0,4200,0,Cash,165000.0,92400,72600.0,44.0,12
+ORD-1745,2025-12-04,Kumba,Fon Brenda,School,Networking,TP-Link Router AX1500,9,42000.0,30000,0,Cash,378000.0,270000,108000.0,28.57,12
+ORD-1746,2025-12-05,Limbe,Ewane Grace,Retail,Printers,Canon PIXMA G3410,1,125000.0,101000,0,Mobile Money,125000.0,101000,24000.0,19.2,12
+ORD-1747,2025-12-05,Buea,Ngalle Joy,Government,Laptops,Dell Latitude 3440,6,395000.0,330000,10,Mobile Money,2133000.0,1980000,153000.0,7.17,12
+ORD-1748,2025-12-05,Douala,Ekane Paul,Business,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Bank Transfer,230000.0,186000,44000.0,19.13,12
+ORD-1749,2025-12-05,Kumba,Fon Brenda,Business,Accessories,USB Flash 64GB,25,6500.0,3800,0,Mobile Money,162500.0,95000,67500.0,41.54,12
+ORD-1750,2025-12-06,Limbe,Mbua Peter,Retail,Printers,HP LaserJet M111w,3,98000.0,79000,0,Mobile Money,294000.0,237000,57000.0,19.39,12
+ORD-1751,2025-12-06,Buea,Ngalle Joy,School,Laptops,HP 250 G9 Laptop,7,285000.0,236000,0,Bank Transfer,1995000.0,1652000,343000.0,17.19,12
+ORD-1752,2025-12-06,Douala,Nkeng Linda,Business,Networking,TP-Link Router AX1500,7,42000.0,30000,0,Mobile Money,294000.0,210000,84000.0,28.57,12
+ORD-1753,2025-12-07,Limbe,Mbua Peter,Business,Phones,Samsung Galaxy A15,1,115000.0,93000,0,Cash,115000.0,93000,22000.0,19.13,12
+ORD-1754,2025-12-07,Douala,Ekane Paul,Government,Accessories,USB Flash 64GB,22,6500.0,3800,0,Mobile Money,143000.0,83600,59400.0,41.54,12
+ORD-1755,2025-12-07,Kumba,Fon Brenda,Retail,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Cash,460000.0,372000,88000.0,19.13,12
+ORD-1756,2025-12-08,Limbe,Ewane Grace,Retail,Accessories,Wireless Mouse,24,7500.0,4200,5,Mobile Money,171000.0,100800,70200.0,41.05,12
+ORD-1757,2025-12-08,Buea,Tabi Eric,Business,Accessories,Laptop Bag,3,15000.0,9000,0,Mobile Money,45000.0,27000,18000.0,40.0,12
+ORD-1758,2025-12-08,Douala,Nkeng Linda,School,Laptops,HP 250 G9 Laptop,7,285000.0,236000,0,Cash,1995000.0,1652000,343000.0,17.19,12
+ORD-1759,2025-12-09,Limbe,Mbua Peter,Government,Accessories,Wireless Mouse,7,7500.0,4200,10,Mobile Money,47250.0,29400,17850.0,37.78,12
+ORD-1760,2025-12-09,Douala,Ekane Paul,Retail,Phones,Tecno Spark 20,4,78000.0,61000,0,Cash,312000.0,244000,68000.0,21.79,12
+ORD-1761,2025-12-09,Kumba,Fon Brenda,Business,Networking,TP-Link Router AX1500,16,42000.0,30000,10,Mobile Money,604800.0,480000,124800.0,20.63,12
+ORD-1762,2025-12-10,Limbe,Mbua Peter,School,Laptops,HP 250 G9 Laptop,9,285000.0,236000,10,Cash,2308500.0,2124000,184500.0,7.99,12
+ORD-1763,2025-12-10,Buea,Ngalle Joy,Business,Accessories,Laptop Bag,8,15000.0,9000,0,Mobile Money,120000.0,72000,48000.0,40.0,12
+ORD-1764,2025-12-10,Douala,Ekane Paul,Retail,Printers,HP LaserJet M111w,4,98000.0,79000,0,Mobile Money,392000.0,316000,76000.0,19.39,12
+ORD-1765,2025-12-11,Limbe,Ewane Grace,School,Laptops,HP 250 G9 Laptop,6,285000.0,236000,0,Bank Transfer,1710000.0,1416000,294000.0,17.19,12
+ORD-1766,2025-12-11,Douala,Nkeng Linda,Retail,Accessories,Laptop Bag,24,15000.0,9000,0,Cash,360000.0,216000,144000.0,40.0,12
+ORD-1767,2025-12-11,Kumba,Fon Brenda,School,Phones,Samsung Galaxy A15,7,115000.0,93000,0,Mobile Money,805000.0,651000,154000.0,19.13,12
+ORD-1768,2025-12-12,Limbe,Mbua Peter,Business,Accessories,Wireless Mouse,16,7500.0,4200,10,Cash,108000.0,67200,40800.0,37.78,12
+ORD-1769,2025-12-12,Douala,Nkeng Linda,Retail,Accessories,USB Flash 64GB,18,6500.0,3800,0,Cash,117000.0,68400,48600.0,41.54,12
+ORD-1770,2025-12-12,Kumba,Ashu Divine,Retail,Phones,Tecno Spark 20,3,78000.0,61000,0,Mobile Money,234000.0,183000,51000.0,21.79,12
+ORD-1771,2025-12-13,Limbe,Mbua Peter,Retail,Phones,Samsung Galaxy A15,1,115000.0,93000,0,Mobile Money,115000.0,93000,22000.0,19.13,12
+ORD-1772,2025-12-13,Buea,Ngalle Joy,Business,Laptops,Dell Latitude 3440,4,395000.0,330000,0,Mobile Money,1580000.0,1320000,260000.0,16.46,12
+ORD-1773,2025-12-13,Douala,Nkeng Linda,Retail,Phones,Tecno Spark 20,3,78000.0,61000,0,Cash,234000.0,183000,51000.0,21.79,12
+ORD-1774,2025-12-14,Buea,Ngalle Joy,Government,Laptops,HP 250 G9 Laptop,3,285000.0,236000,0,Cash,855000.0,708000,147000.0,17.19,12
+ORD-1775,2025-12-14,Douala,Ekane Paul,Retail,Laptops,Dell Latitude 3440,3,395000.0,330000,0,Cash,1185000.0,990000,195000.0,16.46,12
+ORD-1776,2025-12-15,Limbe,Mbua Peter,School,Phones,Tecno Spark 20,8,78000.0,61000,0,Bank Transfer,624000.0,488000,136000.0,21.79,12
+ORD-1777,2025-12-15,Buea,Ngalle Joy,Retail,Printers,HP LaserJet M111w,1,98000.0,79000,0,Mobile Money,98000.0,79000,19000.0,19.39,12
+ORD-1778,2025-12-15,Douala,Nkeng Linda,Retail,Accessories,Wireless Mouse,25,7500.0,4200,0,Cash,187500.0,105000,82500.0,44.0,12
+ORD-1779,2025-12-15,Kumba,Ashu Divine,Retail,Laptops,HP 250 G9 Laptop,1,285000.0,236000,0,Cash,285000.0,236000,49000.0,17.19,12
+ORD-1780,2025-12-16,Limbe,Mbua Peter,Retail,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Mobile Money,460000.0,372000,88000.0,19.13,12
+ORD-1781,2025-12-16,Buea,Tabi Eric,Business,Phones,Samsung Galaxy A15,1,115000.0,93000,0,Cash,115000.0,93000,22000.0,19.13,12
+ORD-1782,2025-12-16,Douala,Ekane Paul,Business,Phones,Tecno Spark 20,3,78000.0,61000,0,Cash,234000.0,183000,51000.0,21.79,12
+ORD-1783,2025-12-17,Limbe,Mbua Peter,Retail,Laptops,HP 250 G9 Laptop,1,285000.0,236000,0,Cash,285000.0,236000,49000.0,17.19,12
+ORD-1784,2025-12-17,Buea,Tabi Eric,Retail,Phones,Samsung Galaxy A15,1,115000.0,93000,0,Bank Transfer,115000.0,93000,22000.0,19.13,12
+ORD-1785,2025-12-17,Douala,Nkeng Linda,Retail,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Mobile Money,460000.0,372000,88000.0,19.13,12
+ORD-1786,2025-12-17,Kumba,Ashu Divine,Business,Laptops,HP 250 G9 Laptop,4,285000.0,236000,0,Mobile Money,1140000.0,944000,196000.0,17.19,12
+ORD-1787,2025-12-18,Limbe,Mbua Peter,Government,Phones,Samsung Galaxy A15,9,115000.0,93000,10,Mobile Money,931500.0,837000,94500.0,10.14,12
+ORD-1788,2025-12-18,Buea,Ngalle Joy,Business,Phones,Tecno Spark 20,2,78000.0,61000,0,Bank Transfer,156000.0,122000,34000.0,21.79,12
+ORD-1789,2025-12-18,Douala,Nkeng Linda,Retail,Phones,Samsung Galaxy A15,1,115000.0,93000,0,Cash,115000.0,93000,22000.0,19.13,12
+ORD-1790,2025-12-19,Limbe,Mbua Peter,Retail,Accessories,USB Flash 64GB,15,6500.0,3800,0,Mobile Money,97500.0,57000,40500.0,41.54,12
+ORD-1791,2025-12-19,Buea,Tabi Eric,School,Phones,Samsung Galaxy A15,9,115000.0,93000,0,Bank Transfer,1035000.0,837000,198000.0,19.13,12
+ORD-1792,2025-12-19,Douala,Nkeng Linda,Retail,Printers,Canon PIXMA G3410,1,125000.0,101000,0,Bank Transfer,125000.0,101000,24000.0,19.2,12
+ORD-1793,2025-12-19,Kumba,Fon Brenda,Retail,Accessories,Laptop Bag,4,15000.0,9000,0,Bank Transfer,60000.0,36000,24000.0,40.0,12
+ORD-1794,2025-12-20,Limbe,Ewane Grace,Retail,Phones,Tecno Spark 20,1,78000.0,61000,0,Cash,78000.0,61000,17000.0,21.79,12
+ORD-1795,2025-12-20,Buea,Tabi Eric,Business,Laptops,HP 250 G9 Laptop,2,285000.0,236000,0,Mobile Money,570000.0,472000,98000.0,17.19,12
+ORD-1796,2025-12-20,Douala,Nkeng Linda,Retail,Laptops,HP 250 G9 Laptop,3,285000.0,236000,0,Mobile Money,855000.0,708000,147000.0,17.19,12
+ORD-1797,2025-12-20,Kumba,Fon Brenda,Retail,Laptops,HP 250 G9 Laptop,3,285000.0,236000,0,Cash,855000.0,708000,147000.0,17.19,12
+ORD-1798,2025-12-21,Limbe,Mbua Peter,School,Accessories,Laptop Bag,20,15000.0,9000,0,Bank Transfer,300000.0,180000,120000.0,40.0,12
+ORD-1799,2025-12-21,Buea,Tabi Eric,Retail,Phones,Samsung Galaxy A15,3,115000.0,93000,0,Mobile Money,345000.0,279000,66000.0,19.13,12
+ORD-1800,2025-12-21,Douala,Ekane Paul,Business,Phones,Samsung Galaxy A15,3,115000.0,93000,0,Mobile Money,345000.0,279000,66000.0,19.13,12
+ORD-1801,2025-12-22,Limbe,Ewane Grace,Business,Accessories,Wireless Mouse,4,7500.0,4200,0,Cash,30000.0,16800,13200.0,44.0,12
+ORD-1802,2025-12-22,Douala,Nkeng Linda,Retail,Printers,Canon PIXMA G3410,1,125000.0,101000,0,Mobile Money,125000.0,101000,24000.0,19.2,12
+ORD-1803,2025-12-22,Kumba,Fon Brenda,Retail,Networking,Cat6 Cable 305m,2,65000.0,47000,0,Bank Transfer,130000.0,94000,36000.0,27.69,12
+ORD-1804,2025-12-23,Limbe,Mbua Peter,Retail,Laptops,Dell Latitude 3440,1,395000.0,330000,0,Mobile Money,395000.0,330000,65000.0,16.46,12
+ORD-1805,2025-12-23,Buea,Tabi Eric,Business,Accessories,Laptop Bag,18,15000.0,9000,10,Cash,243000.0,162000,81000.0,33.33,12
+ORD-1806,2025-12-23,Douala,Ekane Paul,Business,Accessories,USB Flash 64GB,3,6500.0,3800,0,Cash,19500.0,11400,8100.0,41.54,12
+ORD-1807,2025-12-23,Kumba,Fon Brenda,Retail,Accessories,USB Flash 64GB,18,6500.0,3800,0,Bank Transfer,117000.0,68400,48600.0,41.54,12
+ORD-1808,2025-12-24,Limbe,Mbua Peter,Retail,Accessories,Laptop Bag,8,15000.0,9000,0,Bank Transfer,120000.0,72000,48000.0,40.0,12
+ORD-1809,2025-12-24,Douala,Nkeng Linda,Retail,Networking,Cat6 Cable 305m,4,65000.0,47000,0,Mobile Money,260000.0,188000,72000.0,27.69,12
+ORD-1810,2025-12-25,Limbe,Ewane Grace,Retail,Phones,Samsung Galaxy A15,4,115000.0,93000,0,Cash,460000.0,372000,88000.0,19.13,12
+ORD-1811,2025-12-25,Buea,Ngalle Joy,Retail,Laptops,HP 250 G9 Laptop,2,285000.0,236000,0,Mobile Money,570000.0,472000,98000.0,17.19,12
+ORD-1812,2025-12-25,Douala,Nkeng Linda,School,Accessories,USB Flash 64GB,8,6500.0,3800,0,Cash,52000.0,30400,21600.0,41.54,12
+ORD-1813,2025-12-25,Kumba,Ashu Divine,Government,Accessories,Laptop Bag,4,15000.0,9000,0,Mobile Money,60000.0,36000,24000.0,40.0,12
+ORD-1814,2025-12-26,Limbe,Ewane Grace,Business,Printers,HP LaserJet M111w,1,98000.0,79000,0,Bank Transfer,98000.0,79000,19000.0,19.39,12
+ORD-1815,2025-12-26,Buea,Ngalle Joy,Business,Phones,Samsung Galaxy A15,3,115000.0,93000,0,Bank Transfer,345000.0,279000,66000.0,19.13,12
+ORD-1816,2025-12-26,Douala,Nkeng Linda,Business,Laptops,Dell Latitude 3440,1,395000.0,330000,0,Mobile Money,395000.0,330000,65000.0,16.46,12
+ORD-1817,2025-12-27,Buea,Tabi Eric,Business,Accessories,USB Flash 64GB,14,6500.0,3800,0,Bank Transfer,91000.0,53200,37800.0,41.54,12
+ORD-1818,2025-12-27,Douala,Nkeng Linda,School,Accessories,Laptop Bag,12,15000.0,9000,0,Bank Transfer,180000.0,108000,72000.0,40.0,12
+ORD-1819,2025-12-27,Kumba,Ashu Divine,Retail,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Mobile Money,230000.0,186000,44000.0,19.13,12
+ORD-1820,2025-12-28,Limbe,Mbua Peter,Business,Laptops,Dell Latitude 3440,1,395000.0,330000,0,Mobile Money,395000.0,330000,65000.0,16.46,12
+ORD-1821,2025-12-28,Buea,Ngalle Joy,Government,Phones,Tecno Spark 20,8,78000.0,61000,10,Cash,561600.0,488000,73600.0,13.11,12
+ORD-1822,2025-12-28,Douala,Ekane Paul,Retail,Phones,Samsung Galaxy A15,2,115000.0,93000,0,Mobile Money,230000.0,186000,44000.0,19.13,12
+ORD-1823,2025-12-29,Limbe,Ewane Grace,Retail,Networking,TP-Link Router AX1500,6,42000.0,30000,0,Mobile Money,252000.0,180000,72000.0,28.57,12
+ORD-1824,2025-12-29,Buea,Ngalle Joy,Business,Laptops,Dell Latitude 3440,4,395000.0,330000,0,Bank Transfer,1580000.0,1320000,260000.0,16.46,12
+ORD-1825,2025-12-29,Douala,Nkeng Linda,School,Phones,Tecno Spark 20,4,78000.0,61000,0,Mobile Money,312000.0,244000,68000.0,21.79,12
+ORD-1826,2025-12-30,Limbe,Mbua Peter,Retail,Laptops,HP 250 G9 Laptop,3,285000.0,236000,0,Mobile Money,855000.0,708000,147000.0,17.19,12
+ORD-1827,2025-12-30,Buea,Tabi Eric,School,Laptops,Dell Latitude 3440,6,395000.0,330000,5,Cash,2251500.0,1980000,271500.0,12.06,12
+ORD-1828,2025-12-30,Douala,Ekane Paul,School,Phones,Tecno Spark 20,6,78000.0,61000,0,Bank Transfer,468000.0,366000,102000.0,21.79,12
+ORD-1829,2025-12-30,Kumba,Ashu Divine,School,Phones,Tecno Spark 20,9,78000.0,61000,10,Mobile Money,631800.0,549000,82800.0,13.11,12
+ORD-1830,2025-12-31,Limbe,Mbua Peter,Retail,Laptops,HP 250 G9 Laptop,2,285000.0,236000,0,Mobile Money,570000.0,472000,98000.0,17.19,12
+ORD-1831,2025-12-31,Douala,Nkeng Linda,Business,Accessories,Wireless Mouse,13,7500.0,4200,0,Cash,97500.0,54600,42900.0,44.0,12

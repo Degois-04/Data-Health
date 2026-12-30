@@ -748,7 +748,7 @@ async function start() {
             targetLanguageCode,
             echoTargetLanguage: false,
           },
-        },
+        } as any,
         callbacks: {
           onmessage: (message: LiveServerMessage) => {
             const content = message.serverContent;

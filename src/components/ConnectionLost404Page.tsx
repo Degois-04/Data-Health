@@ -1,7 +1,7 @@
 import { ArrowLeft, Compass, FolderOpen, RefreshCw, ShieldCheck, WifiOff } from 'lucide-react';
 
 interface ConnectionLost404PageProps {
-  mode: 'connection_lost' | 'not_found';
+  mode: 'connection_lost' | 'not_found' | 'forbidden_403';
   requestedPath?: string;
   hasWorkbook: boolean;
   workbookName?: string;
@@ -30,6 +30,7 @@ export function ConnectionLost404Page({
   onOpenWorkspace,
 }: ConnectionLost404PageProps) {
   const isOfflineMode = mode === 'connection_lost';
+  const isForbidden = mode === 'forbidden_403';
 
   return (
     <section
@@ -40,9 +41,9 @@ export function ConnectionLost404Page({
         <div className="lg:col-span-7 flex flex-col justify-between gap-6">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono tabular-nums text-[var(--muted)]">
-              <span className="font-semibold text-[var(--accent-red)]">404</span>
+              <span className="font-semibold text-[var(--accent-red)]">{isForbidden ? '403' : isOfflineMode ? 'NET' : '404'}</span>
               <span aria-hidden="true">·</span>
-              <span>{isOfflineMode ? 'Connection lost' : 'Page not found'}</span>
+              <span>{isForbidden ? 'Forbidden access' : isOfflineMode ? 'Connection lost' : 'Page not found'}</span>
               {requestedPath && !isOfflineMode && (
                 <>
                   <span aria-hidden="true">·</span>
@@ -61,15 +62,19 @@ export function ConnectionLost404Page({
               id="status-404-heading"
               className="text-2xl sm:text-4xl font-bold tracking-tight text-[var(--text)] text-balance leading-tight"
             >
-              {isOfflineMode
-                ? 'Connection lost — we cannot reach the server right now.'
-                : 'We could not find that spreadsheet page or route.'}
+              {isForbidden
+                ? '403 Forbidden — User ID in URL does not match your account.'
+                : isOfflineMode
+                  ? 'Connection lost — we cannot reach the server right now.'
+                  : 'We could not find that spreadsheet page or route.'}
             </h1>
 
             <p className="text-sm sm:text-base text-[var(--muted)] leading-relaxed max-w-xl">
-              {isOfflineMode
-                ? 'Your internet connection or server link dropped. Cloud sign-in, chart naming lookups, and AI explanations are paused until your connection comes back.'
-                : 'The link you opened does not match any active view in Data Health, or the URL parameter was mistyped.'}
+              {isForbidden
+                ? 'The user ID or account reference in the URL was modified or mismatched. For security and database protection, direct access is strictly blocked.'
+                : isOfflineMode
+                  ? 'Your internet connection or server link dropped. Cloud sign-in, chart naming lookups, and AI explanations are paused until your connection comes back.'
+                  : 'The link you opened does not match any active view in Data Health, or the URL parameter was mistyped.'}
             </p>
 
             {hasWorkbook && workbookName && (

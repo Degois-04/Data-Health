@@ -40,7 +40,6 @@ import { buildChartOption } from '../../utils/chartGenerator';
 import { formatCurrencyValue, getCountryCurrency } from '../../utils/currencies';
 import { parseNumericValue } from '../../utils/formulaSafety';
 import { EChartBox } from '../EChartBox';
-import { MultiToolStudio } from '../MultiToolStudio';
 import { ToolkitSection } from '../ToolkitSection';
 
 interface AnalyseStepProps {
@@ -1199,14 +1198,6 @@ export function AnalyseStep({
             </div>
           )}
 
-          {/* ML-Ready Python, R & Tableau Helper (not exported) */}
-          <MultiToolStudio
-            fileName={fileName}
-            sheetName={sheetName}
-            headers={headers}
-            rows={rows}
-            profiles={profiles}
-          />
 
           {/* Quality Checklist & In-App Excel Learning Guide */}
           <ToolkitSection

@@ -357,6 +357,15 @@ export default function App() {
     return () => unsub();
   }, []);
 
+  // 403 Forbidden check: if user ID in URL is changed or mismatched, display 403 forbidden page
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const urlUserId = params.get('userId');
+    if (urlUserId && userProfile && urlUserId !== userProfile.uid) {
+      store.setStep('forbidden_403' as any);
+    }
+  }, [userProfile, store]);
+
   // Derived data profiling & health calculation
   const sheetName = store.workbook
     ? store.workbook.sheets[store.workbook.selectedSheetIndex]?.name ?? 'Sheet1'
@@ -707,9 +716,9 @@ export default function App() {
           )}
 
           <main className="flex-1">
-            {((offline && !offlineDismissedForOutage) || store.step === 'not_found') ? (
+            {((offline && !offlineDismissedForOutage) || store.step === 'not_found' || store.step === ('forbidden_403' as any)) ? (
               <ConnectionLost404Page
-                mode={offline && !offlineDismissedForOutage ? 'connection_lost' : 'not_found'}
+                mode={offline && !offlineDismissedForOutage ? 'connection_lost' : store.step === ('forbidden_403' as any) ? 'forbidden_403' : 'not_found'}
                 requestedPath={
                   typeof window !== 'undefined'
                     ? `${window.location.pathname}${window.location.search}`
@@ -1149,6 +1158,7 @@ export default function App() {
                 countryCode={store.countryCode}
                 selectedToolkitModuleIds={store.selectedToolkitModuleIds}
                 businessContextOverride={store.businessContextOverride}
+                userProfile={userProfile}
                 onExportCompleted={(mode, outName) => {
                   logAuditEvent('export', `Exported ${mode} (${outName})`);
                   showToast(`Download ready: ${outName}`);
