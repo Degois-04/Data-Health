@@ -11,15 +11,19 @@ import {
   LayoutGrid,
   Lock,
   Menu,
+  Moon,
   RotateCcw,
   ScrollText,
   Shield,
   ShieldCheck,
+  Sun,
   User,
   X,
 } from 'lucide-react';
 import { UserProfile, WorkflowStep } from '../types/data';
 import { BrandLogoIcon } from './BrandLogoIcon';
+import { useIsDarkTheme } from '../lib/useIsDarkTheme';
+import { toggleThemeMode } from '../lib/theme';
 
 interface HeaderProps {
   step: WorkflowStep;
@@ -46,6 +50,7 @@ export function Header({
 }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [resourcesOpen, setResourcesOpen] = useState(false);
+  const isDarkTheme = useIsDarkTheme();
 
   const isWorkspaceActive = ['upload', 'check', 'clean', 'analyse', 'dashboard', 'export'].includes(step);
   const isAdminPage = step === 'admin';
@@ -70,6 +75,15 @@ export function Header({
             <span className="truncate">Data <span className="text-[var(--primary)]">Health</span> <span className="text-[11px] sm:text-xs font-semibold px-1.5 sm:px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--on-primary)] ml-0.5 sm:ml-1">Admin</span></span>
           </button>
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => toggleThemeMode(isDarkTheme)}
+              aria-label={isDarkTheme ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={isDarkTheme ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="inline-flex items-center justify-center w-9 h-9 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors shrink-0"
+            >
+              {isDarkTheme ? <Sun className="w-4 h-4" aria-hidden="true" /> : <Moon className="w-4 h-4" aria-hidden="true" />}
+            </button>
             <button
               type="button"
               onClick={() => onNavigateStep('landing')}
@@ -214,6 +228,15 @@ export function Header({
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
+              onClick={() => toggleThemeMode(isDarkTheme)}
+              aria-label={isDarkTheme ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={isDarkTheme ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors shrink-0"
+            >
+              {isDarkTheme ? <Sun className="w-4 h-4" aria-hidden="true" /> : <Moon className="w-4 h-4" aria-hidden="true" />}
+            </button>
+            <button
+              type="button"
               onClick={onOpenSupport}
               aria-label="Customer support"
               title="Customer Support"
@@ -355,6 +378,18 @@ export function Header({
           >
             <HelpCircle className="w-4 h-4 text-[var(--muted)] shrink-0" aria-hidden="true" />
             <span>Help & Data Rules</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => toggleThemeMode(isDarkTheme)}
+            className="inline-flex items-center gap-2.5 w-full text-left px-3 py-2.5 rounded-[8px] text-sm font-medium hover:bg-[var(--surface-subtle)]"
+          >
+            {isDarkTheme ? (
+              <Sun className="w-4 h-4 text-[var(--primary)] shrink-0" aria-hidden="true" />
+            ) : (
+              <Moon className="w-4 h-4 text-[var(--primary)] shrink-0" aria-hidden="true" />
+            )}
+            <span>{isDarkTheme ? 'Switch to light mode' : 'Switch to dark mode'}</span>
           </button>
         </div>
       )}
