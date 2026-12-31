@@ -37,6 +37,7 @@ import {
   updateUserProfile,
   updateUserPassword,
   purgeAllUserFiles,
+  incrementStarterIntermediateUsage,
 } from './lib/firebase';
 import { useWorkbookStore } from './store/useWorkbookStore';
 import {
@@ -73,10 +74,29 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { CustomLoader } from './components/CustomLoader';
 import { AgeVerificationModal } from './components/AgeVerificationModal';
 import { AdminWorkspace } from './components/AdminWorkspace';
-import { hasExceededFreeTrials, incrementFreeTrialCount } from './lib/deviceFingerprint';
+import { getFreeTrialCount, hasExceededFreeTrials, incrementFreeTrialCount } from './lib/deviceFingerprint';
+import { getDefaultTierForEntitlements, resolvePlanEntitlements } from './utils/entitlements';
 
 const COOKIE_KEY = 'sheetclear-cookie-consent';
 const SOCIAL_PROFILE_KEY = 'datahealth-social-profile-v1';
+
+function readLocalStarterUsage(uid: string): number {
+  try {
+    const raw = localStorage.getItem(`datahealth-starter-intermediate-${uid}`);
+    const n = raw ? Number(raw) : 0;
+    return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function writeLocalStarterUsage(uid: string, count: number): void {
+  try {
+    localStorage.setItem(`datahealth-starter-intermediate-${uid}`, String(Math.max(0, Math.floor(count))));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 function readStoredSocialProfile(): UserProfile | null {
   try {
@@ -170,8 +190,13 @@ export default function App() {
   const [connectionNote, setConnectionNote] = useState<string | null>(null);
   const [showTopBtn, setShowTopBtn] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [guestTrialCount, setGuestTrialCount] = useState<number>(() => getFreeTrialCount());
+  const [activeGuestTrial, setActiveGuestTrial] = useState<boolean>(
+    () => getFreeTrialCount() > 0 && getFreeTrialCount() <= 3 && Boolean(useWorkbookStore.getState().workbook),
+  );
   const chartImagesRef = useRef<Map<string, { title: string; dataUrl: string; explanation?: string }>>(new Map());
   const spotlightRef = useRef<HTMLDivElement>(null);
+  const starterCountedRef = useRef<Set<string>>(new Set());
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -180,12 +205,15 @@ export default function App() {
 
   const checkTrialAndProceed = (): boolean => {
     if (!userProfile && hasExceededFreeTrials()) {
+      setActiveGuestTrial(false);
       setShowAuth(true);
       showToast('You have reached your 3 free trial analyses. Please sign in or sign up to continue.');
       return false;
     }
     if (!userProfile) {
-      incrementFreeTrialCount();
+      const next = incrementFreeTrialCount();
+      setGuestTrialCount(next);
+      setActiveGuestTrial(true);
     }
     return true;
   };
@@ -237,9 +265,13 @@ export default function App() {
       useWorkbookStore.getState().setStep('landing');
     } else if (params.get('autostart') === '1' && !useWorkbookStore.getState().workbook) {
       createMessySampleWorkbook().then((wb) => {
+        setActiveGuestTrial(true);
         useWorkbookStore.getState().loadWorkbook(wb);
         useWorkbookStore.getState().setStep('check');
       });
+    }
+    if (useWorkbookStore.getState().workbook && !readStoredSocialProfile() && getFreeTrialCount() <= 3) {
+      setActiveGuestTrial(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -370,6 +402,73 @@ export default function App() {
   const sheetName = store.workbook
     ? store.workbook.sheets[store.workbook.selectedSheetIndex]?.name ?? 'Sheet1'
     : '';
+
+  const starterIntermediateUsed = useMemo(() => {
+    if (!userProfile) return 0;
+    return Math.max(userProfile.intermediateAnalysesUsed ?? 0, readLocalStarterUsage(userProfile.uid));
+  }, [userProfile]);
+
+  const currentIntermediateSessionKey = `${store.sessionId ?? 'none'}::${sheetName}`;
+  const currentSessionGrantedIntermediate = Boolean(
+    store.sessionId && store.intermediateCountedSessions.includes(currentIntermediateSessionKey),
+  );
+
+  const entitlements = useMemo(
+    () =>
+      resolvePlanEntitlements({
+        userProfile,
+        activeGuestTrial,
+        guestTrialCount,
+        starterIntermediateUsed,
+        currentSessionGrantedIntermediate,
+      }),
+    [userProfile, activeGuestTrial, guestTrialCount, starterIntermediateUsed, currentSessionGrantedIntermediate],
+  );
+
+  // Align analysisTier automatically when plan changes (e.g. signing in as Free switches to Simple)
+  const prevEntitlementModeRef = useRef(entitlements.mode);
+  useEffect(() => {
+    if (prevEntitlementModeRef.current !== entitlements.mode) {
+      prevEntitlementModeRef.current = entitlements.mode;
+      store.setAnalysisTier(getDefaultTierForEntitlements(entitlements));
+    }
+  }, [entitlements, store]);
+
+  const handleUseIntermediateQuota = useCallback(() => {
+    if (!userProfile || entitlements.mode !== 'starter' || !store.sessionId) return;
+    if (currentSessionGrantedIntermediate || starterCountedRef.current.has(currentIntermediateSessionKey)) {
+      return;
+    }
+    starterCountedRef.current.add(currentIntermediateSessionKey);
+    store.markIntermediateSessionCounted(currentIntermediateSessionKey);
+    const nextUsed = starterIntermediateUsed + 1;
+    writeLocalStarterUsage(userProfile.uid, nextUsed);
+    setUserProfile((prev) => {
+      if (!prev) return prev;
+      const updated = { ...prev, intermediateAnalysesUsed: nextUsed };
+      if (!auth.currentUser) writeStoredSocialProfile(updated);
+      return updated;
+    });
+    if (auth.currentUser) {
+      void incrementStarterIntermediateUsage(userProfile.uid);
+    }
+    const remaining = Math.max(0, 10 - nextUsed);
+    if (remaining <= 3) {
+      showToast(
+        remaining === 0
+          ? 'Starter Intermediate analysis #10 of 10 active. Upgrade to Medium for unlimited Intermediate graphs.'
+          : `Starter Intermediate analysis recorded (${remaining} of 10 remaining).`,
+      );
+    }
+  }, [
+    userProfile,
+    entitlements.mode,
+    store,
+    currentSessionGrantedIntermediate,
+    currentIntermediateSessionKey,
+    starterIntermediateUsed,
+    showToast,
+  ]);
 
   const profiles = useMemo(
     () => profileColumns(store.headers, store.cleanRows, store.typeOverrides, store.roleOverrides),
@@ -503,12 +602,19 @@ export default function App() {
       return;
     }
     if (auth.currentUser) {
-      await updateUserPlan(userProfile.uid, plan, billingCycle, 'active', idempotencyKey);
-      await logAuditEvent('plan_change', `Selected ${plan} (${billingCycle}) — preview billing`);
+      try {
+        await updateUserPlan(userProfile.uid, plan, billingCycle, 'active', idempotencyKey);
+        await logAuditEvent('plan_change', `Selected ${plan} (${billingCycle}) — preview billing`);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (!msg.includes('offline') && !msg.includes('local fallback')) {
+          throw err;
+        }
+      }
     }
     setUserProfile((p) => {
       const next = p ? { ...p, plan, billingCycle, planStatus: 'active' as const, lastIdempotencyKey: idempotencyKey } : p;
-      if (next && !auth.currentUser) writeStoredSocialProfile(next);
+      if (next && (!auth.currentUser || !navigator.onLine)) writeStoredSocialProfile(next);
       return next;
     });
     showToast(`Plan updated to ${plan} (preview billing, no card charged).`);
@@ -624,6 +730,7 @@ export default function App() {
   const handleDeleteNow = async () => {
     const sid = store.sessionId;
     store.deleteNow();
+    setActiveGuestTrial(false);
     chartImagesRef.current.clear();
     if (userProfile && sid) {
       await deleteUserSessionRecord(sid).catch(() => undefined);
@@ -1005,6 +1112,8 @@ export default function App() {
                 countryCode={store.countryCode}
                 userAnalysisGoal={store.userAnalysisGoal}
                 businessContextOverride={store.businessContextOverride}
+                entitlements={entitlements}
+                onOpenAuth={() => setShowAuth(true)}
                 onChangeBusinessContextOverride={(override) => store.setBusinessContextOverride(override)}
                 onChangeCountryCode={(code) => {
                   chartImagesRef.current.clear();
@@ -1102,7 +1211,16 @@ export default function App() {
                 calculatedColumns={store.calculatedColumns}
                 countryCode={store.countryCode}
                 userAnalysisGoal={store.userAnalysisGoal}
+                analysisTier={store.analysisTier}
+                entitlements={entitlements}
                 selectedToolkitModuleIds={store.selectedToolkitModuleIds}
+                onChangeAnalysisTier={(tier) => store.setAnalysisTier(tier)}
+                onUseIntermediateQuota={handleUseIntermediateQuota}
+                onOpenPlans={() => {
+                  startTransition(() => store.setStep('plans'));
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onOpenAuth={() => setShowAuth(true)}
                 onChangeSelectedToolkitModuleIds={store.setSelectedToolkitModuleIds}
                 onAddCalculatedColumn={(name, formula) => store.addCalculatedColumn(name, formula)}
                 onRemoveCalculatedColumn={(id) => store.removeCalculatedColumn(id)}
@@ -1123,6 +1241,16 @@ export default function App() {
                 userAnalysisGoal={store.userAnalysisGoal}
                 sheetName={sheetName}
                 userProfile={userProfile}
+                analysisTier={store.analysisTier}
+                entitlements={entitlements}
+                onOpenPlans={() => {
+                  startTransition(() => store.setStep('plans'));
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onSwitchToIntermediate={() => {
+                  store.setAnalysisTier('intermediate');
+                  startTransition(() => store.setStep('analyse'));
+                }}
                 onUpdateCharts={(charts) => store.setDashboardCharts(charts)}
                 onAddSavedChart={(chart) => store.addSavedChart(chart)}
                 onRemoveSavedChart={(id) => {
@@ -1159,6 +1287,12 @@ export default function App() {
                 selectedToolkitModuleIds={store.selectedToolkitModuleIds}
                 businessContextOverride={store.businessContextOverride}
                 userProfile={userProfile}
+                analysisTier={store.analysisTier}
+                entitlements={entitlements}
+                onOpenPlans={() => {
+                  startTransition(() => store.setStep('plans'));
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
                 onExportCompleted={(mode, outName) => {
                   logAuditEvent('export', `Exported ${mode} (${outName})`);
                   showToast(`Download ready: ${outName}`);
@@ -1236,7 +1370,7 @@ export default function App() {
                   ageConfirmed,
                   marketingOptIn,
                 );
-                await updateUserConsentPreferences(p.uid, marketingOptIn, ageConfirmed);
+                await updateUserConsentPreferences(p.uid, marketingOptIn, ageConfirmed).catch(() => undefined);
                 setUserProfile({ ...p, ageConfirmed, marketingOptIn });
                 await logAuditEvent('login', 'Signed in via Google');
                 if (pendingPlan) {
@@ -1255,7 +1389,7 @@ export default function App() {
                   ageConfirmed,
                   marketingOptIn,
                 );
-                await updateUserConsentPreferences(p.uid, marketingOptIn, ageConfirmed);
+                await updateUserConsentPreferences(p.uid, marketingOptIn, ageConfirmed).catch(() => undefined);
                 setUserProfile({ ...p, ageConfirmed, marketingOptIn });
                 await logAuditEvent('login', 'Signed in via Facebook');
                 if (pendingPlan) {
@@ -1281,7 +1415,7 @@ export default function App() {
                 const updated = { ...p, username: username || p.username, ageConfirmed, marketingOptIn, hasPassword: true };
                 setUserProfile(updated);
                 if (username) {
-                  await updateUserProfile(auth.currentUser.uid, { username });
+                  await updateUserProfile(auth.currentUser.uid, { username }).catch(() => undefined);
                 }
                 await logAuditEvent('login', `Signed ${mode === 'signup' ? 'up' : 'in'} via email`);
               }

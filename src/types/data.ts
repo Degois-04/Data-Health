@@ -285,6 +285,7 @@ export interface UserProfile {
   ageConfirmed: boolean;
   marketingOptIn: boolean;
   lastIdempotencyKey?: string;
+  intermediateAnalysesUsed?: number;
 }
 
 export interface PlanDefinition {

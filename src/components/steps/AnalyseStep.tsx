@@ -11,6 +11,7 @@ import {
   Gauge,
   Layers,
   Loader2,
+  Lock,
   Sparkles,
   Trash2,
   TrendingUp,
@@ -38,6 +39,7 @@ import {
 } from '../../utils/advancedAnalytics';
 import { buildChartOption } from '../../utils/chartGenerator';
 import { formatCurrencyValue, getCountryCurrency } from '../../utils/currencies';
+import { PlanEntitlements, resolveEffectiveTier } from '../../utils/entitlements';
 import { parseNumericValue } from '../../utils/formulaSafety';
 import { EChartBox } from '../EChartBox';
 
@@ -53,7 +55,13 @@ interface AnalyseStepProps {
   calculatedColumns: CalculatedColumnDef[];
   countryCode: string;
   userAnalysisGoal: string;
+  analysisTier: AnalysisTier;
+  entitlements: PlanEntitlements;
   selectedToolkitModuleIds: number[];
+  onChangeAnalysisTier: (tier: AnalysisTier) => void;
+  onUseIntermediateQuota?: () => void;
+  onOpenPlans?: () => void;
+  onOpenAuth?: () => void;
   onChangeSelectedToolkitModuleIds: (ids: number[]) => void;
   onAddCalculatedColumn: (name: string, formula: string) => { ok: boolean; error?: string };
   onRemoveCalculatedColumn: (id: string) => void;
@@ -69,19 +77,19 @@ const TIER_OPTIONS: {
   {
     id: 'simple',
     label: 'Simple',
-    shortDesc: 'Clear big-picture totals and everyday takeaways anyone can read.',
+    shortDesc: 'KPI totals and plain-English takeaways only. No graphs.',
     icon: Gauge,
   },
   {
     id: 'intermediate',
     label: 'Intermediate',
-    shortDesc: 'Calculated formula columns, breakdowns & custom business metrics.',
+    shortDesc: 'Visual relationship & trend graphs plus custom formula columns.',
     icon: BarChart3,
   },
   {
     id: 'advanced',
     label: 'Advanced',
-    shortDesc: 'Value spread charts, unusual values, trend prediction & 3-month forecast.',
+    shortDesc: 'Spread & outliers, linear regression, 3-month forecast & ML plan.',
     icon: Layers,
   },
 ];
@@ -152,14 +160,20 @@ export function AnalyseStep({
   calculatedColumns,
   countryCode,
   userAnalysisGoal,
-  selectedToolkitModuleIds,
-  onChangeSelectedToolkitModuleIds,
+  analysisTier,
+  entitlements,
+  onChangeAnalysisTier,
+  onUseIntermediateQuota,
+  onOpenPlans,
+  onOpenAuth,
   onAddCalculatedColumn,
   onRemoveCalculatedColumn,
   onContinue,
 }: AnalyseStepProps) {
   const isDark = useIsDarkTheme();
   const currency = useMemo(() => getCountryCurrency(countryCode), [countryCode]);
+  const tier = resolveEffectiveTier(analysisTier, entitlements);
+  const [lockedNoticeTier, setLockedNoticeTier] = useState<'intermediate' | 'advanced' | null>(null);
 
   // Include strict numeric/currency columns AND any non-protected column where >=25% of sample rows yield clean numbers (e.g. "90 min", "2 Seasons", "release_year").
   const calculableCols = useMemo(() => {
@@ -242,11 +256,30 @@ export function AnalyseStep({
     return steps;
   }, [rows.length, headers.length, sheetName, formulaCols, profiles, issues.length, mlPlan, userAnalysisGoal]);
 
-  const [tier, setTier] = useState<AnalysisTier>('intermediate');
   const [isAnalyzing, setIsAnalyzing] = useState(true);
   const [stageIndex, setStageIndex] = useState(0);
   const [showThinkingTrace, setShowThinkingTrace] = useState(false);
   const timersRef = useRef<number[]>([]);
+
+  const isTierUnlocked = (t: AnalysisTier): boolean => {
+    if (t === 'simple') return entitlements.canSelectSimpleView;
+    if (t === 'intermediate') return entitlements.canSelectIntermediateView;
+    return entitlements.canSelectAdvancedView;
+  };
+
+  // Sync store if current plan drops below requested tier
+  useEffect(() => {
+    if (tier !== analysisTier) {
+      onChangeAnalysisTier(tier);
+    }
+  }, [tier, analysisTier, onChangeAnalysisTier]);
+
+  // Record Starter plan Intermediate quota usage when intermediate/advanced view finishes loading
+  useEffect(() => {
+    if (!isAnalyzing && (tier === 'intermediate' || tier === 'advanced')) {
+      onUseIntermediateQuota?.();
+    }
+  }, [isAnalyzing, tier, onUseIntermediateQuota]);
 
   const runAnalysisLoader = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -278,8 +311,13 @@ export function AnalyseStep({
   }, [fileName, sheetName]);
 
   const handleSelectTier = (nextTier: AnalysisTier) => {
+    if (!isTierUnlocked(nextTier)) {
+      setLockedNoticeTier(nextTier === 'advanced' ? 'advanced' : 'intermediate');
+      return;
+    }
+    setLockedNoticeTier(null);
     if (nextTier === tier) return;
-    setTier(nextTier);
+    onChangeAnalysisTier(nextTier);
     runAnalysisLoader();
   };
 
@@ -441,6 +479,97 @@ export function AnalyseStep({
     [isAnalyzing, tier, growth],
   );
 
+  const categoryCols = useMemo(
+    () =>
+      profiles
+        .filter((p) => (p.role === 'category' || p.type === 'text') && !p.isProtectedText && p.uniqueCount >= 2 && p.uniqueCount <= 30)
+        .map((p) => p.name),
+    [profiles],
+  );
+
+  const [catCol, setCatCol] = useState(categoryCols[0] ?? '');
+  useEffect(() => {
+    if (!catCol && categoryCols[0]) setCatCol(categoryCols[0]);
+  }, [catCol, categoryCols]);
+
+  const growthChartOption = useMemo(() => {
+    if (isAnalyzing || (tier !== 'intermediate' && tier !== 'advanced') || !deferredDateCol || !deferredValCol) {
+      return null;
+    }
+    return buildChartOption(
+      {
+        id: 'analyse_growth_line',
+        title: `${deferredValCol} Monthly Trend`,
+        type: 'line',
+        categoryColumn: deferredDateCol,
+        valueColumn: deferredValCol,
+        visible: true,
+      },
+      rows,
+      isDark,
+      { isCurrency: currencyColSet.has(deferredValCol), currency },
+    );
+  }, [isAnalyzing, tier, deferredDateCol, deferredValCol, rows, isDark, currencyColSet, currency]);
+
+  const categoryChartOption = useMemo(() => {
+    if (isAnalyzing || (tier !== 'intermediate' && tier !== 'advanced') || !catCol || !deferredValCol) {
+      return null;
+    }
+    return buildChartOption(
+      {
+        id: 'analyse_category_bar',
+        title: `${deferredValCol} by ${catCol}`,
+        type: 'bar',
+        categoryColumn: catCol,
+        valueColumn: deferredValCol,
+        visible: true,
+      },
+      rows,
+      isDark,
+      { isCurrency: currencyColSet.has(deferredValCol), currency },
+    );
+  }, [isAnalyzing, tier, catCol, deferredValCol, rows, isDark, currencyColSet, currency]);
+
+  const forecastChartOption = useMemo(() => {
+    if (isAnalyzing || tier !== 'advanced' || forecastSeries.length === 0) return null;
+    return {
+      tooltip: { trigger: 'axis' as const },
+      legend: {
+        top: 0,
+        textStyle: { color: isDark ? '#cbd5e1' : '#334155', fontSize: 11 },
+      },
+      grid: { left: 56, right: 20, top: 34, bottom: 36 },
+      xAxis: {
+        type: 'category' as const,
+        data: forecastSeries.map((pt) => pt.period),
+        axisLabel: { color: isDark ? '#94a3b8' : '#475569', fontSize: 11 },
+      },
+      yAxis: {
+        type: 'value' as const,
+        axisLabel: { color: isDark ? '#94a3b8' : '#475569', fontSize: 11 },
+        splitLine: { lineStyle: { color: isDark ? '#1e293b' : '#e2e8f0' } },
+      },
+      series: [
+        {
+          name: 'Actual',
+          type: 'line' as const,
+          smooth: true,
+          data: forecastSeries.map((pt) => pt.actual),
+          itemStyle: { color: '#059669' },
+          lineStyle: { width: 2.5 },
+        },
+        {
+          name: 'Forecast Estimate',
+          type: 'line' as const,
+          smooth: true,
+          lineStyle: { type: 'dashed' as const, width: 2.5, color: '#2563eb' },
+          itemStyle: { color: '#2563eb' },
+          data: forecastSeries.map((pt) => pt.forecast),
+        },
+      ],
+    };
+  }, [isAnalyzing, tier, forecastSeries, isDark]);
+
   const executiveAdvice = useMemo(
     () => (!isAnalyzing ? generateExecutiveAdvice(rows, profiles, issues, healthScore, reconciliationBalanced) : null),
     [isAnalyzing, rows, profiles, issues, healthScore, reconciliationBalanced],
@@ -479,11 +608,22 @@ export function AnalyseStep({
         </button>
       </div>
 
-      {/* Analysis Level Selector (Simple / Intermediate / Advanced) */}
+      {/* Analysis Level Selector (Simple / Intermediate / Advanced with Plan Locks) */}
       <div role="tablist" aria-label="How deep should the analysis go?" className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {TIER_OPTIONS.map((opt) => {
           const Icon = opt.icon;
           const active = tier === opt.id;
+          const locked = !isTierUnlocked(opt.id);
+          const badge =
+            opt.id === 'advanced' && locked
+              ? 'Master Plan 🔒'
+              : opt.id === 'intermediate' && locked
+                ? entitlements.mode === 'starter'
+                  ? '10/10 limit reached 🔒'
+                  : 'Starter+ 🔒'
+                : opt.id === 'intermediate' && entitlements.starterIntermediateLimit !== null
+                  ? `${entitlements.starterIntermediateRemaining} / ${entitlements.starterIntermediateLimit} left`
+                  : null;
           return (
             <button
               key={opt.id}
@@ -492,21 +632,35 @@ export function AnalyseStep({
               aria-selected={active}
               onClick={() => handleSelectTier(opt.id)}
               className={`text-left rounded-[12px] border p-4 transition-all ${
-                active
-                  ? 'border-[var(--accent-blue)] bg-[var(--accent-blue)]/8 ring-1 ring-[var(--accent-blue)]/40'
-                  : 'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)]'
+                locked
+                  ? 'border-[var(--border)] bg-[var(--surface-subtle)]/70 opacity-85 hover:border-[var(--warning)]'
+                  : active
+                    ? 'border-[var(--accent-blue)] bg-[var(--accent-blue)]/8 ring-1 ring-[var(--accent-blue)]/40'
+                    : 'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)]'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-2 text-sm font-bold text-[var(--text)]">
-                  <Icon
-                    className={`w-4 h-4 ${active ? 'text-[var(--accent-blue)]' : 'text-[var(--primary)]'}`}
-                    aria-hidden="true"
-                  />
+                  {locked ? (
+                    <Lock className="w-4 h-4 text-[var(--warning)] shrink-0" aria-hidden="true" />
+                  ) : (
+                    <Icon
+                      className={`w-4 h-4 ${active ? 'text-[var(--accent-blue)]' : 'text-[var(--primary)]'}`}
+                      aria-hidden="true"
+                    />
+                  )}
                   {opt.label} View
                 </span>
-                {active && (
-                  <CheckCircle2 className="w-4 h-4 text-[var(--accent-blue)] shrink-0" aria-hidden="true" />
+                {locked ? (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] bg-[var(--warning-bg)] text-[var(--warning)] text-[10px] font-bold whitespace-nowrap">
+                    {badge}
+                  </span>
+                ) : badge ? (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] bg-[var(--primary)]/10 text-[var(--primary)] text-[10px] font-bold tabular-nums whitespace-nowrap">
+                    {badge}
+                  </span>
+                ) : (
+                  active && <CheckCircle2 className="w-4 h-4 text-[var(--accent-blue)] shrink-0" aria-hidden="true" />
                 )}
               </div>
               <p className="mt-1.5 text-xs text-[var(--muted)] leading-relaxed">{opt.shortDesc}</p>
@@ -514,6 +668,54 @@ export function AnalyseStep({
           );
         })}
       </div>
+
+      {/* Upgrade / Unlock prompt when clicking a locked view */}
+      {lockedNoticeTier && (
+        <div
+          role="status"
+          className="rounded-[12px] border border-[var(--warning)] bg-[var(--warning-bg)] px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--text)]"
+        >
+          <div className="flex items-start gap-2.5 min-w-0">
+            <Lock className="w-4 h-4 text-[var(--warning)] shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="space-y-0.5">
+              <div className="font-bold">
+                {lockedNoticeTier === 'advanced'
+                  ? 'Advanced View is locked — Master Plan required'
+                  : entitlements.mode === 'starter'
+                    ? 'You have used all 10 Intermediate analyses with graphs on the Starter pack'
+                    : 'Intermediate View with graphs is locked on the Free account'}
+              </div>
+              <p className="text-[var(--muted)]">
+                {lockedNoticeTier === 'advanced'
+                  ? 'Upgrade to the Master plan to unlock outlier spread histograms, linear regression predictions, 3-month forecasts, and ML readiness plans.'
+                  : entitlements.mode === 'starter'
+                    ? 'Upgrade to Medium or Master for unlimited Intermediate analyses with graphs.'
+                    : 'Upgrade to Starter (10 Intermediate analyses + formula columns) or Medium/Master for unlimited Intermediate visual analytics.'}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {onOpenPlans && (
+              <button
+                type="button"
+                onClick={onOpenPlans}
+                className="px-3.5 py-2 rounded-[8px] bg-[var(--primary)] text-[var(--on-primary)] text-xs font-semibold hover:opacity-90"
+              >
+                View Plans &amp; Upgrade
+              </button>
+            )}
+            {entitlements.isGuest && onOpenAuth && (
+              <button
+                type="button"
+                onClick={onOpenAuth}
+                className="px-3.5 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-xs font-semibold hover:border-[var(--primary)]"
+              >
+                Sign in
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Step-by-Step AI-Thinking Loader */}
       {isAnalyzing ? (
@@ -585,7 +787,9 @@ export function AnalyseStep({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 font-semibold text-[var(--text)]">
                 <CheckCircle2 className="w-4 h-4 text-[var(--primary)] shrink-0" aria-hidden="true" />
-                {`Done checking ${rows.length.toLocaleString()} row(s) and ${headers.length} column(s) — ready for charts & machine learning.`}
+                {tier === 'simple'
+                  ? `Done checking ${rows.length.toLocaleString()} row(s) and ${headers.length} column(s) — Simple View ready (KPIs & summary, no graphs).`
+                  : `Done checking ${rows.length.toLocaleString()} row(s) and ${headers.length} column(s) — ${tier === 'advanced' ? 'Advanced Analytics & Forecast' : 'Intermediate Visuals & Formulas'} ready.`}
               </span>
               <div className="flex flex-wrap items-center gap-3">
                 <button
@@ -619,7 +823,7 @@ export function AnalyseStep({
             )}
           </div>
 
-          {userAnalysisGoal.trim() && (
+          {entitlements.canUseGoalPrompt && userAnalysisGoal.trim() && (
             <div className="rounded-[10px] border border-[var(--accent-blue)]/40 bg-[var(--surface)] px-4 py-3 text-xs flex items-start gap-2.5">
               <Sparkles className="w-4 h-4 text-[var(--accent-blue)] shrink-0 mt-0.5" aria-hidden="true" />
               <div className="space-y-0.5">
@@ -685,12 +889,151 @@ export function AnalyseStep({
             </div>
           )}
 
-          {/* ── INTERMEDIATE & ADVANCED SHARED CORE ──────────────────────────── */}
-          {(tier === 'intermediate' || tier === 'advanced') && (
+          {/* ── INTERMEDIATE & ADVANCED SHARED CORE (Formula Builder + Interactive Graphs) ── */}
+          {(tier === 'intermediate' || tier === 'advanced') && entitlements.canSelectIntermediateView && (
             <>
+              {/* Intermediate Visual Analytics Graphs (not shown in Simple View) */}
+              <section aria-label="Intermediate visual analytics" className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-base font-bold text-[var(--text)] flex items-center gap-2">
+                      <BarChart3 className="w-4 h-4 text-[var(--accent-blue)]" aria-hidden="true" />
+                      <span>Visual Relationship &amp; Trend Graphs</span>
+                    </h2>
+                    <p className="text-xs text-[var(--muted)]">
+                      Explore how two numbers move together, track month-by-month growth, and compare top categories.
+                    </p>
+                  </div>
+                  {entitlements.starterIntermediateLimit !== null && (
+                    <span className="text-xs font-mono font-semibold text-[var(--primary)]">
+                      Starter Quota: {entitlements.starterIntermediateRemaining} / {entitlements.starterIntermediateLimit} Intermediate left
+                    </span>
+                  )}
+                </div>
 
-              {/* Safe Formula Column Builder — Fixed to detect ALL number/unit/year columns + 21 formulas */}
-              <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4 text-xs">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  {/* Card 1: Correlation & Relationship Scatter/Trend */}
+                  <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-sm font-bold text-[var(--text)]">Column Relationship</h3>
+                      {formulaCols.length >= 2 && (
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                          <select
+                            aria-label="X column for relationship graph"
+                            value={corrX}
+                            onChange={(e) => setCorrX(e.target.value)}
+                            className="px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--bg)]"
+                          >
+                            {formulaCols.map((c) => (
+                              <option key={c} value={c}>{c}</option>
+                            ))}
+                          </select>
+                          <span className="text-[var(--muted)]">vs</span>
+                          <select
+                            aria-label="Y column for relationship graph"
+                            value={corrY}
+                            onChange={(e) => setCorrY(e.target.value)}
+                            className="px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--bg)]"
+                          >
+                            {formulaCols.map((c) => (
+                              <option key={c} value={c}>{c}</option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+                    </div>
+                    {corrChartOption ? (
+                      <EChartBox option={corrChartOption} title={`${corrX} vs ${corrY}`} height={290} />
+                    ) : (
+                      <p className="text-xs text-[var(--muted)] py-10 text-center">
+                        Need at least two number columns to draw a relationship graph.
+                      </p>
+                    )}
+                    {correlation && (
+                      <p className="text-xs text-[var(--muted)] leading-relaxed">
+                        <strong className="text-[var(--text)]">
+                          Correlation (
+                          {correlation.r === null
+                            ? 'Not enough pairs'
+                            : Math.abs(correlation.r) >= 0.7
+                              ? 'Strong'
+                              : Math.abs(correlation.r) >= 0.4
+                                ? 'Moderate'
+                                : 'Weak'}
+                          , r = {correlation.r !== null ? correlation.r.toFixed(2) : 'N/A'}):
+                        </strong>{' '}
+                        {correlation.r === null
+                          ? `Only ${correlation.includedPairs} complete number pair(s) available.`
+                          : correlation.r >= 0.4
+                            ? `As ${corrX} increases, ${corrY} tends to increase across ${correlation.includedPairs.toLocaleString()} matched rows.`
+                            : correlation.r <= -0.4
+                              ? `As ${corrX} increases, ${corrY} tends to decrease across ${correlation.includedPairs.toLocaleString()} matched rows.`
+                              : `Weak linear movement between ${corrX} and ${corrY} across ${correlation.includedPairs.toLocaleString()} matched rows.`}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Card 2: Monthly Trend OR Category Breakdown */}
+                  <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-sm font-bold text-[var(--text)]">
+                        {growthChartOption ? 'Month-by-Month Growth Trend' : 'Category Breakdown'}
+                      </h3>
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        {!growthChartOption && categoryCols.length > 0 && (
+                          <select
+                            aria-label="Category column for breakdown graph"
+                            value={catCol}
+                            onChange={(e) => setCatCol(e.target.value)}
+                            className="px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--bg)]"
+                          >
+                            {categoryCols.map((c) => (
+                              <option key={c} value={c}>{c}</option>
+                            ))}
+                          </select>
+                        )}
+                        {formulaCols.length > 0 && (
+                          <select
+                            aria-label="Measure column for trend or breakdown graph"
+                            value={valCol}
+                            onChange={(e) => setValCol(e.target.value)}
+                            className="px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--bg)]"
+                          >
+                            {formulaCols.map((c) => (
+                              <option key={c} value={c}>{c}</option>
+                            ))}
+                          </select>
+                        )}
+                      </div>
+                    </div>
+                    {growthChartOption ? (
+                      <>
+                        <EChartBox option={growthChartOption} title={`${valCol} Monthly Trend`} height={290} />
+                        {growth.length > 0 && (
+                          <p className="text-xs text-[var(--muted)]">
+                            Latest month: <strong className="text-[var(--text)]">{growth[growth.length - 1].period}</strong>{' '}
+                            ({fmtCol(valCol, growth[growth.length - 1].value)}
+                            {growth[growth.length - 1].growthPct !== null
+                              ? `, ${growth[growth.length - 1].growthPct! >= 0 ? '+' : ''}${growth[growth.length - 1].growthPct!.toFixed(1)}% MoM`
+                              : ''}
+                            ).
+                          </p>
+                        )}
+                      </>
+                    ) : categoryChartOption ? (
+                      <EChartBox option={categoryChartOption} title={`${valCol} by ${catCol}`} height={290} />
+                    ) : (
+                      <p className="text-xs text-[var(--muted)] py-10 text-center">
+                        Add a date or category column to plot trends and group comparisons.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </section>
+
+              {/* Safe Formula Column Builder — Available as of Starter pack */}
+              {entitlements.canUseFormulaColumns && (
+                <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4 text-xs">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="space-y-1">
                     <h2 className="text-sm font-bold text-[var(--text)] flex items-center gap-2">
@@ -914,11 +1257,12 @@ export function AnalyseStep({
                   </div>
                 )}
               </div>
+              )}
             </>
           )}
 
-          {/* ── ADVANCED TIER ONLY ───────────────────────────────────────────── */}
-          {tier === 'advanced' && (
+          {/* ── ADVANCED TIER ONLY (Master Plan & Guest Trial) ───────────────── */}
+          {tier === 'advanced' && entitlements.canSelectAdvancedView && (
             <div className="space-y-5">
               {/* Distribution & Extreme Value Spread */}
               <section className="rounded-[12px] border border-[var(--accent-blue)]/35 bg-[var(--surface)] p-5 space-y-4">
@@ -1050,33 +1394,74 @@ export function AnalyseStep({
                       Needs at least 2 monthly periods from a date column and a number column.
                     </p>
                   ) : (
-                    <div className="overflow-x-auto max-h-[210px] overflow-y-auto">
-                      <table className="w-full text-left text-xs tabular-nums border-collapse">
-                        <thead className="bg-[var(--surface-subtle)] border-b border-[var(--border)] text-[var(--muted)]">
-                          <tr>
-                            <th className="py-1.5 px-2">Month</th>
-                            <th className="py-1.5 px-2 text-right">Actual</th>
-                            <th className="py-1.5 px-2 text-right">Estimate</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-[var(--border)]/50">
-                          {forecastSeries.map((pt) => (
-                            <tr key={pt.period} className={pt.forecast !== null ? 'bg-[var(--accent-blue)]/5' : ''}>
-                              <td className="py-1.5 px-2 font-mono">{pt.period}</td>
-                              <td className="py-1.5 px-2 text-right font-mono">
-                                {pt.actual !== null ? fmtCol(valCol, pt.actual) : '—'}
-                              </td>
-                              <td className="py-1.5 px-2 text-right font-mono font-semibold text-[var(--accent-blue)]">
-                                {pt.forecast !== null ? fmtCol(valCol, pt.forecast) : '—'}
-                              </td>
+                    <div className="space-y-3">
+                      {forecastChartOption && (
+                        <EChartBox option={forecastChartOption} title="3-Month Forecast Trajectory" height={210} />
+                      )}
+                      <div className="overflow-x-auto max-h-[210px] overflow-y-auto">
+                        <table className="w-full text-left text-xs tabular-nums border-collapse">
+                          <thead className="bg-[var(--surface-subtle)] border-b border-[var(--border)] text-[var(--muted)]">
+                            <tr>
+                              <th className="py-1.5 px-2">Month</th>
+                              <th className="py-1.5 px-2 text-right">Actual</th>
+                              <th className="py-1.5 px-2 text-right">Estimate</th>
                             </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                          </thead>
+                          <tbody className="divide-y divide-[var(--border)]/50">
+                            {forecastSeries.map((pt) => (
+                              <tr key={pt.period} className={pt.forecast !== null ? 'bg-[var(--accent-blue)]/5' : ''}>
+                                <td className="py-1.5 px-2 font-mono">{pt.period}</td>
+                                <td className="py-1.5 px-2 text-right font-mono">
+                                  {pt.actual !== null ? fmtCol(valCol, pt.actual) : '—'}
+                                </td>
+                                <td className="py-1.5 px-2 text-right font-mono font-semibold text-[var(--accent-blue)]">
+                                  {pt.forecast !== null ? fmtCol(valCol, pt.forecast) : '—'}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
                     </div>
                   )}
                 </div>
               </div>
+
+              {/* Advanced Machine Learning Readiness Card */}
+              <section className="rounded-[12px] border border-[var(--primary)]/35 bg-[var(--surface)] p-5 space-y-3 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Brain className="w-4 h-4 text-[var(--primary)]" aria-hidden="true" />
+                    <h2 className="text-sm font-bold text-[var(--text)]">Machine Learning Readiness &amp; Train/Test Split</h2>
+                  </div>
+                  <span className="font-mono font-bold text-[var(--primary)] tabular-nums">
+                    Readiness: {mlPlan.readinessScore}/100
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 tabular-nums">
+                  <div className="rounded-[8px] border border-[var(--border)] bg-[var(--bg)] p-3">
+                    <div className="text-[11px] text-[var(--muted)]">Suggested target</div>
+                    <div className="font-bold text-[var(--text)] mt-0.5 truncate">{mlPlan.targetColumn || 'Pattern / Clustering'}</div>
+                    <div className="text-[11px] text-[var(--muted)]">{mlPlan.problemType}</div>
+                  </div>
+                  <div className="rounded-[8px] border border-[var(--border)] bg-[var(--bg)] p-3">
+                    <div className="text-[11px] text-[var(--muted)]">Recommended split</div>
+                    <div className="font-bold font-mono text-[var(--text)] mt-0.5">
+                      {mlPlan.trainRows.toLocaleString()} train / {mlPlan.testRows.toLocaleString()} test
+                    </div>
+                    <div className="text-[11px] text-[var(--muted)]">80% training · 20% validation</div>
+                  </div>
+                  <div className="rounded-[8px] border border-[var(--border)] bg-[var(--bg)] p-3">
+                    <div className="text-[11px] text-[var(--muted)]">Top predictor columns</div>
+                    <div className="font-bold text-[var(--text)] mt-0.5 truncate">
+                      {[...mlPlan.numericFeatures, ...mlPlan.categoricalFeatures].slice(0, 4).join(', ') || 'Auto-selected'}
+                    </div>
+                    <div className="text-[11px] text-[var(--muted)]">
+                      {mlPlan.numericFeatures.length + mlPlan.categoricalFeatures.length} feature(s) ready
+                    </div>
+                  </div>
+                </div>
+              </section>
             </div>
           )}
 

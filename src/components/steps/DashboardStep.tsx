@@ -10,6 +10,7 @@ import {
   Globe2,
   Info,
   Loader2,
+  Lock,
   Plus,
   RefreshCw,
   RotateCcw,
@@ -18,6 +19,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import {
+  AnalysisTier,
   ColumnProfile,
   DashboardChartConfig,
   DataIssue,
@@ -25,6 +27,7 @@ import {
   UserProfile,
 } from '../../types/data';
 import { GlobalFilters } from '../../store/useWorkbookStore';
+import { PlanEntitlements } from '../../utils/entitlements';
 import {
   computeDomainKpis,
   splitMultiValueTokens,
@@ -64,6 +67,10 @@ interface DashboardStepProps {
   userAnalysisGoal: string;
   sheetName?: string;
   userProfile?: UserProfile | null;
+  analysisTier: AnalysisTier;
+  entitlements: PlanEntitlements;
+  onOpenPlans?: () => void;
+  onSwitchToIntermediate?: () => void;
   onUpdateCharts: (charts: DashboardChartConfig[]) => void;
   onAddSavedChart: (chart: DashboardChartConfig) => void;
   onRemoveSavedChart: (id: string) => void;
@@ -125,7 +132,10 @@ export function DashboardStep({
   countryCode,
   userAnalysisGoal,
   sheetName = '',
-  userProfile,
+  analysisTier,
+  entitlements,
+  onOpenPlans,
+  onSwitchToIntermediate,
   onAddSavedChart,
   onRemoveSavedChart,
   onUpdateFilters,
@@ -135,7 +145,9 @@ export function DashboardStep({
 }: DashboardStepProps) {
   const isDark = useIsDarkTheme();
   const currency = useMemo(() => getCountryCurrency(countryCode), [countryCode]);
-  const hasPaidPlan = Boolean(userProfile?.plan && userProfile.plan !== 'free');
+  const canRenderCharts = entitlements.canUseGraphsInWorkspace && analysisTier !== 'simple';
+  const hasCrawlerAccess = entitlements.canUseLiveCrawler && canRenderCharts;
+  const canBuildCustom = entitlements.canBuildCustomGraphs && canRenderCharts;
 
   const domainInfo = useMemo(
     () => detectDatasetDomain(headers, sheetName),
@@ -374,8 +386,7 @@ export function DashboardStep({
 
   const runOnlineRecommendation = useCallback(
     async (forceRefresh = false, signal?: AbortSignal) => {
-      if (!hasPaidPlan) {
-        setBuilderNotice('Live AI crawler in Intermediate/Dashboard views requires a purchased plan (Starter, Medium, or Master). Please upgrade in your account settings.');
+      if (!hasCrawlerAccess) {
         return;
       }
       if (profiles.length === 0) return;
@@ -390,7 +401,7 @@ export function DashboardStep({
           body: JSON.stringify({
             rowCount: rows.length,
             forceRefresh,
-            userGoal: userAnalysisGoal.trim() || undefined,
+            userGoal: entitlements.canUseGoalPrompt ? userAnalysisGoal.trim() || undefined : undefined,
             columns: columnMeta,
           }),
         });
@@ -428,7 +439,7 @@ export function DashboardStep({
         if (!signal?.aborted) setResearching(false);
       }
     },
-    [profiles, rows, userAnalysisGoal, currency],
+    [hasCrawlerAccess, entitlements.canUseGoalPrompt, profiles, rows, userAnalysisGoal, currency],
   );
 
   useEffect(() => {
@@ -443,7 +454,7 @@ export function DashboardStep({
       setCustomY(numericColumns[0] ?? '');
     }
 
-    if (!localBest || profiles.length === 0) return;
+    if (!localBest || profiles.length === 0 || !hasCrawlerAccess) return;
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 9500);
@@ -454,7 +465,7 @@ export function DashboardStep({
       controller.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [columnsSignature, rows.length, userAnalysisGoal]);
+  }, [columnsSignature, rows.length, userAnalysisGoal, hasCrawlerAccess]);
 
   const customProposal = useMemo(
     () => (customY ? proposeChartForColumns(customX, customY, profiles) : null),
@@ -673,7 +684,11 @@ export function DashboardStep({
             05. {domainInfo.domain} Dashboard
           </h1>
           <p className="text-sm text-[var(--muted)]">
-            Interactive Slicers, domain KPIs, Top-10 ranked charts, and your custom multi-graph builder.
+            {!canRenderCharts
+              ? 'Interactive Slicers and Key Figures (all graphs stripped in Simple / Free view).'
+              : canBuildCustom
+                ? 'Interactive Slicers, domain KPIs, Top-10 ranked charts, and your custom multi-graph builder.'
+                : 'Interactive Slicers, domain KPIs, and visual Key Charts at a Glance.'}
           </p>
         </div>
         <button
@@ -824,8 +839,54 @@ export function DashboardStep({
         </section>
       )}
 
+      {/* Simple View / Free Plan Notice (No graphs rendered anywhere here) */}
+      {!canRenderCharts && (
+        <section
+          aria-label="Graphs disabled in Simple View"
+          className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 flex flex-wrap items-center justify-between gap-4 text-xs"
+        >
+          <div className="flex items-start gap-3 min-w-0">
+            <Lock className="w-4 h-4 text-[var(--warning)] shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="space-y-1">
+              <h2 className="text-sm font-bold text-[var(--text)]">
+                {analysisTier === 'simple' && entitlements.canSelectIntermediateView
+                  ? 'Simple View Active — Visual Graphs Hidden'
+                  : entitlements.mode === 'starter'
+                    ? 'Starter Intermediate Quota Reached (10/10 used)'
+                    : 'Visual Graphs Require Starter Plan or Higher'}
+              </h2>
+              <p className="text-[var(--muted)]">
+                {analysisTier === 'simple' && entitlements.canSelectIntermediateView
+                  ? 'You selected Simple View, which strips away all graphs cleanly. Switch back to Intermediate View if you want charts included.'
+                  : 'Your plan currently shows summary KPIs and Slicers only. Upgrade to unlock Intermediate visual graphs and PDF reports.'}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {analysisTier === 'simple' && entitlements.canSelectIntermediateView && onSwitchToIntermediate && (
+              <button
+                type="button"
+                onClick={onSwitchToIntermediate}
+                className="px-3.5 py-2 rounded-[8px] bg-[var(--primary)] text-[var(--on-primary)] text-xs font-semibold hover:opacity-90"
+              >
+                Switch to Intermediate View
+              </button>
+            )}
+            {(!entitlements.canSelectIntermediateView || entitlements.mode === 'starter') && onOpenPlans && (
+              <button
+                type="button"
+                onClick={onOpenPlans}
+                className="px-3.5 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-xs font-semibold hover:border-[var(--primary)]"
+              >
+                View Plans
+              </button>
+            )}
+          </div>
+        </section>
+      )}
+
       {/* One-Screen Executive Portfolio Charts Grid (4–6 Domain Charts) */}
-      {executiveCharts.length > 0 && (
+      {canRenderCharts && executiveCharts.length > 0 && (
         <section aria-label="Executive Portfolio Charts" className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -871,9 +932,9 @@ export function DashboardStep({
         </section>
       )}
 
-      {!activeCfg || !recommendation ? (
+      {canRenderCharts && (!activeCfg || !recommendation ? (
         <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-10 text-center text-sm text-[var(--muted)]">
-          No numeric or category columns found yet to build custom charts.
+          No numeric or category columns found yet to build charts.
         </div>
       ) : (
         <section
@@ -947,23 +1008,24 @@ export function DashboardStep({
             </div>
           </div>
 
-          {/* Multi-Graph Custom Builder (Best-only types + Add + Save) */}
-          <div className="rounded-[10px] border border-[var(--border)] bg-[var(--bg)] p-4 space-y-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wide text-[var(--accent-blue)]">
-                  Build Custom Graphs (Compare What vs What)
-                </h3>
-                <p className="text-[11px] text-[var(--muted)]">
-                  Pick two columns below. Only graph types that make clean, clear charts for your choice are shown. Click <strong className="text-[var(--text)]">Add</strong> to queue multiple graphs, then <strong className="text-[var(--text)]">Save</strong> to place them on your Dashboard &amp; PDF.
-                </p>
+          {/* Multi-Graph Custom Builder (Master Plan & Guest Trial ONLY; locked on Starter & Medium) */}
+          {canBuildCustom ? (
+            <div className="rounded-[10px] border border-[var(--border)] bg-[var(--bg)] p-4 space-y-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wide text-[var(--accent-blue)]">
+                    Build Custom Graphs (Compare What vs What)
+                  </h3>
+                  <p className="text-[11px] text-[var(--muted)]">
+                    Pick two columns below. Only graph types that make clean, clear charts for your choice are shown. Click <strong className="text-[var(--text)]">Add</strong> to queue multiple graphs, then <strong className="text-[var(--text)]">Save</strong> to place them on your Dashboard &amp; PDF.
+                  </p>
+                </div>
+                {entitlements.canUseGoalPrompt && userAnalysisGoal.trim() && (
+                  <span className="text-[11px] text-[var(--muted)] max-w-sm truncate" title={userAnalysisGoal}>
+                    Your goal: <strong className="text-[var(--text)]">{userAnalysisGoal}</strong>
+                  </span>
+                )}
               </div>
-              {userAnalysisGoal.trim() && (
-                <span className="text-[11px] text-[var(--muted)] max-w-sm truncate" title={userAnalysisGoal}>
-                  Your goal: <strong className="text-[var(--text)]">{userAnalysisGoal}</strong>
-                </span>
-              )}
-            </div>
 
             {logicalPairings.length > 0 && (
               <div className="space-y-1.5 pt-1">
@@ -1156,6 +1218,30 @@ export function DashboardStep({
               </p>
             )}
           </div>
+          ) : (
+            <div className="rounded-[10px] border border-[var(--warning)]/60 bg-[var(--warning-bg)] p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="flex items-start gap-2.5 min-w-0">
+                <Lock className="w-4 h-4 text-[var(--warning)] shrink-0 mt-0.5" aria-hidden="true" />
+                <div className="space-y-0.5">
+                  <div className="font-bold text-[var(--text)]">
+                    Custom Graph Builder (Compare What vs What) — Master Plan 🔒
+                  </div>
+                  <p className="text-[var(--muted)]">
+                    Starter and Medium plans include automatic portfolio charts and Best Pick visual analysis. Upgrade to Master to build and save unlimited custom What-vs-What graphs.
+                  </p>
+                </div>
+              </div>
+              {onOpenPlans && (
+                <button
+                  type="button"
+                  onClick={onOpenPlans}
+                  className="px-3.5 py-2 rounded-[8px] bg-[var(--primary)] text-[var(--on-primary)] text-xs font-semibold hover:opacity-90 shrink-0"
+                >
+                  Upgrade to Master
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Key numeric details for the active preview chart */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 tabular-nums">
@@ -1341,9 +1427,10 @@ export function DashboardStep({
             )}
           </div>
         </section>
-      )}
+      ))}
 
       {/* ── SAVED DASHBOARD & PDF GRAPHS GALLERY ──────────────────────────── */}
+      {canBuildCustom && (
       <section aria-label="Saved graphs for Dashboard and PDF" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -1426,14 +1513,17 @@ export function DashboardStep({
           </div>
         )}
       </section>
+      )}
 
       {/* Collapsible 6-Stage Chandoo Excel Workflow Walkthrough */}
-      <CraftCoursePanel
-        headers={headers}
-        profiles={profiles}
-        domainKey={domainInfo.key}
-        rowCount={rows.length}
-      />
+      {canRenderCharts && (
+        <CraftCoursePanel
+          headers={headers}
+          profiles={profiles}
+          domainKey={domainInfo.key}
+          rowCount={rows.length}
+        />
+      )}
     </div>
   );
 }

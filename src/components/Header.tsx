@@ -92,7 +92,7 @@ export function Header({
         <div className="flex-1 bg-[var(--accent-blue)]" />
         <div className="w-16 bg-[var(--accent-red)]" />
       </div>
-      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 min-h-16 py-2 flex items-center justify-between gap-3 sm:gap-4">
         {/* Zone 1: Brand wordmark */}
         <button
           type="button"
@@ -106,8 +106,8 @@ export function Header({
         </button>
 
         {/* Zone 2 & 3 combined on right side: navbar shifted to right */}
-        <div className="flex items-center gap-3 sm:gap-6">
-          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-4 xl:gap-5 text-sm font-medium text-[var(--muted)]">
+        <div className="flex items-center gap-3 sm:gap-5 min-w-0">
+          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-3.5 xl:gap-5 text-sm font-medium text-[var(--muted)]">
             <button
               type="button"
               onClick={() => onNavigateStep(hasWorkbook ? (isWorkspaceActive ? step : 'check') : 'upload')}

@@ -81,7 +81,7 @@ export function PlansPage({ userProfile, onSelectPlan, onBackHome, onGoWorkspace
       onBackHome={onBackHome}
       onGoWorkspace={onGoWorkspace}
     >
-      <div className="inline-flex items-center p-1 rounded-[8px] border border-[var(--border)] bg-[var(--surface)]">
+      <div className="inline-flex flex-wrap items-center max-w-full p-1 rounded-[8px] border border-[var(--border)] bg-[var(--surface)]">
         <button
           type="button"
           onClick={() => setBillingCycle('monthly')}
@@ -106,14 +106,14 @@ export function PlansPage({ userProfile, onSelectPlan, onBackHome, onGoWorkspace
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         {PLAN_DEFINITIONS.map((plan) => {
           const price = billingCycle === 'monthly' ? plan.monthlyPrice : plan.annualPrice;
           const isCurrent = userProfile?.plan === plan.id && userProfile?.planStatus === 'active';
           return (
             <div
               key={plan.id}
-              className={`rounded-[12px] border p-5 flex flex-col justify-between gap-5 ${
+              className={`min-w-0 rounded-[12px] border p-5 flex flex-col justify-between gap-5 ${
                 plan.id === 'medium'
                   ? 'border-[var(--primary)] bg-[var(--surface)]'
                   : 'border-[var(--border)] bg-[var(--surface)]'

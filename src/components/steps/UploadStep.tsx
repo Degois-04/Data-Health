@@ -21,6 +21,7 @@ import {
   WorkbookSource,
 } from '../../types/data';
 import { COUNTRY_CURRENCY_OPTIONS, getCountryCurrency } from '../../utils/currencies';
+import { PlanEntitlements } from '../../utils/entitlements';
 import { generateFileDescription } from '../../utils/fileDescription';
 import { ParseProgressMeta, parseSpreadsheetFile } from '../../utils/fileParser';
 
@@ -33,6 +34,8 @@ interface UploadStepProps {
   countryCode: string;
   userAnalysisGoal: string;
   businessContextOverride?: BusinessContextOverride;
+  entitlements: PlanEntitlements;
+  onOpenAuth?: () => void;
   onChangeBusinessContextOverride?: (override: BusinessContextOverride) => void;
   onChangeCountryCode: (countryCode: string) => void;
   onChangeUserAnalysisGoal: (goal: string) => void;
@@ -53,6 +56,8 @@ export function UploadStep({
   countryCode,
   userAnalysisGoal,
   businessContextOverride,
+  entitlements,
+  onOpenAuth,
   onChangeBusinessContextOverride,
   onChangeCountryCode,
   onChangeUserAnalysisGoal,
@@ -215,8 +220,45 @@ export function UploadStep({
         </div>
       </div>
 
-      {/* Post-upload Goal & Desired Graphs Prompt (replaces manual deep-reasoning box) */}
-      {workbook && (
+      {/* Guest Free Trial Status Banner (full access up to 3 trials without an account) */}
+      {entitlements.isGuest && (
+        <div
+          role="status"
+          className={`rounded-[12px] border px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs ${
+            entitlements.canStartNewGuestTrial || workbook
+              ? 'border-[var(--primary)]/40 bg-[var(--primary)]/8 text-[var(--text)]'
+              : 'border-[var(--warning)] bg-[var(--warning-bg)] text-[var(--text)]'
+          }`}
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <Sparkles className="w-4 h-4 text-[var(--primary)] shrink-0" aria-hidden="true" />
+            <span>
+              {entitlements.canStartNewGuestTrial || workbook ? (
+                <>
+                  <strong>Free Trial (no account required):</strong> Full Master access —{' '}
+                  <strong>{entitlements.guestTrialsRemaining}</strong> of {entitlements.guestTrialsMax} new trials remaining.
+                </>
+              ) : (
+                <>
+                  <strong>3 free guest trials reached.</strong> Sign in or create an account to upload or test another file.
+                </>
+              )}
+            </span>
+          </div>
+          {onOpenAuth && (
+            <button
+              type="button"
+              onClick={onOpenAuth}
+              className="px-3 py-1.5 rounded-[7px] bg-[var(--primary)] text-[var(--on-primary)] text-[11px] font-semibold hover:opacity-90 whitespace-nowrap"
+            >
+              Sign in / Sign up
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Post-upload Goal & Desired Graphs Prompt (available ONLY on Medium, Master, and Guest Free Trial) */}
+      {workbook && entitlements.canUseGoalPrompt && (
         <section
           aria-label="What you want to discover and which graphs to generate"
           className="rounded-[12px] border border-[var(--primary)]/40 bg-[var(--surface)] p-4 sm:p-5 space-y-3"

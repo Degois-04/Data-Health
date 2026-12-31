@@ -46,6 +46,7 @@ export interface ExportBundleInput {
   finalChecks?: FinalCheckItem[];
   businessContextOverride?: BusinessContextOverride;
   includeOriginalInZip: boolean;
+  includeCharts?: boolean;
   countryCode?: string;
   selectedToolkitModuleIds?: number[];
 }
@@ -93,6 +94,9 @@ async function resolveCharts(
   domainKey: ReturnType<typeof generateFileDescription>['domainKey'],
   isDark = false,
 ): Promise<{ title: string; dataUrl: string; explanation?: string }[]> {
+  if (input.includeCharts === false) {
+    return [];
+  }
   const currency = getCountryCurrency(input.countryCode ?? input.workbook.countryCode);
   const combinedConfigs: DashboardChartConfig[] = [];
   const seenIds = new Set<string>();

@@ -41,7 +41,7 @@ service cloud.firestore {
       data.keys().hasOnly([
         'uid', 'email', 'displayName', 'username', 'phoneNumber', 'phoneVerified', 'profilePictureUrl',
         'role', 'plan', 'billingCycle', 'planStatus', 'ageConfirmed', 'marketingOptIn',
-        'lastIdempotencyKey', 'createdAt', 'updatedAt'
+        'lastIdempotencyKey', 'intermediateAnalysesUsed', 'createdAt', 'updatedAt'
       ]) &&
       data.uid is string && data.uid.size() > 0 && data.uid.size() <= 128 &&
       data.email is string && data.email.size() > 3 && data.email.size() <= 254 &&
@@ -57,6 +57,7 @@ service cloud.firestore {
       data.ageConfirmed is bool &&
       data.marketingOptIn is bool &&
       (!('lastIdempotencyKey' in data) || (data.lastIdempotencyKey is string && data.lastIdempotencyKey.size() <= 128)) &&
+      (!('intermediateAnalysesUsed' in data) || (data.intermediateAnalysesUsed is int && data.intermediateAnalysesUsed >= 0 && data.intermediateAnalysesUsed <= 1000000)) &&
       data.createdAt is timestamp &&
       data.updatedAt is timestamp;
     }
@@ -135,6 +136,7 @@ service cloud.firestore {
         incoming().uid == request.auth.uid &&
         incoming().role == 'user' &&
         incoming().plan == 'free' &&
+        (!('intermediateAnalysesUsed' in incoming()) || incoming().intermediateAnalysesUsed == 0) &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
       allow update: if isValidId(userId) && isValidUserProfile(incoming()) && (
@@ -147,8 +149,11 @@ service cloud.firestore {
           incoming().diff(existing()).affectedKeys().hasOnly([
             'displayName', 'username', 'phoneNumber', 'phoneVerified', 'profilePictureUrl',
             'plan', 'billingCycle', 'planStatus',
-            'ageConfirmed', 'marketingOptIn', 'lastIdempotencyKey', 'updatedAt'
-          ])
+            'ageConfirmed', 'marketingOptIn', 'lastIdempotencyKey', 'intermediateAnalysesUsed', 'updatedAt'
+          ]) &&
+          (!('intermediateAnalysesUsed' in incoming().diff(existing()).affectedKeys()) ||
+            (!('intermediateAnalysesUsed' in existing()) && incoming().intermediateAnalysesUsed == 1) ||
+            (('intermediateAnalysesUsed' in existing()) && incoming().intermediateAnalysesUsed == existing().intermediateAnalysesUsed + 1))
         )
       );
       allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());

@@ -28,6 +28,7 @@ import {
   deleteDoc,
   serverTimestamp,
   getDocFromServer,
+  increment,
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 import {
@@ -47,7 +48,7 @@ let firestoreInstance;
 try {
   firestoreInstance = initializeFirestore(app, {
     localCache: memoryLocalCache(),
-    experimentalAutoDetectLongPolling: true,
+    experimentalForceLongPolling: true,
   }, firebaseConfig.firestoreDatabaseId);
 } catch {
   firestoreInstance = getFirestore(app, firebaseConfig.firestoreDatabaseId);
@@ -111,6 +112,9 @@ export function handleFirestoreError(
 
 // Startup connectivity verification
 export async function testConnection(): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    return false;
+  }
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
     return true;
@@ -182,6 +186,10 @@ export async function loadOrCreateUserProfile(
         ageConfirmed: Boolean(data.ageConfirmed),
         marketingOptIn: Boolean(data.marketingOptIn),
         lastIdempotencyKey: data.lastIdempotencyKey,
+        intermediateAnalysesUsed:
+          typeof data.intermediateAnalysesUsed === 'number' && Number.isFinite(data.intermediateAnalysesUsed)
+            ? Math.max(0, Math.floor(data.intermediateAnalysesUsed))
+            : 0,
       };
     }
 
@@ -195,6 +203,7 @@ export async function loadOrCreateUserProfile(
       planStatus: 'active',
       ageConfirmed,
       marketingOptIn,
+      intermediateAnalysesUsed: 0,
     };
 
     await setDoc(ref, {
@@ -219,6 +228,7 @@ export async function loadOrCreateUserProfile(
       planStatus: 'active',
       ageConfirmed,
       marketingOptIn,
+      intermediateAnalysesUsed: 0,
     };
   }
 }
@@ -261,6 +271,19 @@ export async function updateUserConsentPreferences(
     });
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function incrementStarterIntermediateUsage(uid: string): Promise<void> {
+  const path = `users/${uid}`;
+  try {
+    await updateDoc(doc(db, 'users', uid), {
+      intermediateAnalysesUsed: increment(1),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    const errStr = error instanceof Error ? error.message : String(error);
+    console.warn('Could not persist Starter intermediate usage count to Firestore:', errStr);
   }
 }
 

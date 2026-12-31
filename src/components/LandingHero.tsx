@@ -322,51 +322,57 @@ export function LandingHero({
         </div>
 
         {/* Dedicated page links strip */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 pt-2">
           <button
             type="button"
             onClick={() => onNavigatePage('plans')}
-            className="text-left rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 hover:border-[var(--accent-blue)] transition-colors space-y-1.5"
+            className="flex flex-col items-start justify-between gap-2 w-full min-w-0 text-left rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 hover:border-[var(--accent-blue)] transition-colors"
           >
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-blue)]">
+            <div className="flex items-center gap-1.5 w-full text-xs font-semibold text-[var(--accent-blue)]">
               <CreditCard className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Plans</span>
             </div>
-            <div className="text-sm font-bold text-[var(--text)] inline-flex items-center gap-1.5">
-              <span>Compare Free, Starter, Medium & Master</span>
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            <div className="flex items-start justify-between gap-2 w-full text-sm font-bold text-[var(--text)] leading-snug">
+              <span className="min-w-0">Compare Free, Starter, Medium &amp; Master</span>
+              <ArrowRight className="w-4 h-4 shrink-0 mt-0.5 text-[var(--accent-blue)]" aria-hidden="true" />
             </div>
-            <p className="text-xs text-[var(--muted)]">Transparent pricing on its own dedicated page.</p>
+            <p className="text-xs text-[var(--muted)] leading-relaxed w-full">
+              Transparent pricing on its own dedicated page.
+            </p>
           </button>
           <button
             type="button"
             onClick={() => onNavigatePage('security')}
-            className="text-left rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 hover:border-[var(--accent-red)] transition-colors space-y-1.5"
+            className="flex flex-col items-start justify-between gap-2 w-full min-w-0 text-left rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 hover:border-[var(--accent-red)] transition-colors"
           >
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-red)]">
+            <div className="flex items-center gap-1.5 w-full text-xs font-semibold text-[var(--accent-red)]">
               <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Security</span>
             </div>
-            <div className="text-sm font-bold text-[var(--text)] inline-flex items-center gap-1.5">
-              <span>See how your spreadsheets stay safe</span>
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            <div className="flex items-start justify-between gap-2 w-full text-sm font-bold text-[var(--text)] leading-snug">
+              <span className="min-w-0">See how your spreadsheets stay safe</span>
+              <ArrowRight className="w-4 h-4 shrink-0 mt-0.5 text-[var(--accent-red)]" aria-hidden="true" />
             </div>
-            <p className="text-xs text-[var(--muted)]">Full safety checks, zero lost rows, and 24h cleanup.</p>
+            <p className="text-xs text-[var(--muted)] leading-relaxed w-full">
+              Full safety checks, zero lost rows, and 24h cleanup.
+            </p>
           </button>
           <button
             type="button"
             onClick={() => onNavigatePage('policies')}
-            className="text-left rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 hover:border-[var(--primary)] transition-colors space-y-1.5"
+            className="flex flex-col items-start justify-between gap-2 w-full min-w-0 text-left rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 hover:border-[var(--primary)] transition-colors"
           >
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--primary)]">
+            <div className="flex items-center gap-1.5 w-full text-xs font-semibold text-[var(--primary)]">
               <FileText className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Policies</span>
             </div>
-            <div className="text-sm font-bold text-[var(--text)] inline-flex items-center gap-1.5">
-              <span>Privacy, terms, refunds & company details</span>
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            <div className="flex items-start justify-between gap-2 w-full text-sm font-bold text-[var(--text)] leading-snug">
+              <span className="min-w-0">Privacy, terms, refunds &amp; company details</span>
+              <ArrowRight className="w-4 h-4 shrink-0 mt-0.5 text-[var(--primary)]" aria-hidden="true" />
             </div>
-            <p className="text-xs text-[var(--muted)]">Written clearly in everyday language without fine print.</p>
+            <p className="text-xs text-[var(--muted)] leading-relaxed w-full">
+              Written clearly in everyday language without fine print.
+            </p>
           </button>
         </div>
       </section>

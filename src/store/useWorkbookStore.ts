@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import {
+  AnalysisTier,
   BusinessContextOverride,
   CalculatedColumnDef,
   ChangeLogEntry,
@@ -78,6 +79,7 @@ interface PersistedDraft {
   recipes: CleaningRecipe[];
   countryCode: string;
   userAnalysisGoal: string;
+  analysisTier?: AnalysisTier;
   selectedToolkitModuleIds: number[];
   lastSavedAt: string;
 }
@@ -106,7 +108,9 @@ interface WorkbookState {
   recipes: CleaningRecipe[];
   countryCode: string;
   userAnalysisGoal: string;
+  analysisTier: AnalysisTier;
   selectedToolkitModuleIds: number[];
+  intermediateCountedSessions: string[];
   hasUnsavedChanges: boolean;
   lastSavedAt: string | null;
   expiresAtIso: string | null;
@@ -116,6 +120,8 @@ interface WorkbookState {
   selectSheetAndHeader: (sheetIndex: number, headerRowIndex: number) => void;
   setCountryCode: (countryCode: string) => void;
   setUserAnalysisGoal: (goal: string) => void;
+  setAnalysisTier: (tier: AnalysisTier) => void;
+  markIntermediateSessionCounted: (sessionKey: string) => void;
   setSelectedToolkitModuleIds: (ids: number[]) => void;
   setColumnTypeOverride: (column: string, type: ColumnType) => void;
   setColumnRoleOverride: (column: string, role: ColumnRole) => void;
@@ -249,6 +255,7 @@ function persistDraft(state: WorkbookState) {
       recipes: state.recipes,
       countryCode: state.countryCode,
       userAnalysisGoal: state.userAnalysisGoal,
+      analysisTier: state.analysisTier,
       selectedToolkitModuleIds: state.selectedToolkitModuleIds,
       lastSavedAt: new Date().toISOString(),
     };
@@ -282,7 +289,9 @@ export const useWorkbookStore = create<WorkbookState>((set, get) => ({
   recipes: [],
   countryCode: 'US',
   userAnalysisGoal: '',
+  analysisTier: 'intermediate',
   selectedToolkitModuleIds: [2, 4, 5, 7],
+  intermediateCountedSessions: [],
   hasUnsavedChanges: false,
   lastSavedAt: null,
   expiresAtIso: null,
@@ -374,6 +383,19 @@ export const useWorkbookStore = create<WorkbookState>((set, get) => ({
   setUserAnalysisGoal: (userAnalysisGoal) => {
     set({ userAnalysisGoal: userAnalysisGoal.slice(0, 1200) });
     persistDraft(get());
+  },
+
+  setAnalysisTier: (analysisTier) => {
+    set({ analysisTier });
+    persistDraft(get());
+  },
+
+  markIntermediateSessionCounted: (sessionKey) => {
+    set((s) => ({
+      intermediateCountedSessions: s.intermediateCountedSessions.includes(sessionKey)
+        ? s.intermediateCountedSessions
+        : [...s.intermediateCountedSessions, sessionKey],
+    }));
   },
 
   setSelectedToolkitModuleIds: (selectedToolkitModuleIds) => {
@@ -814,6 +836,10 @@ export const useWorkbookStore = create<WorkbookState>((set, get) => ({
         recipes: draft.recipes ?? [],
         countryCode: draft.countryCode ?? draft.workbook.countryCode ?? 'US',
         userAnalysisGoal: typeof draft.userAnalysisGoal === 'string' ? draft.userAnalysisGoal : '',
+        analysisTier:
+          draft.analysisTier === 'simple' || draft.analysisTier === 'intermediate' || draft.analysisTier === 'advanced'
+            ? draft.analysisTier
+            : 'intermediate',
         selectedToolkitModuleIds: Array.isArray(draft.selectedToolkitModuleIds)
           ? draft.selectedToolkitModuleIds.filter((id) => id >= 1 && id <= 10)
           : [2, 4, 5, 7],

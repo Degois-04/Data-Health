@@ -19,6 +19,7 @@
         "ageConfirmed": { "type": "boolean" },
         "marketingOptIn": { "type": "boolean" },
         "lastIdempotencyKey": { "type": "string", "maxLength": 128 },
+        "intermediateAnalysesUsed": { "type": "integer", "minimum": 0 },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },

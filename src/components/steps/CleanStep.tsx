@@ -73,9 +73,14 @@ export function CleanStep({
   const pendingFixes = suggestedFixes.filter((f) => f.status === 'pending');
   const appliedFixes = suggestedFixes.filter((f) => f.status === 'applied');
   const selectedFixes = pendingFixes.filter((f) => selectedIds.includes(f.id));
+  const allPendingSelected = pendingFixes.length > 0 && selectedFixes.length === pendingFixes.length;
 
   const toggleSelect = (id: string) => {
     setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
+  const toggleSelectAll = () => {
+    setSelectedIds(allPendingSelected ? [] : pendingFixes.map((f) => f.id));
   };
 
   const handleConfirmApply = () => {
@@ -166,15 +171,30 @@ export function CleanStep({
           ))}
         </div>
 
-        {tab === 'fixes' && selectedIds.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setConfirmOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-[8px] bg-[var(--primary)] text-[var(--on-primary)] text-xs font-semibold hover:opacity-90"
-          >
-            <Check className="w-4 h-4" aria-hidden="true" />
-            Apply selected ({selectedIds.length})
-          </button>
+        {tab === 'fixes' && pendingFixes.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-xs font-semibold text-[var(--text)] cursor-pointer hover:border-[var(--primary)]">
+              <input
+                type="checkbox"
+                checked={allPendingSelected}
+                onChange={toggleSelectAll}
+                aria-label="Select all suggested fixes"
+                className="accent-[var(--primary)]"
+              />
+              <span>{allPendingSelected ? 'Deselect all' : `Select all (${pendingFixes.length})`}</span>
+            </label>
+
+            {selectedFixes.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setConfirmOpen(true)}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-[8px] bg-[var(--primary)] text-[var(--on-primary)] text-xs font-semibold hover:opacity-90"
+              >
+                <Check className="w-4 h-4" aria-hidden="true" />
+                Apply selected ({selectedFixes.length})
+              </button>
+            )}
+          </div>
         )}
       </div>
 
