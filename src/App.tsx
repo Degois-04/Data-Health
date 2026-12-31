@@ -72,6 +72,7 @@ import { LiveTranslateModal } from './components/LiveTranslateModal';
 import { ConnectionLost404Page } from './components/ConnectionLost404Page';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { CustomLoader } from './components/CustomLoader';
+import { shouldSkipOpeningAnimation } from './lib/openingAnimation';
 import { AgeVerificationModal } from './components/AgeVerificationModal';
 import { AdminWorkspace } from './components/AdminWorkspace';
 import { getFreeTrialCount, hasExceededFreeTrials, incrementFreeTrialCount } from './lib/deviceFingerprint';
@@ -191,7 +192,9 @@ export default function App() {
   const [adminSessions, setAdminSessions] = useState<AdminSessionRecord[]>([]);
   const [pendingPlan, setPendingPlan] = useState<{ plan: PlanTier; cycle: BillingCycle } | null>(null);
 
-  const [showCustomLoader, setShowCustomLoader] = useState(true);
+  const [showCustomLoader, setShowCustomLoader] = useState(
+    () => typeof window === 'undefined' || !shouldSkipOpeningAnimation(window.location.search),
+  );
   const [showAgeModal, setShowAgeModal] = useState(() => {
     try {
       return localStorage.getItem('datahealth-age-verified-v1') !== 'true';
@@ -802,7 +805,7 @@ export default function App() {
           <CustomLoader onFinished={() => setShowCustomLoader(false)} />
         )}
 
-        {showAgeModal && (
+        {!showCustomLoader && showAgeModal && (
           <AgeVerificationModal onVerified={() => setShowAgeModal(false)} />
         )}
 

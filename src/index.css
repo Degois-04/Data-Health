@@ -139,3 +139,126 @@ body {
   animation: strength-pop 240ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
+@keyframes dh-sheet-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dh-row-align {
+  0% {
+    opacity: 0;
+    transform: translateX(var(--row-offset-x, -16px)) translateY(6px);
+  }
+  55% {
+    opacity: 1;
+    transform: translateX(var(--row-mid-x, 3px)) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) translateY(0);
+  }
+}
+
+@keyframes dh-cell-verify {
+  0%,
+  35% {
+    opacity: 0.25;
+    transform: scale(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes dh-pulse-trace {
+  0% {
+    stroke-dashoffset: 180;
+    opacity: 0.25;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes dh-wordmark-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dh-hairline-expand {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes dh-aura-expand {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  45% {
+    opacity: 0.7;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 0.35;
+    transform: scale(1.18);
+  }
+}
+
+.animate-dh-sheet-enter {
+  animation: dh-sheet-enter 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-dh-aura-expand {
+  animation: dh-aura-expand 1250ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
+}
+
+.animate-dh-row-align {
+  animation: dh-row-align 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-dh-cell-verify {
+  animation: dh-cell-verify 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-dh-pulse-trace {
+  stroke-dasharray: 180;
+  stroke-dashoffset: 180;
+  animation: dh-pulse-trace 850ms cubic-bezier(0.37, 0, 0.63, 1) 280ms both;
+}
+
+.animate-dh-wordmark-rise {
+  animation: dh-wordmark-rise 480ms cubic-bezier(0.22, 1, 0.36, 1) 520ms both;
+}
+
+.animate-dh-hairline-expand {
+  transform-origin: center;
+  animation: dh-hairline-expand 500ms cubic-bezier(0.22, 1, 0.36, 1) 680ms both;
+}
+
+.animate-dh-subtitle-rise {
+  animation: dh-wordmark-rise 440ms cubic-bezier(0.22, 1, 0.36, 1) 820ms both;
+}
