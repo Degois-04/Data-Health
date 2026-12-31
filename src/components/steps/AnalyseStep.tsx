@@ -59,7 +59,6 @@ interface AnalyseStepProps {
   entitlements: PlanEntitlements;
   selectedToolkitModuleIds: number[];
   onChangeAnalysisTier: (tier: AnalysisTier) => void;
-  onUseIntermediateQuota?: () => void;
   onOpenPlans?: () => void;
   onOpenAuth?: () => void;
   onChangeSelectedToolkitModuleIds: (ids: number[]) => void;
@@ -163,7 +162,6 @@ export function AnalyseStep({
   analysisTier,
   entitlements,
   onChangeAnalysisTier,
-  onUseIntermediateQuota,
   onOpenPlans,
   onOpenAuth,
   onAddCalculatedColumn,
@@ -274,12 +272,7 @@ export function AnalyseStep({
     }
   }, [tier, analysisTier, onChangeAnalysisTier]);
 
-  // Record Starter plan Intermediate quota usage when intermediate/advanced view finishes loading
-  useEffect(() => {
-    if (!isAnalyzing && (tier === 'intermediate' || tier === 'advanced')) {
-      onUseIntermediateQuota?.();
-    }
-  }, [isAnalyzing, tier, onUseIntermediateQuota]);
+
 
   const runAnalysisLoader = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -687,7 +680,7 @@ export function AnalyseStep({
               </div>
               <p className="text-[var(--muted)]">
                 {lockedNoticeTier === 'advanced'
-                  ? 'Upgrade to the Master plan to unlock outlier spread histograms, linear regression predictions, 3-month forecasts, and ML readiness plans.'
+                  ? 'Upgrade to the Master plan to unlock outlier spread histograms, 3-month forecasts, and deep statistical analysis.'
                   : entitlements.mode === 'starter'
                     ? 'Upgrade to Medium or Master for unlimited Intermediate analyses with graphs.'
                     : 'Upgrade to Starter (10 Intermediate analyses + formula columns) or Medium/Master for unlimited Intermediate visual analytics.'}
@@ -1346,122 +1339,50 @@ export function AnalyseStep({
                 )}
               </section>
 
-              {/* Trend Line Prediction & 3-Period Forecast */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3 text-xs">
-                  <h2 className="text-sm font-bold text-[var(--text)] flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4 text-[var(--primary)]" aria-hidden="true" />
-                    Straight-line prediction ({corrX || 'X'} → {corrY || 'Y'})
-                  </h2>
-                  {regression && regression.slope !== null ? (
-                    <div className="space-y-2.5 tabular-nums">
-                      <div className="rounded-[8px] border border-[var(--border)] bg-[var(--bg)] p-3 font-mono text-sm font-bold text-[var(--accent-blue)]">
-                        {regression.equation}
-                      </div>
-                      <div className="grid grid-cols-3 gap-2">
-                        <div className="rounded-[8px] border border-[var(--border)] bg-[var(--bg)] p-2.5">
-                          <div className="text-[10px] text-[var(--muted)]">How well it fits</div>
-                          <div className="font-mono font-bold text-[var(--text)] mt-0.5">
-                            {regression.rSquared !== null ? `${(regression.rSquared * 100).toFixed(1)}%` : '—'}
-                          </div>
-                        </div>
-                        <div className="rounded-[8px] border border-[var(--border)] bg-[var(--bg)] p-2.5">
-                          <div className="text-[10px] text-[var(--muted)]">Change per step</div>
-                          <div className="font-mono font-bold text-[var(--text)] mt-0.5">
-                            {regression.slope.toFixed(3)}
-                          </div>
-                        </div>
-                        <div className="rounded-[8px] border border-[var(--border)] bg-[var(--bg)] p-2.5">
-                          <div className="text-[10px] text-[var(--muted)]">Rows used</div>
-                          <div className="font-mono font-bold text-[var(--text)] mt-0.5">{regression.n}</div>
-                        </div>
-                      </div>
-                      <p className="text-[var(--muted)]">
-                        Computed linear trend prediction across available observations.
-                      </p>
-                    </div>
-                  ) : (
-                    <p className="text-[var(--muted)]">
-                      Pick two different number columns above to draw a prediction formula.
-                    </p>
-                  )}
-                </div>
-
-                <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3 text-xs">
-                  <h2 className="text-sm font-bold text-[var(--text)]">Next 3 months estimate</h2>
-                  {forecastSeries.filter((p) => p.forecast !== null).length === 0 ? (
-                    <p className="text-[var(--muted)]">
-                      Needs at least 2 monthly periods from a date column and a number column.
-                    </p>
-                  ) : (
-                    <div className="space-y-3">
-                      {forecastChartOption && (
-                        <EChartBox option={forecastChartOption} title="3-Month Forecast Trajectory" height={210} />
-                      )}
-                      <div className="overflow-x-auto max-h-[210px] overflow-y-auto">
-                        <table className="w-full text-left text-xs tabular-nums border-collapse">
-                          <thead className="bg-[var(--surface-subtle)] border-b border-[var(--border)] text-[var(--muted)]">
-                            <tr>
-                              <th className="py-1.5 px-2">Month</th>
-                              <th className="py-1.5 px-2 text-right">Actual</th>
-                              <th className="py-1.5 px-2 text-right">Estimate</th>
+              {/* 3-Period Forecast Analysis */}
+              <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3 text-xs">
+                <h2 className="text-sm font-bold text-[var(--text)] flex items-center gap-2">
+                  <TrendingUp className="w-4 h-4 text-[var(--primary)]" aria-hidden="true" />
+                  Next 3 months estimate &amp; trend forecast
+                </h2>
+                {forecastSeries.filter((p) => p.forecast !== null).length === 0 ? (
+                  <p className="text-[var(--muted)]">
+                    Needs at least 2 monthly periods from a date column and a number column.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {forecastChartOption && (
+                      <EChartBox option={forecastChartOption} title="3-Month Forecast Trajectory" height={230} />
+                    )}
+                    <div className="overflow-x-auto max-h-[230px] overflow-y-auto">
+                      <table className="w-full text-left text-xs tabular-nums border-collapse">
+                        <thead className="bg-[var(--surface-subtle)] border-b border-[var(--border)] text-[var(--muted)]">
+                          <tr>
+                            <th className="py-1.5 px-2">Month</th>
+                            <th className="py-1.5 px-2 text-right">Actual</th>
+                            <th className="py-1.5 px-2 text-right">Estimate</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[var(--border)]/50">
+                          {forecastSeries.map((pt) => (
+                            <tr key={pt.period} className={pt.forecast !== null ? 'bg-[var(--accent-blue)]/5' : ''}>
+                              <td className="py-1.5 px-2 font-mono">{pt.period}</td>
+                              <td className="py-1.5 px-2 text-right font-mono">
+                                {pt.actual !== null ? fmtCol(valCol, pt.actual) : '—'}
+                              </td>
+                              <td className="py-1.5 px-2 text-right font-mono font-semibold text-[var(--accent-blue)]">
+                                {pt.forecast !== null ? fmtCol(valCol, pt.forecast) : '—'}
+                              </td>
                             </tr>
-                          </thead>
-                          <tbody className="divide-y divide-[var(--border)]/50">
-                            {forecastSeries.map((pt) => (
-                              <tr key={pt.period} className={pt.forecast !== null ? 'bg-[var(--accent-blue)]/5' : ''}>
-                                <td className="py-1.5 px-2 font-mono">{pt.period}</td>
-                                <td className="py-1.5 px-2 text-right font-mono">
-                                  {pt.actual !== null ? fmtCol(valCol, pt.actual) : '—'}
-                                </td>
-                                <td className="py-1.5 px-2 text-right font-mono font-semibold text-[var(--accent-blue)]">
-                                  {pt.forecast !== null ? fmtCol(valCol, pt.forecast) : '—'}
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
+                          ))}
+                        </tbody>
+                      </table>
                     </div>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
 
-              {/* Advanced Machine Learning Readiness Card */}
-              <section className="rounded-[12px] border border-[var(--primary)]/35 bg-[var(--surface)] p-5 space-y-3 text-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <Brain className="w-4 h-4 text-[var(--primary)]" aria-hidden="true" />
-                    <h2 className="text-sm font-bold text-[var(--text)]">Machine Learning Readiness &amp; Train/Test Split</h2>
-                  </div>
-                  <span className="font-mono font-bold text-[var(--primary)] tabular-nums">
-                    Readiness: {mlPlan.readinessScore}/100
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 tabular-nums">
-                  <div className="rounded-[8px] border border-[var(--border)] bg-[var(--bg)] p-3">
-                    <div className="text-[11px] text-[var(--muted)]">Suggested target</div>
-                    <div className="font-bold text-[var(--text)] mt-0.5 truncate">{mlPlan.targetColumn || 'Pattern / Clustering'}</div>
-                    <div className="text-[11px] text-[var(--muted)]">{mlPlan.problemType}</div>
-                  </div>
-                  <div className="rounded-[8px] border border-[var(--border)] bg-[var(--bg)] p-3">
-                    <div className="text-[11px] text-[var(--muted)]">Recommended split</div>
-                    <div className="font-bold font-mono text-[var(--text)] mt-0.5">
-                      {mlPlan.trainRows.toLocaleString()} train / {mlPlan.testRows.toLocaleString()} test
-                    </div>
-                    <div className="text-[11px] text-[var(--muted)]">80% training · 20% validation</div>
-                  </div>
-                  <div className="rounded-[8px] border border-[var(--border)] bg-[var(--bg)] p-3">
-                    <div className="text-[11px] text-[var(--muted)]">Top predictor columns</div>
-                    <div className="font-bold text-[var(--text)] mt-0.5 truncate">
-                      {[...mlPlan.numericFeatures, ...mlPlan.categoricalFeatures].slice(0, 4).join(', ') || 'Auto-selected'}
-                    </div>
-                    <div className="text-[11px] text-[var(--muted)]">
-                      {mlPlan.numericFeatures.length + mlPlan.categoricalFeatures.length} feature(s) ready
-                    </div>
-                  </div>
-                </div>
-              </section>
+
             </div>
           )}
 

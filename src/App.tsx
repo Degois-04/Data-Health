@@ -80,11 +80,31 @@ import { getDefaultTierForEntitlements, resolvePlanEntitlements } from './utils/
 const COOKIE_KEY = 'sheetclear-cookie-consent';
 const SOCIAL_PROFILE_KEY = 'datahealth-social-profile-v1';
 
+interface StarterUsageState {
+  count: number;
+  resetAt: number;
+}
+
 function readLocalStarterUsage(uid: string): number {
   try {
-    const raw = localStorage.getItem(`datahealth-starter-intermediate-${uid}`);
-    const n = raw ? Number(raw) : 0;
-    return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+    const key = `datahealth-starter-meta-${uid}`;
+    const raw = localStorage.getItem(key);
+    const now = Date.now();
+    const TWO_WEEKS = 14 * 24 * 60 * 60 * 1000;
+    if (!raw) {
+      const legacy = localStorage.getItem(`datahealth-starter-intermediate-${uid}`);
+      const legacyN = legacy ? Number(legacy) : 0;
+      const initial = Number.isFinite(legacyN) && legacyN >= 0 ? Math.floor(legacyN) : 0;
+      writeLocalStarterUsage(uid, initial);
+      return initial;
+    }
+    const parsed = JSON.parse(raw) as StarterUsageState;
+    if (!parsed || typeof parsed.resetAt !== 'number') return 0;
+    if (now - parsed.resetAt > TWO_WEEKS) {
+      writeLocalStarterUsage(uid, 0);
+      return 0;
+    }
+    return Number.isFinite(parsed.count) && parsed.count >= 0 ? Math.floor(parsed.count) : 0;
   } catch {
     return 0;
   }
@@ -92,9 +112,22 @@ function readLocalStarterUsage(uid: string): number {
 
 function writeLocalStarterUsage(uid: string, count: number): void {
   try {
-    localStorage.setItem(`datahealth-starter-intermediate-${uid}`, String(Math.max(0, Math.floor(count))));
+    const key = `datahealth-starter-meta-${uid}`;
+    const raw = localStorage.getItem(key);
+    let resetAt = Date.now();
+    const TWO_WEEKS = 14 * 24 * 60 * 60 * 1000;
+    if (raw) {
+      const parsed = JSON.parse(raw) as StarterUsageState;
+      if (parsed && typeof parsed.resetAt === 'number' && Date.now() - parsed.resetAt <= TWO_WEEKS) {
+        resetAt = parsed.resetAt;
+      }
+    }
+    localStorage.setItem(
+      key,
+      JSON.stringify({ count: Math.max(0, Math.floor(count)), resetAt }),
+    );
   } catch {
-    // ignore storage errors
+    // ignore
   }
 }
 
@@ -468,6 +501,27 @@ export default function App() {
     currentIntermediateSessionKey,
     starterIntermediateUsed,
     showToast,
+  ]);
+
+  useEffect(() => {
+    if (
+      store.step === 'export' &&
+      store.analysisTier === 'intermediate' &&
+      entitlements.mode === 'starter' &&
+      store.sessionId &&
+      !currentSessionGrantedIntermediate &&
+      !starterCountedRef.current.has(currentIntermediateSessionKey)
+    ) {
+      handleUseIntermediateQuota();
+    }
+  }, [
+    store.step,
+    store.analysisTier,
+    entitlements.mode,
+    store.sessionId,
+    currentSessionGrantedIntermediate,
+    currentIntermediateSessionKey,
+    handleUseIntermediateQuota,
   ]);
 
   const profiles = useMemo(
@@ -1215,7 +1269,6 @@ export default function App() {
                 entitlements={entitlements}
                 selectedToolkitModuleIds={store.selectedToolkitModuleIds}
                 onChangeAnalysisTier={(tier) => store.setAnalysisTier(tier)}
-                onUseIntermediateQuota={handleUseIntermediateQuota}
                 onOpenPlans={() => {
                   startTransition(() => store.setStep('plans'));
                   window.scrollTo({ top: 0, behavior: 'smooth' });

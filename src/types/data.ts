@@ -286,6 +286,20 @@ export interface UserProfile {
   marketingOptIn: boolean;
   lastIdempotencyKey?: string;
   intermediateAnalysesUsed?: number;
+  isDisabled?: boolean;
+}
+
+export interface TransactionRecord {
+  id: string;
+  userEmail: string;
+  plan: PlanTier;
+  billingCycle: BillingCycle;
+  amountUsd: number;
+  convertedAmount: number;
+  currencyCode: string;
+  originCountry: string;
+  paymentGateway: string;
+  createdAt: string;
 }
 
 export interface PlanDefinition {

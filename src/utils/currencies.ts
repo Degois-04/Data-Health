@@ -9,12 +9,12 @@ export interface CountryCurrencyOption {
 }
 
 export const COUNTRY_CURRENCY_OPTIONS: CountryCurrencyOption[] = [
-  { countryCode: 'CM', countryName: 'Cameroon', currencyCode: 'XAF', symbol: 'FCFA', locale: 'fr-CM', decimals: 0, excelNumFmt: '#,##0" FCFA"' },
   { countryCode: 'US', countryName: 'United States', currencyCode: 'USD', symbol: '$', locale: 'en-US', decimals: 2, excelNumFmt: '$#,##0.00' },
   { countryCode: 'GB', countryName: 'United Kingdom', currencyCode: 'GBP', symbol: '£', locale: 'en-GB', decimals: 2, excelNumFmt: '£#,##0.00' },
   { countryCode: 'EU', countryName: 'Eurozone (France / Germany / EU)', currencyCode: 'EUR', symbol: '€', locale: 'de-DE', decimals: 2, excelNumFmt: '€#,##0.00' },
-  { countryCode: 'CA', countryName: 'Canada', currencyCode: 'CAD', symbol: 'CA$', locale: 'en-CA', decimals: 2, excelNumFmt: '"CA$"#,##0.00' },
+  { countryCode: 'CM', countryName: 'Cameroon', currencyCode: 'XAF', symbol: 'FCFA', locale: 'fr-CM', decimals: 0, excelNumFmt: '#,##0" FCFA"' },
   { countryCode: 'NG', countryName: 'Nigeria', currencyCode: 'NGN', symbol: '₦', locale: 'en-NG', decimals: 2, excelNumFmt: '₦#,##0.00' },
+  { countryCode: 'CA', countryName: 'Canada', currencyCode: 'CAD', symbol: 'CA$', locale: 'en-CA', decimals: 2, excelNumFmt: '"CA$"#,##0.00' },
   { countryCode: 'GH', countryName: 'Ghana', currencyCode: 'GHS', symbol: 'GH₵', locale: 'en-GH', decimals: 2, excelNumFmt: '"GH₵"#,##0.00' },
   { countryCode: 'KE', countryName: 'Kenya', currencyCode: 'KES', symbol: 'KSh', locale: 'en-KE', decimals: 2, excelNumFmt: '"KSh "#,##0.00' },
   { countryCode: 'ZA', countryName: 'South Africa', currencyCode: 'ZAR', symbol: 'R', locale: 'en-ZA', decimals: 2, excelNumFmt: '"R"#,##0.00' },
@@ -32,12 +32,58 @@ export const COUNTRY_CURRENCY_OPTIONS: CountryCurrencyOption[] = [
   { countryCode: 'NONE', countryName: 'No currency (plain numbers)', currencyCode: '', symbol: '', locale: 'en-US', decimals: 2, excelNumFmt: '#,##0.00' },
 ];
 
+const EXCHANGE_RATES: Record<string, number> = {
+  USD: 1,
+  GBP: 0.79,
+  EUR: 0.92,
+  CAD: 1.35,
+  NGN: 1450,
+  GHS: 15.5,
+  KES: 130,
+  ZAR: 18.5,
+  XAF: 605,
+  XOF: 605,
+  AUD: 1.52,
+  CHF: 0.88,
+  INR: 83.5,
+  CNY: 7.25,
+  JPY: 155,
+  AED: 3.67,
+  BRL: 5.4,
+  MXN: 17.2,
+  SGD: 1.35,
+  KRW: 1380,
+};
+
+export function convertUsdAmount(usdAmount: number, currencyCode: string): number {
+  if (!currencyCode) return usdAmount;
+  const rate = EXCHANGE_RATES[currencyCode] ?? 1;
+  return Math.round(usdAmount * rate * 100) / 100;
+}
+
 export function getCountryCurrency(countryCode?: string): CountryCurrencyOption {
   if (!countryCode) return COUNTRY_CURRENCY_OPTIONS.find((c) => c.countryCode === 'US')!;
   return (
     COUNTRY_CURRENCY_OPTIONS.find((c) => c.countryCode === countryCode) ??
     COUNTRY_CURRENCY_OPTIONS.find((c) => c.countryCode === 'US')!
   );
+}
+
+export function detectUserCurrency(): CountryCurrencyOption {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    const lang = (navigator.language || '').toLowerCase();
+    if (tz.includes('London') || lang.includes('en-gb')) return getCountryCurrency('GB');
+    if (tz.includes('Paris') || tz.includes('Berlin') || tz.includes('Madrid') || tz.includes('Rome') || tz.includes('Europe/') || lang.includes('fr') || lang.includes('de') || lang.includes('es') || lang.includes('it')) return getCountryCurrency('EU');
+    if (tz.includes('Douala') || tz.includes('Yaounde')) return getCountryCurrency('CM');
+    if (tz.includes('Lagos') || lang.includes('en-ng')) return getCountryCurrency('NG');
+    if (tz.includes('Toronto') || tz.includes('Vancouver') || lang.includes('en-ca')) return getCountryCurrency('CAD');
+    if (tz.includes('Tokyo') || lang.includes('ja')) return getCountryCurrency('JP');
+    if (tz.includes('Sydney') || tz.includes('Melbourne')) return getCountryCurrency('AU');
+  } catch {
+    // fallback
+  }
+  return getCountryCurrency('US');
 }
 
 /**

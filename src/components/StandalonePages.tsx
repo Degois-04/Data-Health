@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { BillingCycle, PlanTier, UserProfile } from '../types/data';
 import { BUSINESS_DETAILS, PLAN_DEFINITIONS } from '../utils/plans';
+import { COUNTRY_CURRENCY_OPTIONS, convertUsdAmount, detectUserCurrency, formatCurrencyValue } from '../utils/currencies';
 
 export type LegalTab = 'privacy' | 'terms' | 'refund' | 'cookies' | 'business';
 
@@ -72,6 +73,7 @@ interface PlansPageProps {
 
 export function PlansPage({ userProfile, onSelectPlan, onBackHome, onGoWorkspace }: PlansPageProps) {
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
+  const [selectedCurrency, setSelectedCurrency] = useState(() => detectUserCurrency());
 
   return (
     <StandalonePageShell
@@ -81,34 +83,57 @@ export function PlansPage({ userProfile, onSelectPlan, onBackHome, onGoWorkspace
       onBackHome={onBackHome}
       onGoWorkspace={onGoWorkspace}
     >
-      <div className="inline-flex flex-wrap items-center max-w-full p-1 rounded-[8px] border border-[var(--border)] bg-[var(--surface)]">
-        <button
-          type="button"
-          onClick={() => setBillingCycle('monthly')}
-          className={`px-3 py-1.5 text-xs font-semibold rounded-[6px] transition-colors ${
-            billingCycle === 'monthly'
-              ? 'bg-[var(--primary)] text-[var(--on-primary)]'
-              : 'text-[var(--muted)] hover:text-[var(--text)]'
-          }`}
-        >
-          Monthly
-        </button>
-        <button
-          type="button"
-          onClick={() => setBillingCycle('annual')}
-          className={`px-3 py-1.5 text-xs font-semibold rounded-[6px] transition-colors ${
-            billingCycle === 'annual'
-              ? 'bg-[var(--primary)] text-[var(--on-primary)]'
-              : 'text-[var(--muted)] hover:text-[var(--text)]'
-          }`}
-        >
-          Yearly (save about 20%)
-        </button>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="inline-flex flex-wrap items-center max-w-full p-1 rounded-[8px] border border-[var(--border)] bg-[var(--surface)]">
+          <button
+            type="button"
+            onClick={() => setBillingCycle('monthly')}
+            className={`px-3 py-1.5 text-xs font-semibold rounded-[6px] transition-colors ${
+              billingCycle === 'monthly'
+                ? 'bg-[var(--primary)] text-[var(--on-primary)]'
+                : 'text-[var(--muted)] hover:text-[var(--text)]'
+            }`}
+          >
+            Monthly
+          </button>
+          <button
+            type="button"
+            onClick={() => setBillingCycle('annual')}
+            className={`px-3 py-1.5 text-xs font-semibold rounded-[6px] transition-colors ${
+              billingCycle === 'annual'
+                ? 'bg-[var(--primary)] text-[var(--on-primary)]'
+                : 'text-[var(--muted)] hover:text-[var(--text)]'
+            }`}
+          >
+            Yearly (save about 20%)
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2 text-xs">
+          <span className="font-semibold text-[var(--muted)] whitespace-nowrap">Currency:</span>
+          <select
+            value={selectedCurrency.currencyCode}
+            onChange={(e) => {
+              const found = COUNTRY_CURRENCY_OPTIONS.find((c) => c.currencyCode === e.target.value);
+              if (found) setSelectedCurrency(found);
+            }}
+            aria-label="Select currency"
+            className="px-3 py-1.5 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] font-semibold"
+          >
+            {COUNTRY_CURRENCY_OPTIONS.filter((c) => c.currencyCode).map((c) => (
+              <option key={c.currencyCode} value={c.currencyCode}>
+                {c.currencyCode} ({c.symbol}) — {c.countryName}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         {PLAN_DEFINITIONS.map((plan) => {
-          const price = billingCycle === 'monthly' ? plan.monthlyPrice : plan.annualPrice;
+          const usdPrice = billingCycle === 'monthly' ? plan.monthlyPrice : plan.annualPrice;
+          const convertedPrice = convertUsdAmount(usdPrice, selectedCurrency.currencyCode);
+          const formattedPrice = usdPrice === 0 ? '$0' : formatCurrencyValue(convertedPrice, selectedCurrency);
           const isCurrent = userProfile?.plan === plan.id && userProfile?.planStatus === 'active';
           return (
             <div
@@ -130,9 +155,9 @@ export function PlansPage({ userProfile, onSelectPlan, onBackHome, onGoWorkspace
                   )}
                 </div>
                 <div className="tabular-nums">
-                  <span className="text-3xl font-extrabold text-[var(--text)]">${price}</span>
+                  <span className="text-3xl font-extrabold text-[var(--text)]">{formattedPrice}</span>
                   <span className="text-xs text-[var(--muted)] ml-1">
-                    {price === 0 ? 'forever' : `/ month (${billingCycle === 'monthly' ? 'monthly' : 'billed yearly'})`}
+                    {usdPrice === 0 ? 'forever' : `/ month (${billingCycle === 'monthly' ? 'monthly' : 'billed yearly'})`}
                   </span>
                 </div>
                 <div className="text-xs text-[var(--muted)] border-y border-[var(--border)] py-2.5 space-y-1 tabular-nums">
@@ -161,7 +186,7 @@ export function PlansPage({ userProfile, onSelectPlan, onBackHome, onGoWorkspace
                       : 'border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text)] hover:border-[var(--accent-blue)]'
                 }`}
               >
-                <span>{isCurrent ? 'Your current plan' : price === 0 ? 'Start free' : `Choose ${plan.name}`}</span>
+                <span>{isCurrent ? 'Your current plan' : usdPrice === 0 ? 'Start free' : `Choose ${plan.name}`}</span>
                 {!isCurrent && <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />}
               </button>
             </div>
